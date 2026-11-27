@@ -1,0 +1,38 @@
+{
+    "id":  "fuji-trv-004",
+    "name":  "Desert Roadtrip",
+    "description":  "Плёночный профиль для открытых дорог, пустынь и яркого дневного солнца.",
+    "camera_models":  [
+                          "Fujifilm X-M5"
+                      ],
+    "category":  "travel",
+    "tags":  [
+                 "travel",
+                 "classic-neg"
+             ],
+    "author":  "Fujifilm Recipe Creator",
+    "version":  1,
+    "simulation":  "CLASSIC_NEG",
+    "settings":  {
+                     "dynamic_range":  "DR400",
+                     "d_range_priority":  "OFF",
+                     "white_balance":  "COLOR_TEMP",
+                     "wb_color_temp":  6000,
+                     "wb_shift_r":  3,
+                     "wb_shift_b":  -4,
+                     "highlight":  -1.5,
+                     "shadow":  0.5,
+                     "color":  1,
+                     "sharpness":  0,
+                     "high_iso_nr":  -4,
+                     "clarity":  1,
+                     "grain_effect":  "WEAK_SMALL",
+                     "color_chrome_effect":  "STRONG",
+                     "color_chrome_fx_blue":  "OFF",
+                     "mono_wc":  0,
+                     "mono_mg":  0
+                 },
+    "preview":  "assets/recipe-previews/preset-22.jpg",
+    "created_at":  "2026-11-28",
+    "updated_at":  "2026-11-28"
+}

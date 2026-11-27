@@ -1,0 +1,38 @@
+{
+    "id":  "fuji-nat-002",
+    "name":  "Botanical Soft",
+    "description":  "Деликатный природный профиль Astia для листвы, цветов и мягкого дневного света.",
+    "camera_models":  [
+                          "Fujifilm X-M5"
+                      ],
+    "category":  "natural",
+    "tags":  [
+                 "natural",
+                 "astia"
+             ],
+    "author":  "Fujifilm Recipe Creator",
+    "version":  1,
+    "simulation":  "ASTIA",
+    "settings":  {
+                     "dynamic_range":  "DR200",
+                     "d_range_priority":  "OFF",
+                     "white_balance":  "DAYLIGHT",
+                     "wb_color_temp":  5500,
+                     "wb_shift_r":  0,
+                     "wb_shift_b":  -1,
+                     "highlight":  -1,
+                     "shadow":  -0.5,
+                     "color":  1,
+                     "sharpness":  -1,
+                     "high_iso_nr":  -3,
+                     "clarity":  -1,
+                     "grain_effect":  "OFF",
+                     "color_chrome_effect":  "WEAK",
+                     "color_chrome_fx_blue":  "OFF",
+                     "mono_wc":  0,
+                     "mono_mg":  0
+                 },
+    "preview":  "assets/recipe-previews/preset-13.jpg",
+    "created_at":  "2026-11-28",
+    "updated_at":  "2026-11-28"
+}
