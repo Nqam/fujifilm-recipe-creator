@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fujifilm Corp. Vendor ID: 0x04CB = 1227 -->
+    <!-- Fujifilm X-M5 Product IDs: 0x030C = 780, 0x030D = 781 -->
+    <usb-device vendor-id="1227" product-id="780" />
+    <usb-device vendor-id="1227" product-id="781" />
+    <usb-device vendor-id="1227" />
+</resources>

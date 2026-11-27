@@ -1,0 +1,61 @@
+name: Android APK Build & Recipe Index Verification
+
+on:
+  push:
+    branches: [ "main" ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Validate recipes/index.json and all recipe JSON files
+        run: |
+          python3 -c "
+          import json, pathlib
+          idx = json.loads(pathlib.Path('recipes/index.json').read_text(encoding='utf-8-sig'))
+          assert 'recipes' in idx and len(idx['recipes']) >= 12
+          for entry in idx['recipes']:
+              p = pathlib.Path(entry['path'])
+              assert p.exists(), f'Missing recipe file: {p}'
+              r = json.loads(p.read_text(encoding='utf-8-sig'))
+              assert r['id'] == entry['id']
+          print(f'Validated {len(idx[\"recipes\"])} recipes successfully.')
+          "
+
+      - name: Build Android APK
+        working-directory: ./android-app
+        run: |
+          sed -i 's/\r$//' gradlew
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Verify built APK and compute SHA-256
+        run: |
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk releases/FujiRecipeManager-latest.apk
+          sha256sum releases/FujiRecipeManager-latest.apk > releases/FujiRecipeManager-latest.apk.sha256
+          cat releases/FujiRecipeManager-latest.apk.sha256
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuji-recipe-manager-apk
+          path: |
+            releases/FujiRecipeManager-latest.apk
+            releases/FujiRecipeManager-latest.apk.sha256
+            releases/latest.json

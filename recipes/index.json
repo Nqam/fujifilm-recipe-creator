@@ -1,0 +1,139 @@
+{
+    "schema_version":  1,
+    "library_version":  1,
+    "updated_at":  "2026-11-27",
+    "recipes":  [
+                    {
+                        "id":  "fuji-classic-001",
+                        "name":  "Classic Cinematic",
+                        "category":  "cinematic",
+                        "simulation":  "CLASSIC_CHROME",
+                        "version":  1,
+                        "path":  "recipes/cinematic/fuji-classic-001.json",
+                        "preview":  "assets/recipe-previews/classic-cinematic.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-27"
+                    },
+                    {
+                        "id":  "fuji-vintage-002",
+                        "name":  "Kodachrome 64 Vintage",
+                        "category":  "vintage",
+                        "simulation":  "CLASSIC_CHROME",
+                        "version":  1,
+                        "path":  "recipes/vintage/fuji-vintage-002.json",
+                        "preview":  "assets/recipe-previews/kodachrome-vintage.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-27"
+                    },
+                    {
+                        "id":  "fuji-natural-003",
+                        "name":  "Reala Ace Everyday",
+                        "category":  "natural",
+                        "simulation":  "REALA_ACE",
+                        "version":  1,
+                        "path":  "recipes/natural/fuji-natural-003.json",
+                        "preview":  "assets/recipe-previews/reala-ace-natural.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-27"
+                    },
+                    {
+                        "id":  "fuji-portrait-004",
+                        "name":  "Portra 400 Soft Skin",
+                        "category":  "portrait",
+                        "simulation":  "CLASSIC_NEG",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-portrait-004.json",
+                        "preview":  "assets/recipe-previews/portra-portrait.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-27"
+                    },
+                    {
+                        "id":  "fuji-street-005",
+                        "name":  "Tokyo Neon Street",
+                        "category":  "street",
+                        "simulation":  "CLASSIC_NEG",
+                        "version":  1,
+                        "path":  "recipes/cinematic/fuji-street-005.json",
+                        "preview":  "assets/recipe-previews/tokyo-street.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-27"
+                    },
+                    {
+                        "id":  "fuji-landscape-006",
+                        "name":  "Alpine Velvia Vivid",
+                        "category":  "landscape",
+                        "simulation":  "VELVIA",
+                        "version":  1,
+                        "path":  "recipes/natural/fuji-landscape-006.json",
+                        "preview":  "assets/recipe-previews/alpine-landscape.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-27"
+                    },
+                    {
+                        "id":  "fuji-urban-007",
+                        "name":  "Metropolis Bleach Architecture",
+                        "category":  "urban",
+                        "simulation":  "ETERNA_BLEACH_BYPASS",
+                        "version":  1,
+                        "path":  "recipes/cinematic/fuji-urban-007.json",
+                        "preview":  "assets/recipe-previews/metropolis-urban.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-27"
+                    },
+                    {
+                        "id":  "fuji-travel-008",
+                        "name":  "Mediterranean Sun Travel",
+                        "category":  "travel",
+                        "simulation":  "ASTIA",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-travel-008.json",
+                        "preview":  "assets/recipe-previews/mediterranean-travel.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-27"
+                    },
+                    {
+                        "id":  "fuji-warm-009",
+                        "name":  "Golden Hour Nostalgic 70s",
+                        "category":  "warm",
+                        "simulation":  "NOSTALGIC_NEG",
+                        "version":  1,
+                        "path":  "recipes/vintage/fuji-warm-009.json",
+                        "preview":  "assets/recipe-previews/golden-warm.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-27"
+                    },
+                    {
+                        "id":  "fuji-cool-010",
+                        "name":  "CineStill 800T Night Tungsten",
+                        "category":  "cool",
+                        "simulation":  "ETERNA",
+                        "version":  1,
+                        "path":  "recipes/cinematic/fuji-cool-010.json",
+                        "preview":  "assets/recipe-previews/cinestill-cool.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-27"
+                    },
+                    {
+                        "id":  "fuji-muted-011",
+                        "name":  "Nordic Muted Pastel",
+                        "category":  "muted",
+                        "simulation":  "ETERNA",
+                        "version":  1,
+                        "path":  "recipes/natural/fuji-muted-011.json",
+                        "preview":  "assets/recipe-previews/nordic-muted.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-27"
+                    },
+                    {
+                        "id":  "fuji-bw-012",
+                        "name":  "Ilford HP5 Acros Push",
+                        "category":  "black-and-white",
+                        "simulation":  "ACROS_YE",
+                        "version":  1,
+                        "path":  "recipes/black-and-white/fuji-bw-012.json",
+                        "preview":  "assets/recipe-previews/ilford-acros-bw.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-27"
+                    }
+                ]
+}

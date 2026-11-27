@@ -1,0 +1,860 @@
+package com.fujirecipe.manager.recipetransfer
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Upload
+import androidx.compose.material.icons.filled.Usb
+import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Divider
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.fujirecipe.manager.cameraconnection.CameraConnectionState
+import com.fujirecipe.manager.cameraprotocol.BankCodec
+import com.fujirecipe.manager.cameraprotocol.CameraSlotState
+import com.fujirecipe.manager.cameraprotocol.PtpStringCodec
+import com.fujirecipe.manager.cameraprotocol.SlotWriteReport
+import com.fujirecipe.manager.localstorage.db.SlotBackupEntity
+import com.fujirecipe.manager.localstorage.db.TransferHistoryEntity
+import com.fujirecipe.manager.localstorage.model.Recipe
+import com.fujirecipe.manager.localstorage.model.RecipeValidator
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+@Composable
+fun CameraTransferScreen(
+    connectionState: CameraConnectionState,
+    selectedRecipeForTransfer: Recipe?,
+    allRecipes: List<Recipe>,
+    slotBackups: List<SlotBackupEntity>,
+    transferHistory: List<TransferHistoryEntity>,
+    allowClarity: Boolean,
+    useSimulatedXm5: Boolean,
+    isTransferring: Boolean,
+    lastWriteReport: SlotWriteReport?,
+    transferErrorMessage: String?,
+    onSelectRecipe: (Recipe) -> Unit,
+    onScanUsb: () -> Unit,
+    onRequestPermission: () -> Unit,
+    onRefreshSlots: () -> Unit,
+    onToggleSimulatedXm5: (Boolean) -> Unit,
+    onConfirmWriteToSlot: (slotNumber: Int, customSlotName: String, recipe: Recipe) -> Unit,
+    onRestoreBackup: (SlotBackupEntity) -> Unit,
+    onDismissReport: () -> Unit
+) {
+    var activeRecipe by remember(selectedRecipeForTransfer, allRecipes) {
+        mutableStateOf(selectedRecipeForTransfer ?: allRecipes.firstOrNull())
+    }
+    var targetSlot by remember { mutableIntStateOf(1) }
+    var customSlotName by remember(activeRecipe) {
+        mutableStateOf(PtpStringCodec.sanitizeSlotName(activeRecipe?.name ?: "Classic Recipe"))
+    }
+    var showConfirmOverwriteDialog by remember { mutableStateOf(false) }
+    var showRecipeSelectorSheet by remember { mutableStateOf(false) }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        // 1. Strict Single-Purpose Camera Principle Banner (Section 1.2)
+        item {
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+                ),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Usb,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(28.dp)
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "FUJIFILM X-M5 · Прямая запись слотов C1–C4",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Только запись параметров Film Simulation Recipe (0xD18C–0xD1A2). Выдержка, ISO, диафрагма и AF не затрагиваются.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+
+        // 2. Connection Status Card
+        item {
+            ConnectionStatusCard(
+                state = connectionState,
+                useSimulatedXm5 = useSimulatedXm5,
+                onScanUsb = onScanUsb,
+                onRequestPermission = onRequestPermission,
+                onRefreshSlots = onRefreshSlots,
+                onToggleSimulated = onToggleSimulatedXm5
+            )
+        }
+
+        // 3. Slots C1 - C4 Display (Section 9.2)
+        item {
+            Text(
+                text = "ПОЛЬЗОВАТЕЛЬСКИЕ СЛОТЫ КАМЕРЫ (C1–C4)",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        val readyState = connectionState as? CameraConnectionState.ConnectedReady
+        val slotsMap = readyState?.slots?.associateBy { it.slotNumber } ?: emptyMap()
+
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                for (slotNum in 1..4) {
+                    val slotState = slotsMap[slotNum]
+                    val isSelected = targetSlot == slotNum
+                    SlotCard(
+                        slotNumber = slotNum,
+                        slotState = slotState,
+                        isSelected = isSelected,
+                        isCameraConnected = readyState != null,
+                        onClick = { targetSlot = slotNum }
+                    )
+                }
+            }
+        }
+
+        // 4. Recipe to Transfer & Compatibility Check (Section 9.3 & 9.4)
+        item {
+            Card(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "РЕЦЕПТ ДЛЯ ЗАПИСИ В C$targetSlot",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        TextButton(onClick = { showRecipeSelectorSheet = true }) {
+                            Text("Сменить рецепт")
+                        }
+                    }
+
+                    val recipe = activeRecipe
+                    if (recipe == null) {
+                        Text("Выберите рецепт в библиотеке или создайте новый в Конструкторе.")
+                    } else {
+                        val validation = remember(recipe) { RecipeValidator.validateForXm5(recipe) }
+
+                        Text(
+                            text = recipe.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = recipe.settings.shortSummary(recipe.filmSimulationEnum),
+                            style = MaterialTheme.typography.bodySmall,
+                            fontFamily = FontFamily.Monospace,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        OutlinedTextField(
+                            value = customSlotName,
+                            onValueChange = { customSlotName = PtpStringCodec.sanitizeSlotName(it) },
+                            label = { Text("Имя слота в меню X-M5 (0xD18D, до 25 ASCII)") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        if (validation.errors.isNotEmpty()) {
+                            validation.errors.forEach { err ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        Icons.Default.ErrorOutline,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        text = err,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                            }
+                        }
+
+                        if (validation.warnings.isNotEmpty()) {
+                            validation.warnings.forEach { warn ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        Icons.Default.WarningAmber,
+                                        contentDescription = null,
+                                        tint = Color(0xFFE6A100),
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        text = warn,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+
+                        Button(
+                            onClick = { showConfirmOverwriteDialog = true },
+                            enabled = readyState != null && validation.isValid && !isTransferring,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(54.dp),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            if (isTransferring) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text("Запись и read-back проверка C$targetSlot...")
+                            } else {
+                                Icon(Icons.Default.Upload, contentDescription = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = "Записать «${recipe.name}» в слот C$targetSlot",
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 5. Latest Slot Backups & Rollback (Section 9.4)
+        if (slotBackups.isNotEmpty()) {
+            item {
+                Text(
+                    text = "РЕЗЕРВНЫЕ КОПИИ СЛОТОВ (ПЕРЕД ПЕРЕЗАПИСЬЮ)",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            items(slotBackups.take(4)) { backup ->
+                Card(
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Слот C${backup.slotNumber} · «${backup.slotName.ifBlank { "Без имени" }}»",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            val fmt = remember { SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault()) }
+                            Text(
+                                text = "${backup.cameraModel} · ${fmt.format(Date(backup.createdAtTimestamp))}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { onRestoreBackup(backup) },
+                            enabled = readyState != null && !isTransferring
+                        ) {
+                            Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Вернуть")
+                        }
+                    }
+                }
+            }
+        }
+
+        // 6. Transfer Operations History (Section 9.4)
+        if (transferHistory.isNotEmpty()) {
+            item {
+                Text(
+                    text = "ИСТОРИЯ ОПЕРАЦИЙ ЗАПИСИ",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            items(transferHistory.take(10)) { item ->
+                Card(
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = if (item.success && item.verifiedReadBack) Icons.Default.CheckCircle else Icons.Default.WarningAmber,
+                                    contentDescription = null,
+                                    tint = if (item.success && item.verifiedReadBack) Color(0xFF2E7D32) else Color(0xFFE6A100),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = "C${item.slotNumber} ← ${item.recipeName}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            val fmt = remember { SimpleDateFormat("dd.MM HH:mm", Locale.getDefault()) }
+                            Text(
+                                text = fmt.format(Date(item.timestamp)),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = item.detailsReport,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    // Pre-Write Confirmation Dialog showing exact parameters to be written (Section 9.3 step 5-6)
+    if (showConfirmOverwriteDialog && activeRecipe != null) {
+        val recipe = activeRecipe!!
+        val currentSlot = (connectionState as? CameraConnectionState.ConnectedReady)
+            ?.slots?.firstOrNull { it.slotNumber == targetSlot }
+        val encodedProps = remember(recipe, allowClarity) {
+            BankCodec.encodeRecipeSettings(recipe.filmSimulationEnum, recipe.settings, allowClarity)
+        }
+
+        AlertDialog(
+            onDismissRequest = { showConfirmOverwriteDialog = false },
+            title = {
+                Text("Подтверждение перезаписи слота C$targetSlot")
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "Текущий слот C$targetSlot: «${currentSlot?.customName?.ifBlank { "Без имени" } ?: "Неизвестно"}» (${currentSlot?.simulation?.shortName ?: "—"})",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = "Будет создана резервная копия слота C$targetSlot и записаны следующие PTP-параметры рецепта:",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Divider(Modifier.padding(vertical = 4.dp))
+                    Text(
+                        text = "• 0xD18D Имя: \"${customSlotName.ifBlank { recipe.name }}\"\n" +
+                            "• 0xD192 Film Sim: ${recipe.filmSimulationEnum.displayName}\n" +
+                            "• 0xD190 Dynamic Range: ${recipe.settings.dynamicRange}\n" +
+                            "• 0xD199 White Balance: ${recipe.settings.whiteBalance} (R${recipe.settings.formatSigned(recipe.settings.wbShiftR)} B${recipe.settings.formatSigned(recipe.settings.wbShiftB)})\n" +
+                            "• 0xD19D/9E Tone: H ${recipe.settings.formatSignedFloat(recipe.settings.highlight)} / S ${recipe.settings.formatSignedFloat(recipe.settings.shadow)}\n" +
+                            "• 0xD195 Grain: ${recipe.settings.grainEffect}\n" +
+                            "• 0xD196/97 Color Chrome: ${recipe.settings.colorChromeEffect} / FX Blue: ${recipe.settings.colorChromeFxBlue}\n" +
+                            "• 0xD19F/A0/A1/A2: Color ${recipe.settings.formatSigned(recipe.settings.color)}, Sharp ${recipe.settings.formatSigned(recipe.settings.sharpness)}, NR ${recipe.settings.formatSigned(recipe.settings.highIsoNr)}, Clarity ${if (allowClarity) recipe.settings.formatSigned(recipe.settings.clarity) else "0 (защита задержки)"}\n" +
+                            "Всего свойств рецепта: ${encodedProps.size}. Настройки съёмки (ISO, выдержка, диафрагма, AF, размер кадра) НЕ изменяются.",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.sp
+                    )
+                    Divider(Modifier.padding(vertical = 4.dp))
+                    Text(
+                        text = "Примечание X-M5: чтобы камера использовала симуляцию из слота C$targetSlot, диск Film Simulation на верхней панели камеры должен стоять в положении «C».",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showConfirmOverwriteDialog = false
+                        onConfirmWriteToSlot(targetSlot, customSlotName.ifBlank { recipe.name }, recipe)
+                    }
+                ) {
+                    Text("Подтвердить запись в C$targetSlot")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showConfirmOverwriteDialog = false }) {
+                    Text("Отмена")
+                }
+            }
+        )
+    }
+
+    // Recipe Selector Dialog
+    if (showRecipeSelectorSheet) {
+        AlertDialog(
+            onDismissRequest = { showRecipeSelectorSheet = false },
+            title = { Text("Выберите рецепт для записи") },
+            text = {
+                LazyColumn(
+                    modifier = Modifier.height(320.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(allRecipes) { item ->
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    activeRecipe = item
+                                    customSlotName = PtpStringCodec.sanitizeSlotName(item.name)
+                                    onSelectRecipe(item)
+                                    showRecipeSelectorSheet = false
+                                },
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (item.id == activeRecipe?.id)
+                                    MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.surfaceVariant
+                            )
+                        ) {
+                            Column(Modifier.padding(10.dp)) {
+                                Text(item.name, fontWeight = FontWeight.Bold)
+                                Text(
+                                    item.settings.shortSummary(item.filmSimulationEnum),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showRecipeSelectorSheet = false }) {
+                    Text("Закрыть")
+                }
+            }
+        )
+    }
+
+    // Post-Write Verification Report Dialog (Section 9.3 step 9-10)
+    if (lastWriteReport != null || transferErrorMessage != null) {
+        AlertDialog(
+            onDismissRequest = onDismissReport,
+            title = {
+                Text(
+                    when {
+                        transferErrorMessage != null -> "Ошибка записи рецепта"
+                        lastWriteReport?.isFullyVerified == true -> "Рецепт успешно записан в C${lastWriteReport.slotNumber}"
+                        else -> "Запись в C${lastWriteReport?.slotNumber} завершена с примечаниями"
+                    }
+                )
+            },
+            text = {
+                if (transferErrorMessage != null) {
+                    Text(transferErrorMessage, color = MaterialTheme.colorScheme.error)
+                } else if (lastWriteReport != null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = "Слот C${lastWriteReport.slotNumber}: имя в камере «${lastWriteReport.readBackSlotName}»",
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Результат обратного чтения (GetDevicePropValue 0x1015):\n" +
+                                "• Записано и подтверждено: ${lastWriteReport.fieldResults.count { it.matchedReadBack }}\n" +
+                                "• Без изменений (уже совпадали): ${lastWriteReport.unchangedCount}\n" +
+                                "• Ограничено камерой: ${lastWriteReport.refusedFields.size}",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        if (lastWriteReport.refusedFields.isNotEmpty()) {
+                            Divider()
+                            lastWriteReport.refusedFields.forEach { rf ->
+                                Text(
+                                    text = "• ${rf.prop.displayName} (${rf.prop.hex}): ${rf.note}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color(0xFFE6A100)
+                                )
+                            }
+                        }
+                        Divider()
+                        Text(
+                            text = "Текущий профиль в C${lastWriteReport.slotNumber}: ${lastWriteReport.afterState.settings.shortSummary(lastWriteReport.afterState.simulation)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = onDismissReport) {
+                    Text("Понятно")
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun ConnectionStatusCard(
+    state: CameraConnectionState,
+    useSimulatedXm5: Boolean,
+    onScanUsb: () -> Unit,
+    onRequestPermission: () -> Unit,
+    onRefreshSlots: () -> Unit,
+    onToggleSimulated: (Boolean) -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            when (state) {
+                is CameraConnectionState.ConnectedReady -> {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(12.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFF2E7D32))
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Column {
+                                Text(
+                                    text = "${state.deviceInfo.manufacturer} ${state.deviceInfo.model}" +
+                                        if (state.isSimulated) " (Симулятор PTP)" else " (USB Type-C)",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "Прошивка: v${state.deviceInfo.firmwareVersion} · Режим: ${state.deviceInfo.usbMode.label}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        IconButton(onClick = onRefreshSlots) {
+                            Icon(Icons.Default.Refresh, contentDescription = "Обновить слоты")
+                        }
+                    }
+                    Surface(
+                        color = Color(0xFF2E7D32).copy(alpha = 0.14f),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = "Готова к переносу рецептов · Слоты C1–C${state.deviceInfo.slotCount} доступны для чтения и записи",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color(0xFF4CAF50),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+
+                is CameraConnectionState.PermissionRequired -> {
+                    Text(
+                        text = "Обнаружена камера ${state.usbDeviceName} (VID 0x%04X / PID 0x%04X)".format(state.vendorId, state.productId),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Требуется разрешение Android на доступ к USB-устройству.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Button(onClick = onRequestPermission, modifier = Modifier.fillMaxWidth()) {
+                        Text("Предоставить USB-доступ")
+                    }
+                }
+
+                is CameraConnectionState.WrongUsbMode -> {
+                    Text(
+                        text = "Fujifilm X-M5 подключена в режиме ${state.deviceInfo.usbMode.label}",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    Text(
+                        text = "В режиме чтения карты памяти камера блокирует доступ к слотам C1–C4.\n" +
+                            "Инструкция:\n" +
+                            "1. Отключите кабель USB-C от камеры.\n" +
+                            "2. Откройте MENU/OK → вкладка Network/USB Setting.\n" +
+                            "3. Выберите CONNECTION MODE → USB RAW CONV./BACKUP RESTORE.\n" +
+                            "4. Установите USB POWER SUPPLY/COMM SETTING → AUTO.\n" +
+                            "5. Выключите камеру, подключите кабель USB-C и включите камеру.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedButton(onClick = onScanUsb, modifier = Modifier.fillMaxWidth()) {
+                        Text("Проверить снова")
+                    }
+                }
+
+                is CameraConnectionState.Connecting -> {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Text("Подключение к Fujifilm X-M5 и чтение слотов C1–C4...")
+                    }
+                }
+
+                is CameraConnectionState.Error -> {
+                    Text(
+                        text = state.reason,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(text = state.instruction, style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = onScanUsb, modifier = Modifier.fillMaxWidth()) {
+                        Text("Повторить подключение")
+                    }
+                }
+
+                is CameraConnectionState.Disconnected -> {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Default.CameraAlt,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Column {
+                            Text(
+                                text = "Fujifilm X-M5 не подключена",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "Подключите камеру к Samsung Galaxy S26 Ultra кабелем USB Type-C (Data)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Text(
+                        text = "Перед подключением установите в меню X-M5:\n" +
+                            "• Network/USB Setting → CONNECTION MODE → USB RAW CONV./BACKUP RESTORE\n" +
+                            "• USB POWER SUPPLY/COMM SETTING → AUTO\n" +
+                            "• Верхний диск Film Simulation → положение «C»",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(onClick = onScanUsb, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.Usb, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Найти камеру по USB Type-C")
+                    }
+                }
+            }
+
+            Divider()
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Демо-стенд PTP (Симулятор Fujifilm X-M5 fw 1.30)",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = "Позволяет протестировать протокол 0xD18C–0xD1A4 и проверку C1–C4 без физического кабеля",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = useSimulatedXm5,
+                    onCheckedChange = onToggleSimulated
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SlotCard(
+    slotNumber: Int,
+    slotState: CameraSlotState?,
+    isSelected: Boolean,
+    isCameraConnected: Boolean,
+    onClick: () -> Unit
+) {
+    val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(
+                width = if (isSelected) 2.dp else 1.dp,
+                color = if (isSelected) borderColor else MaterialTheme.colorScheme.outlineVariant,
+                shape = RoundedCornerShape(14.dp)
+            )
+            .clickable { onClick() },
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isSelected)
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f)
+            else MaterialTheme.colorScheme.surface
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(
+                        if (isSelected) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.surfaceVariant
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "C$slotNumber",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary
+                    else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                val title = when {
+                    !isCameraConnected -> "Неизвестно (камера не подключена)"
+                    slotState == null -> "Неизвестно"
+                    slotState.customName.isBlank() -> "Слот C$slotNumber (Без названия)"
+                    else -> slotState.customName
+                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                if (slotState != null) {
+                    Text(
+                        text = slotState.settings.shortSummary(slotState.simulation),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    Text(
+                        text = "Нажмите для выбора слота C$slotNumber",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            FilterChip(
+                selected = isSelected,
+                onClick = onClick,
+                label = { Text(if (isSelected) "Выбран" else "Выбрать") }
+            )
+        }
+    }
+}

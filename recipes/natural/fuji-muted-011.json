@@ -1,0 +1,39 @@
+{
+    "id":  "fuji-muted-011",
+    "name":  "Nordic Muted Pastel",
+    "description":  "Пастельная скандинавская палитра с мягкими тенями и приглушённой насыщенностью",
+    "camera_models":  [
+                          "Fujifilm X-M5"
+                      ],
+    "category":  "muted",
+    "tags":  [
+                 "muted",
+                 "pastel",
+                 "minimalism"
+             ],
+    "author":  "FujiRecipe Studio",
+    "version":  1,
+    "simulation":  "ETERNA",
+    "settings":  {
+                     "dynamic_range":  "DR400",
+                     "d_range_priority":  "OFF",
+                     "white_balance":  "DAYLIGHT",
+                     "wb_color_temp":  5500,
+                     "wb_shift_r":  1,
+                     "wb_shift_b":  -2,
+                     "highlight":  -2,
+                     "shadow":  -1,
+                     "color":  -3,
+                     "sharpness":  -1,
+                     "high_iso_nr":  -3,
+                     "clarity":  0,
+                     "grain_effect":  "WEAK_SMALL",
+                     "color_chrome_effect":  "WEAK",
+                     "color_chrome_fx_blue":  "WEAK",
+                     "mono_wc":  0,
+                     "mono_mg":  0
+                 },
+    "preview":  "assets/recipe-previews/nordic-muted.jpg",
+    "created_at":  "2026-11-27",
+    "updated_at":  "2026-11-27"
+}

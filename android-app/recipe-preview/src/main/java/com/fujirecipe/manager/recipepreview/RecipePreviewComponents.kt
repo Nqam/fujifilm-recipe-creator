@@ -1,0 +1,880 @@
+package com.fujirecipe.manager.recipepreview
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.RadialGradient
+import android.graphics.RectF
+import android.graphics.Shader
+import android.opengl.GLES20
+import android.opengl.GLSurfaceView
+import android.opengl.GLUtils
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Compare
+import androidx.compose.material.icons.filled.CompareArrows
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.fujirecipe.manager.localstorage.model.ColorChromeLevel
+import com.fujirecipe.manager.localstorage.model.FilmSimulation
+import com.fujirecipe.manager.localstorage.model.GrainEffectOption
+import com.fujirecipe.manager.localstorage.model.Recipe
+import com.fujirecipe.manager.localstorage.model.RecipeSettings
+import com.fujirecipe.manager.localstorage.model.WhiteBalanceMode
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.FloatBuffer
+import javax.microedition.khronos.egl.EGLConfig
+import javax.microedition.khronos.opengles.GL10
+
+/**
+ * 5 built-in test scenes required by Section 7 of the ТЗ.
+ */
+enum class TestSceneType(val id: String, val titleRu: String, val assetFile: String) {
+    PORTRAIT("portrait", "Портрет", "assets/recipe-previews/test-portrait.jpg"),
+    LANDSCAPE("landscape", "Пейзаж", "assets/recipe-previews/test-landscape.jpg"),
+    STREET("street", "Улица", "assets/recipe-previews/test-street.jpg"),
+    URBAN("urban", "Город", "assets/recipe-previews/test-urban.jpg"),
+    NATURE("nature", "Природа", "assets/recipe-previews/test-nature.jpg")
+}
+
+/**
+ * Loads a preview image from local synced folder, bundled APK assets, or generates a rich
+ * photographic test scene bitmap so offline mode always renders crisp visuals.
+ */
+object PreviewBitmapLoader {
+    private val cache = mutableMapOf<String, Bitmap>()
+
+    fun loadBitmap(context: Context, assetOrPath: String, fallbackScene: TestSceneType = TestSceneType.STREET): Bitmap {
+        cache[assetOrPath]?.let { if (!it.isRecycled) return it }
+
+        // 1. Check downloaded synced previews dir
+        val syncedFile = File(context.filesDir, "synced_previews/${File(assetOrPath).name}")
+        if (syncedFile.exists()) {
+            BitmapFactory.decodeFile(syncedFile.absolutePath)?.let {
+                cache[assetOrPath] = it
+                return it
+            }
+        }
+
+        // 2. Check bundled APK assets
+        val cleanAsset = assetOrPath.removePrefix("/")
+        val candidates = listOf(
+            cleanAsset,
+            cleanAsset.removePrefix("assets/"),
+            "recipe-previews/${File(cleanAsset).name}"
+        )
+        for (cand in candidates) {
+            runCatching {
+                context.assets.open(cand).use { stream ->
+                    BitmapFactory.decodeStream(stream)
+                }
+            }.getOrNull()?.let {
+                cache[assetOrPath] = it
+                return it
+            }
+        }
+
+        // 3. Generate rich photographic reference scene
+        val generated = generatePhotographicScene(fallbackScene, assetOrPath.hashCode())
+        cache[assetOrPath] = generated
+        return generated
+    }
+
+    private fun generatePhotographicScene(scene: TestSceneType, seed: Int): Bitmap {
+        val w = 720
+        val h = 480
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        when (scene) {
+            TestSceneType.PORTRAIT -> {
+                // Warm studio backdrop + skin tone + foliage + color chart accents
+                paint.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), 0xFF3E4E5E.toInt(), 0xFF1F2730.toInt(), Shader.TileMode.CLAMP)
+                canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint)
+                // Soft bokeh lights
+                paint.shader = RadialGradient(w * 0.8f, h * 0.25f, 110f, 0x88FFD59E.toInt(), 0x00FFD59E, Shader.TileMode.CLAMP)
+                canvas.drawCircle(w * 0.8f, h * 0.25f, 110f, paint)
+                // Shoulders / jacket (terracotta)
+                paint.shader = LinearGradient(w * 0.25f, h * 0.6f, w * 0.75f, h.toFloat(), 0xFF8F3F2B.toInt(), 0xFF562317.toInt(), Shader.TileMode.CLAMP)
+                canvas.drawRoundRect(RectF(w * 0.24f, h * 0.62f, w * 0.76f, h * 1.1f), 90f, 90f, paint)
+                // Portrait face / natural skin tone gradient
+                paint.shader = RadialGradient(w * 0.48f, h * 0.40f, 115f, 0xFFF3C6A8.toInt(), 0xFFC58A6B.toInt(), Shader.TileMode.CLAMP)
+                canvas.drawOval(RectF(w * 0.37f, h * 0.20f, w * 0.63f, h * 0.65f), paint)
+            }
+            TestSceneType.LANDSCAPE -> {
+                // Golden hour sky + alpine lake + pine mountains
+                paint.shader = LinearGradient(0f, 0f, 0f, h * 0.55f, 0xFF28588E.toInt(), 0xFFE9A86B.toInt(), Shader.TileMode.CLAMP)
+                canvas.drawRect(0f, 0f, w.toFloat(), h * 0.55f, paint)
+                // Sun glow
+                paint.shader = RadialGradient(w * 0.72f, h * 0.38f, 130f, 0xFFFFE5A3.toInt(), 0x00FFE5A3, Shader.TileMode.CLAMP)
+                canvas.drawCircle(w * 0.72f, h * 0.38f, 130f, paint)
+                // Mountains
+                paint.shader = LinearGradient(0f, h * 0.32f, 0f, h * 0.62f, 0xFF324759.toInt(), 0xFF1A2933.toInt(), Shader.TileMode.CLAMP)
+                canvas.drawRect(0f, h * 0.46f, w.toFloat(), h * 0.64f, paint)
+                // Emerald pine & lake reflection
+                paint.shader = LinearGradient(0f, h * 0.60f, 0f, h.toFloat(), 0xFF2B6056.toInt(), 0xFF16352E.toInt(), Shader.TileMode.CLAMP)
+                canvas.drawRect(0f, h * 0.60f, w.toFloat(), h.toFloat(), paint)
+            }
+            TestSceneType.STREET -> {
+                // Dusk street + neon signage + warm shop window + wet asphalt
+                paint.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), 0xFF1E2D3D.toInt(), 0xFF14181F.toInt(), Shader.TileMode.CLAMP)
+                canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint)
+                // Building facades
+                paint.shader = null
+                paint.color = 0xFF2C3540.toInt()
+                canvas.drawRect(0f, h * 0.1f, w * 0.38f, h * 0.72f, paint)
+                paint.color = 0xFF39322C.toInt()
+                canvas.drawRect(w * 0.58f, h * 0.05f, w.toFloat(), h * 0.72f, paint)
+                // Warm cafe window & neon sign
+                paint.shader = RadialGradient(w * 0.22f, h * 0.52f, 120f, 0xFFFFB75E.toInt(), 0x00FFB75E, Shader.TileMode.CLAMP)
+                canvas.drawRect(w * 0.06f, h * 0.38f, w * 0.34f, h * 0.68f, paint)
+                paint.shader = RadialGradient(w * 0.75f, h * 0.32f, 95f, 0xFFFF4D4D.toInt(), 0x00FF4D4D, Shader.TileMode.CLAMP)
+                canvas.drawCircle(w * 0.75f, h * 0.32f, 95f, paint)
+                paint.shader = RadialGradient(w * 0.48f, h * 0.45f, 80f, 0xFF42C5E5.toInt(), 0x0042C5E5, Shader.TileMode.CLAMP)
+                canvas.drawCircle(w * 0.48f, h * 0.45f, 80f, paint)
+            }
+            TestSceneType.URBAN -> {
+                // Concrete / glass modern architecture + sky
+                paint.shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), 0xFF4B6D8B.toInt(), 0xFF8AA7BE.toInt(), Shader.TileMode.CLAMP)
+                canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint)
+                paint.shader = LinearGradient(w * 0.15f, h * 0.15f, w * 0.85f, h.toFloat(), 0xFFD9D5CE.toInt(), 0xFF7B7F85.toInt(), Shader.TileMode.CLAMP)
+                canvas.drawRect(w * 0.18f, h * 0.14f, w * 0.84f, h.toFloat(), paint)
+                paint.shader = null
+                paint.color = 0xFF2A475E.toInt()
+                for (r in 0..3) {
+                    for (c in 0..3) {
+                        canvas.drawRect(
+                            w * (0.23f + c * 0.14f),
+                            h * (0.20f + r * 0.18f),
+                            w * (0.33f + c * 0.14f),
+                            h * (0.32f + r * 0.18f),
+                            paint
+                        )
+                    }
+                }
+            }
+            TestSceneType.NATURE -> {
+                // Forest foliage + sunlit moss + wildflowers
+                paint.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), 0xFF2D5E3C.toInt(), 0xFF152D1C.toInt(), Shader.TileMode.CLAMP)
+                canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint)
+                paint.shader = RadialGradient(w * 0.35f, h * 0.3f, 180f, 0xFFA5D16E.toInt(), 0x00A5D16E, Shader.TileMode.CLAMP)
+                canvas.drawCircle(w * 0.35f, h * 0.3f, 180f, paint)
+                paint.shader = RadialGradient(w * 0.68f, h * 0.65f, 110f, 0xFFE57A44.toInt(), 0x00E57A44, Shader.TileMode.CLAMP)
+                canvas.drawCircle(w * 0.68f, h * 0.65f, 110f, paint)
+            }
+        }
+
+        // Reference ColorChecker strip at bottom-right corner for accurate tonal evaluation
+        val swatches = intArrayOf(
+            0xFFD94A38.toInt(), // Red
+            0xFFE69F3E.toInt(), // Amber
+            0xFFE2C94E.toInt(), // Yellow
+            0xFF479B5C.toInt(), // Green
+            0xFF3B82B6.toInt(), // Blue
+            0xFFD8B094.toInt()  // Skin reference
+        )
+        paint.shader = null
+        val swW = 24f
+        val swH = 18f
+        val startX = w - (swatches.size * (swW + 4f)) - 14f
+        val startY = h - swH - 14f
+        for (i in swatches.indices) {
+            paint.color = swatches[i]
+            canvas.drawRoundRect(
+                RectF(startX + i * (swW + 4f), startY, startX + i * (swW + 4f) + swW, startY + swH),
+                4f,
+                4f,
+                paint
+            )
+        }
+        return bmp
+    }
+}
+
+/**
+ * OpenGL ES 2.0 GPU renderer that emulates Fujifilm X-M5 Film Simulation Recipe settings in real-time:
+ * - Film Simulation LUT matrix / tonal curve (all 20 X-M5 modes including Reala Ace, Nostalgic Neg, Classic Neg, Acros)
+ * - White Balance Kelvin + Red/Blue Shift (-9..+9)
+ * - Highlight Tone (-2..+4) & Shadow Tone (-2..+4)
+ * - Color Density (-4..+4)
+ * - Monochromatic Color Warm/Cool & Magenta/Green (-18..+18)
+ * - Color Chrome Effect & Color Chrome FX Blue
+ * - Clarity & Sharpness micro-contrast
+ * - Grain Effect (Roughness + Size)
+ * - Before / After split-screen or toggle mode
+ */
+class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
+    @Volatile var bitmap: Bitmap? = null
+    @Volatile var bitmapDirty: Boolean = true
+    @Volatile var simulation: FilmSimulation = FilmSimulation.CLASSIC_CHROME
+    @Volatile var settings: RecipeSettings = RecipeSettings()
+    @Volatile var showBeforeOriginal: Boolean = false
+    @Volatile var splitBeforeAfter: Boolean = false
+
+    private var programId = 0
+    private var textureId = 0
+    private lateinit var vertexBuffer: FloatBuffer
+    private lateinit var texBuffer: FloatBuffer
+
+    private val vertices = floatArrayOf(
+        -1f, -1f,
+         1f, -1f,
+        -1f,  1f,
+         1f,  1f
+    )
+    private val texCoords = floatArrayOf(
+        0f, 1f,
+        1f, 1f,
+        0f, 0f,
+        1f, 0f
+    )
+
+    override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
+        GLES20.glClearColor(0.08f, 0.08f, 0.09f, 1f)
+        vertexBuffer = ByteBuffer.allocateDirect(vertices.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer().apply {
+            put(vertices)
+            position(0)
+        }
+        texBuffer = ByteBuffer.allocateDirect(texCoords.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer().apply {
+            put(texCoords)
+            position(0)
+        }
+        programId = createProgram(VERTEX_SHADER, FRAGMENT_SHADER)
+        val texIds = IntArray(1)
+        GLES20.glGenTextures(1, texIds, 0)
+        textureId = texIds[0]
+        bitmapDirty = true
+    }
+
+    override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
+        GLES20.glViewport(0, 0, width, height)
+    }
+
+    override fun onDrawFrame(gl: GL10?) {
+        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+        val bmp = bitmap ?: return
+        if (bmp.isRecycled) return
+
+        if (bitmapDirty) {
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textureId)
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
+            GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bmp, 0)
+            bitmapDirty = false
+        }
+
+        GLES20.glUseProgram(programId)
+
+        val aPos = GLES20.glGetAttribLocation(programId, "aPosition")
+        val aTex = GLES20.glGetAttribLocation(programId, "aTexCoord")
+        GLES20.glEnableVertexAttribArray(aPos)
+        GLES20.glVertexAttribPointer(aPos, 2, GLES20.GL_FLOAT, false, 0, vertexBuffer)
+        GLES20.glEnableVertexAttribArray(aTex)
+        GLES20.glVertexAttribPointer(aTex, 2, GLES20.GL_FLOAT, false, 0, texBuffer)
+
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textureId)
+        GLES20.glUniform1i(GLES20.glGetUniformLocation(programId, "uTexture"), 0)
+
+        val sim = simulation
+        val s = settings
+
+        // Compute Film Simulation look parameters (saturation, contrast, warmTint, magentaTint)
+        val (baseSat, baseContrast, warmTint, magTint) = filmSimParameters(sim)
+        val colorFactor = if (sim.isMonochrome) 0f else (baseSat * (1f + s.color * 0.08f)).coerceAtLeast(0f)
+
+        // White balance shift + Kelvin offset
+        val wbMode = WhiteBalanceMode.fromId(s.whiteBalance)
+        val kelvinDelta = when (wbMode) {
+            WhiteBalanceMode.COLOR_TEMP -> (s.wbColorTemp - 5500) / 4500f
+            WhiteBalanceMode.SHADE -> 0.16f
+            WhiteBalanceMode.INCANDESCENT -> -0.22f
+            WhiteBalanceMode.AUTO_AMBIENCE_PRIORITY -> 0.08f
+            WhiteBalanceMode.AUTO_WHITE_PRIORITY -> -0.05f
+            else -> 0f
+        }
+        val gainR = 1f + s.wbShiftR * 0.025f + warmTint + kelvinDelta * 0.18f
+        val gainB = 1f + s.wbShiftB * 0.028f - warmTint - kelvinDelta * 0.18f
+        val gainG = 1f - magTint * 0.5f
+
+        val ccLevel = when (ColorChromeLevel.fromId(s.colorChromeEffect)) {
+            ColorChromeLevel.STRONG -> 0.24f
+            ColorChromeLevel.WEAK -> 0.12f
+            ColorChromeLevel.OFF -> 0f
+        }
+        val ccBlueLevel = when (ColorChromeLevel.fromId(s.colorChromeFxBlue)) {
+            ColorChromeLevel.STRONG -> 0.28f
+            ColorChromeLevel.WEAK -> 0.14f
+            ColorChromeLevel.OFF -> 0f
+        }
+        val grainOpt = GrainEffectOption.fromId(s.grainEffect)
+        val grainAmount = when (grainOpt.roughness) {
+            "STRONG" -> 0.075f
+            "WEAK" -> 0.038f
+            else -> 0f
+        }
+        val grainScale = if (grainOpt.size == "LARGE") 160f else 310f
+
+        GLES20.glUniform1i(GLES20.glGetUniformLocation(programId, "uBypass"), if (showBeforeOriginal) 1 else 0)
+        GLES20.glUniform1i(GLES20.glGetUniformLocation(programId, "uSplitMode"), if (splitBeforeAfter) 1 else 0)
+        GLES20.glUniform1i(GLES20.glGetUniformLocation(programId, "uIsMono"), if (sim.isMonochrome) 1 else 0)
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uSaturation"), colorFactor)
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uContrast"), baseContrast)
+        GLES20.glUniform3f(GLES20.glGetUniformLocation(programId, "uWbGain"), gainR, gainG, gainB)
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uHighlight"), s.highlight)
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uShadow"), s.shadow)
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uClarity"), s.clarity + s.sharpness * 0.35f)
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uColorChrome"), ccLevel)
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uColorChromeBlue"), ccBlueLevel)
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uGrainAmount"), grainAmount)
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uGrainScale"), grainScale)
+        val monoWc = if (sim == FilmSimulation.SEPIA) 8f else s.monoWc.toFloat()
+        val monoMg = if (sim == FilmSimulation.SEPIA) 2f else s.monoMg.toFloat()
+        GLES20.glUniform2f(GLES20.glGetUniformLocation(programId, "uMonoShift"), monoWc * 0.008f, monoMg * 0.008f)
+
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+        GLES20.glDisableVertexAttribArray(aPos)
+        GLES20.glDisableVertexAttribArray(aTex)
+    }
+
+    private fun filmSimParameters(sim: FilmSimulation): FloatArray = when (sim) {
+        FilmSimulation.PROVIA -> floatArrayOf(1.0f, 1.0f, 0.0f, 0.0f)
+        FilmSimulation.VELVIA -> floatArrayOf(1.38f, 1.15f, 0.02f, 0.02f)
+        FilmSimulation.ASTIA -> floatArrayOf(1.05f, 0.94f, 0.02f, 0.01f)
+        FilmSimulation.PRO_NEG_HI -> floatArrayOf(0.90f, 1.06f, 0.0f, 0.0f)
+        FilmSimulation.PRO_NEG_STD -> floatArrayOf(0.80f, 0.88f, 0.0f, 0.0f)
+        FilmSimulation.CLASSIC_CHROME -> floatArrayOf(0.72f, 1.12f, 0.03f, -0.02f)
+        FilmSimulation.REALA_ACE -> floatArrayOf(0.98f, 1.06f, 0.01f, 0.0f)
+        FilmSimulation.CLASSIC_NEG -> floatArrayOf(0.88f, 1.18f, 0.05f, -0.03f)
+        FilmSimulation.NOSTALGIC_NEG -> floatArrayOf(0.95f, 0.96f, 0.08f, 0.03f)
+        FilmSimulation.ETERNA -> floatArrayOf(0.62f, 0.82f, -0.01f, 0.0f)
+        FilmSimulation.ETERNA_BLEACH_BYPASS -> floatArrayOf(0.36f, 1.28f, -0.02f, 0.0f)
+        FilmSimulation.ACROS, FilmSimulation.ACROS_YE, FilmSimulation.ACROS_R, FilmSimulation.ACROS_G ->
+            floatArrayOf(0.0f, 1.16f, 0.0f, 0.0f)
+        FilmSimulation.MONOCHROME, FilmSimulation.MONOCHROME_YE, FilmSimulation.MONOCHROME_R, FilmSimulation.MONOCHROME_G ->
+            floatArrayOf(0.0f, 1.04f, 0.0f, 0.0f)
+        FilmSimulation.SEPIA -> floatArrayOf(0.0f, 1.02f, 0.08f, 0.02f)
+    }
+
+    private fun createProgram(vertexSource: String, fragmentSource: String): Int {
+        val vShader = compileShader(GLES20.GL_VERTEX_SHADER, vertexSource)
+        val fShader = compileShader(GLES20.GL_FRAGMENT_SHADER, fragmentSource)
+        val program = GLES20.glCreateProgram()
+        GLES20.glAttachShader(program, vShader)
+        GLES20.glAttachShader(program, fShader)
+        GLES20.glLinkProgram(program)
+        return program
+    }
+
+    private fun compileShader(type: Int, src: String): Int {
+        val shader = GLES20.glCreateShader(type)
+        GLES20.glShaderSource(shader, src)
+        GLES20.glCompileShader(shader)
+        return shader
+    }
+
+    companion object {
+        private const val VERTEX_SHADER = """
+            attribute vec4 aPosition;
+            attribute vec2 aTexCoord;
+            varying vec2 vTexCoord;
+            void main() {
+                gl_Position = aPosition;
+                vTexCoord = aTexCoord;
+            }
+        """
+
+        private const val FRAGMENT_SHADER = """
+            precision mediump float;
+            varying vec2 vTexCoord;
+            uniform sampler2D uTexture;
+            uniform int uBypass;
+            uniform int uSplitMode;
+            uniform int uIsMono;
+            uniform float uSaturation;
+            uniform float uContrast;
+            uniform vec3 uWbGain;
+            uniform float uHighlight;
+            uniform float uShadow;
+            uniform float uClarity;
+            uniform float uColorChrome;
+            uniform float uColorChromeBlue;
+            uniform float uGrainAmount;
+            uniform float uGrainScale;
+            uniform vec2 uMonoShift;
+
+            float rand(vec2 co) {
+                return fract(sin(dot(co.xy, vec2(12.9898, 78.233))) * 43758.5453);
+            }
+
+            vec3 applyToneCurve(vec3 c, float contrast, float hi, float sh, float clarity) {
+                vec3 res = vec3(0.5) + (c - vec3(0.5)) * contrast;
+                // Highlight tone (-2..+4)
+                vec3 hiMask = clamp((res - 0.45) / 0.55, 0.0, 1.0);
+                res += hi * 0.045 * hiMask;
+                // Shadow tone (-2..+4): positive deepens shadows, negative lifts shadows
+                vec3 shMask = clamp((0.55 - res) / 0.55, 0.0, 1.0);
+                res -= sh * 0.045 * shMask;
+                // Midtone clarity micro-contrast
+                vec3 midMask = 1.0 - abs(res - 0.5) * 2.0;
+                res += (res - 0.5) * clarity * 0.04 * midMask;
+                return clamp(res, 0.0, 1.0);
+            }
+
+            void main() {
+                vec4 src = texture2D(uTexture, vTexCoord);
+                if (uBypass == 1 || (uSplitMode == 1 && vTexCoord.x < 0.5)) {
+                    if (uSplitMode == 1 && abs(vTexCoord.x - 0.5) < 0.003) {
+                        gl_FragColor = vec4(1.0, 0.75, 0.25, 1.0);
+                    } else {
+                        gl_FragColor = src;
+                    }
+                    return;
+                }
+
+                vec3 col = src.rgb * uWbGain;
+                float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+                vec3 chroma = col - vec3(luma);
+                col = vec3(luma) + chroma * uSaturation;
+
+                // Color Chrome Effect: deepens richly saturated colors
+                float satMeasure = length(chroma);
+                col *= (1.0 - uColorChrome * satMeasure * 0.45);
+
+                // Color Chrome FX Blue: deepens blue sky/water tones
+                float blueDominance = clamp(col.b - max(col.r, col.g), 0.0, 1.0);
+                col.rgb *= (1.0 - uColorChromeBlue * blueDominance * 0.55);
+
+                col = applyToneCurve(col, uContrast, uHighlight, uShadow, uClarity);
+
+                if (uIsMono == 1) {
+                    float m = dot(col, vec3(0.2126, 0.7152, 0.0722));
+                    col = vec3(
+                        m + uMonoShift.x + uMonoShift.y * 0.6,
+                        m - uMonoShift.y,
+                        m - uMonoShift.x + uMonoShift.y * 0.6
+                    );
+                }
+
+                if (uGrainAmount > 0.001) {
+                    float n = rand(floor(vTexCoord * uGrainScale)) - 0.5;
+                    col += vec3(n * uGrainAmount);
+                }
+
+                if (uSplitMode == 1 && abs(vTexCoord.x - 0.5) < 0.003) {
+                    gl_FragColor = vec4(1.0, 0.75, 0.25, 1.0);
+                } else {
+                    gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+                }
+            }
+        """
+    }
+}
+
+/**
+ * Reusable OpenGL ES 2.0 Composable view for rendering a recipe on a bitmap.
+ */
+@Composable
+fun FujiGlShaderView(
+    bitmap: Bitmap,
+    simulation: FilmSimulation,
+    settings: RecipeSettings,
+    showBeforeOriginal: Boolean = false,
+    splitBeforeAfter: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    val renderer = remember { FujiRecipeGlRenderer() }
+    var glViewRef by remember { mutableStateOf<GLSurfaceView?>(null) }
+
+    LaunchedEffect(bitmap, simulation, settings, showBeforeOriginal, splitBeforeAfter) {
+        if (renderer.bitmap !== bitmap) {
+            renderer.bitmap = bitmap
+            renderer.bitmapDirty = true
+        }
+        renderer.simulation = simulation
+        renderer.settings = settings
+        renderer.showBeforeOriginal = showBeforeOriginal
+        renderer.splitBeforeAfter = splitBeforeAfter
+        glViewRef?.requestRender()
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            glViewRef = null
+        }
+    }
+
+    AndroidView(
+        modifier = modifier,
+        factory = { ctx ->
+            GLSurfaceView(ctx).apply {
+                setEGLContextClientVersion(2)
+                setRenderer(renderer)
+                renderMode = GLSurfaceView.RENDERMODE_WHEN_DIRTY
+                glViewRef = this
+            }
+        },
+        update = { view ->
+            glViewRef = view
+            view.requestRender()
+        }
+    )
+}
+
+/**
+ * Interactive Visual Preview Panel for the Constructor (Section 7):
+ * - 5 built-in test scenes (Портрет, Пейзаж, Улица, Город, Природа)
+ * - Before / After split & hold toggle
+ * - Side-by-side 2-recipe comparison
+ * - Fullscreen view
+ * - Mandatory approximation disclaimer
+ */
+@Composable
+fun InteractiveRecipePreviewPanel(
+    simulation: FilmSimulation,
+    settings: RecipeSettings,
+    comparisonCandidates: List<Recipe> = emptyList(),
+    previewHeight: Dp = 230.dp
+) {
+    val context = LocalContext.current
+    var selectedScene by remember { mutableStateOf(TestSceneType.STREET) }
+    var showBeforeOnly by remember { mutableStateOf(false) }
+    var splitMode by remember { mutableStateOf(false) }
+    var isFullscreen by remember { mutableStateOf(false) }
+    var compareRecipe by remember { mutableStateOf<Recipe?>(null) }
+    var showComparePicker by remember { mutableStateOf(false) }
+
+    val sceneBitmap = remember(selectedScene) {
+        PreviewBitmapLoader.loadBitmap(context, selectedScene.assetFile, selectedScene)
+    }
+
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Top bar: Scene selector + Before/After + Compare + Fullscreen
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "GPU-ПРЕДПРОСМОТР · ${simulation.shortName.uppercase()}",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    FilterChip(
+                        selected = splitMode,
+                        onClick = {
+                            splitMode = !splitMode
+                            if (splitMode) showBeforeOnly = false
+                        },
+                        label = { Text("До / После", fontSize = 11.sp) }
+                    )
+                    FilterChip(
+                        selected = showBeforeOnly,
+                        onClick = {
+                            showBeforeOnly = !showBeforeOnly
+                            if (showBeforeOnly) splitMode = false
+                        },
+                        label = { Text(if (showBeforeOnly) "Исходник" else "Эффект", fontSize = 11.sp) }
+                    )
+                    if (comparisonCandidates.isNotEmpty()) {
+                        IconButton(
+                            onClick = {
+                                if (compareRecipe != null) compareRecipe = null
+                                else showComparePicker = true
+                            },
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.CompareArrows,
+                                contentDescription = "Сравнить 2 рецепта",
+                                tint = if (compareRecipe != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    IconButton(
+                        onClick = { isFullscreen = true },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Icon(Icons.Default.Fullscreen, contentDescription = "Полный экран")
+                    }
+                }
+            }
+
+            // Main GPU Viewport (or side-by-side comparison of 2 recipes)
+            if (compareRecipe == null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(previewHeight)
+                        .clip(RoundedCornerShape(12.dp))
+                ) {
+                    FujiGlShaderView(
+                        bitmap = sceneBitmap,
+                        simulation = simulation,
+                        settings = settings,
+                        showBeforeOriginal = showBeforeOnly,
+                        splitBeforeAfter = splitMode,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    if (splitMode) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            BadgePill("ДО (Исходник)")
+                            BadgePill("ПОСЛЕ (${simulation.shortName})")
+                        }
+                    }
+                }
+            } else {
+                val other = compareRecipe!!
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(previewHeight),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(12.dp))
+                    ) {
+                        FujiGlShaderView(
+                            bitmap = sceneBitmap,
+                            simulation = simulation,
+                            settings = settings,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        Box(Modifier.padding(6.dp)) {
+                            BadgePill("Текущий (${simulation.shortName})")
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(12.dp))
+                    ) {
+                        FujiGlShaderView(
+                            bitmap = sceneBitmap,
+                            simulation = other.filmSimulationEnum,
+                            settings = other.settings,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        Box(Modifier.padding(6.dp)) {
+                            BadgePill(other.name.take(16))
+                        }
+                    }
+                }
+            }
+
+            // 5 Test Images Switcher (Портрет, Пейзаж, Улица, Город, Природа)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(TestSceneType.entries) { scene ->
+                    FilterChip(
+                        selected = selectedScene == scene,
+                        onClick = { selectedScene = scene },
+                        label = { Text(scene.titleRu, fontSize = 12.sp) }
+                    )
+                }
+            }
+
+            // Honest Approximation Disclaimer required by Section 7 of the ТЗ
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Default.Info,
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = "Приближённая GPU-эмуляция цветокоррекции. Итоговый JPEG формируется процессором X-Processor 5 в камере Fujifilm X-M5.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 10.sp
+                )
+            }
+        }
+    }
+
+    if (showComparePicker) {
+        AlertDialog(
+            onDismissRequest = { showComparePicker = false },
+            title = { Text("Выберите рецепт для сравнения") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    comparisonCandidates.take(6).forEach { cand ->
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    compareRecipe = cand
+                                    showComparePicker = false
+                                },
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant
+                        ) {
+                            Column(Modifier.padding(10.dp)) {
+                                Text(cand.name, fontWeight = FontWeight.Bold)
+                                Text(cand.settings.shortSummary(cand.filmSimulationEnum), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showComparePicker = false }) {
+                    Text("Отмена")
+                }
+            }
+        )
+    }
+
+    if (isFullscreen) {
+        Dialog(
+            onDismissRequest = { isFullscreen = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = Color.Black
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "${simulation.displayName} · ${selectedScene.titleRu}",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                        TextButton(onClick = { isFullscreen = false }) {
+                            Text("Закрыть", color = Color.White)
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .clip(RoundedCornerShape(14.dp))
+                    ) {
+                        FujiGlShaderView(
+                            bitmap = sceneBitmap,
+                            simulation = simulation,
+                            settings = settings,
+                            showBeforeOriginal = showBeforeOnly,
+                            splitBeforeAfter = splitMode,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        FilterChip(
+                            selected = splitMode,
+                            onClick = { splitMode = !splitMode },
+                            label = { Text("Режим До / После") }
+                        )
+                        FilterChip(
+                            selected = showBeforeOnly,
+                            onClick = { showBeforeOnly = !showBeforeOnly },
+                            label = { Text(if (showBeforeOnly) "Показан оригинал" else "Показан рецепт") }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BadgePill(text: String) {
+    Surface(
+        color = Color.Black.copy(alpha = 0.65f),
+        shape = RoundedCornerShape(6.dp)
+    ) {
+        Text(
+            text = text,
+            color = Color.White,
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        )
+    }
+}
