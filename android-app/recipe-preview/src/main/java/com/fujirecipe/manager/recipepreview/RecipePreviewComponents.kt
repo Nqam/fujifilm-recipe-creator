@@ -11,6 +11,7 @@ import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.drawable.ColorDrawable
 import android.media.ExifInterface
 import android.net.Uri
 import android.opengl.GLES20
@@ -18,6 +19,10 @@ import android.opengl.GLSurfaceView
 import android.opengl.GLUtils
 import android.util.LruCache
 import android.view.ViewGroup
+import android.view.WindowManager
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -1084,10 +1089,26 @@ fun InteractiveRecipePreviewPanel(
         ) {
             val view = LocalView.current
             SideEffect {
-                (view.parent as? DialogWindowProvider)?.window?.setLayout(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT
-                )
+                (view.parent as? DialogWindowProvider)?.window?.let { w ->
+                    w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                    w.setBackgroundDrawable(ColorDrawable(android.graphics.Color.BLACK))
+                    w.setDimAmount(1f)
+                    w.statusBarColor = android.graphics.Color.BLACK
+                    w.navigationBarColor = android.graphics.Color.BLACK
+                    w.attributes = w.attributes.apply {
+                        layoutInDisplayCutoutMode =
+                            WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                    }
+                    WindowCompat.setDecorFitsSystemWindows(w, false)
+                    val controller = WindowInsetsControllerCompat(w, view)
+                    if (isLandscape) {
+                        controller.hide(WindowInsetsCompat.Type.systemBars())
+                        controller.systemBarsBehavior =
+                            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    } else {
+                        controller.show(WindowInsetsCompat.Type.systemBars())
+                    }
+                }
             }
 
             BoxWithConstraints(
@@ -1151,8 +1172,7 @@ fun InteractiveRecipePreviewPanel(
                         }
                     }
                 } else {
-                    // Portrait: top action bar + full photo area + optional left overlay panel
-                    val panelWidth = minOf(228.dp, safeWidth * 0.68f)
+                    // Portrait: top action bar + non-overlapping photo area + optional bottom settings panel
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -1181,22 +1201,21 @@ fun InteractiveRecipePreviewPanel(
                                 zOrderMediaOverlay = true,
                                 modifier = Modifier.fillMaxSize()
                             )
+                        }
 
-                            if (showSidePanel) {
-                                Surface(
-                                    modifier = Modifier
-                                        .align(Alignment.CenterStart)
-                                        .width(panelWidth)
-                                        .height(minOf(safeHeight * 0.82f, 520.dp)),
-                                    color = Color(0xE014161B),
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    FullscreenSidePanelBody(
-                                        simulation = simulation,
-                                        settings = settings,
-                                        onUpdateSettings = onUpdateSettings
-                                    )
-                                }
+                        if (showSidePanel) {
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(minOf(safeHeight * 0.42f, 290.dp)),
+                                color = Color(0xFF14161B),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                FullscreenSidePanelBody(
+                                    simulation = simulation,
+                                    settings = settings,
+                                    onUpdateSettings = onUpdateSettings
+                                )
                             }
                         }
                     }
