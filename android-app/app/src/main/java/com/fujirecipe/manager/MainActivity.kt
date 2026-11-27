@@ -355,19 +355,7 @@ fun FujiRecipeManagerApp(
                         selected = currentTab == tab,
                         onClick = { currentTab = tab },
                         icon = {
-                            if (tab == MainTab.SETTINGS && (userPrefs.availableLibraryUpdatesCount > 0 || availableAppUpdate != null)) {
-                                BadgedBox(
-                                    badge = {
-                                        Badge {
-                                            Text("!")
-                                        }
-                                    }
-                                ) {
-                                    Icon(tab.icon, contentDescription = tab.title)
-                                }
-                            } else {
-                                Icon(tab.icon, contentDescription = tab.title)
-                            }
+                            Icon(tab.icon, contentDescription = tab.title)
                         },
                         label = { Text(tab.title, fontSize = 11.sp) }
                     )
