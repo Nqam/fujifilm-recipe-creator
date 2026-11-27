@@ -96,7 +96,13 @@ object PreviewBitmapLoader {
     fun loadBitmap(context: Context, assetOrPath: String, fallbackScene: TestSceneType = TestSceneType.STREET): Bitmap {
         cache[assetOrPath]?.let { if (!it.isRecycled) return it }
 
-        // 1. Check downloaded synced previews dir
+        // 1. Bundled real photographs shipped inside the APK (always preferred)
+        loadFromAssets(context, assetOrPath)?.let {
+            cache[assetOrPath] = it
+            return it
+        }
+
+        // 2. Downloaded synced previews dir
         val syncedFile = File(context.filesDir, "synced_previews/${File(assetOrPath).name}")
         if (syncedFile.exists()) {
             BitmapFactory.decodeFile(syncedFile.absolutePath)?.let {
@@ -105,28 +111,33 @@ object PreviewBitmapLoader {
             }
         }
 
-        // 2. Check bundled APK assets
-        val cleanAsset = assetOrPath.removePrefix("/")
-        val candidates = listOf(
-            cleanAsset,
-            cleanAsset.removePrefix("assets/"),
-            "recipe-previews/${File(cleanAsset).name}"
-        )
-        for (cand in candidates) {
-            runCatching {
-                context.assets.open(cand).use { stream ->
-                    BitmapFactory.decodeStream(stream)
-                }
-            }.getOrNull()?.let {
-                cache[assetOrPath] = it
-                return it
-            }
+        // 2b. Real photo of the matching test scene
+        loadFromAssets(context, fallbackScene.assetFile)?.let {
+            cache[assetOrPath] = it
+            return it
         }
 
         // 3. Generate rich photographic reference scene
         val generated = generatePhotographicScene(fallbackScene, assetOrPath.hashCode())
         cache[assetOrPath] = generated
         return generated
+    }
+
+    private fun loadFromAssets(context: Context, assetOrPath: String): Bitmap? {
+        val cleanAsset = assetOrPath.removePrefix("/")
+        val candidates = listOf(
+            cleanAsset,
+            cleanAsset.removePrefix("assets/"),
+            "recipe-previews/${File(cleanAsset).name}",
+            "assets/recipe-previews/${File(cleanAsset).name}"
+        )
+        for (cand in candidates) {
+            val bmp = runCatching {
+                context.assets.open(cand).use { BitmapFactory.decodeStream(it) }
+            }.getOrNull()
+            if (bmp != null) return bmp
+        }
+        return null
     }
 
     private fun generatePhotographicScene(scene: TestSceneType, seed: Int): Bitmap {

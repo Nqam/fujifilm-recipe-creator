@@ -935,7 +935,8 @@ fun SettingsScreen(
     var repoInput by remember(userPrefs.githubRepo) { mutableStateOf(userPrefs.githubRepo) }
     var branchInput by remember(userPrefs.githubBranch) { mutableStateOf(userPrefs.githubBranch) }
 
-    if (activeSection == null) {
+    val section = activeSection
+    if (section == null) {
         // Collapsed subsections list (Requirement 8)
         LazyColumn(
             modifier = Modifier
@@ -1030,14 +1031,14 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    text = activeSection!!.title,
+                    text = section.title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
             }
         }
 
-        when (activeSection!!) {
+        when (section) {
             SettingsSection.APP_UPDATE -> {
                 item {
                     Card(
