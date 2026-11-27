@@ -209,20 +209,46 @@ fun FujiRecipeManagerApp(
     var apkDownloadProgress by remember { mutableStateOf(0) }
     var appUpdateStatusMessage by remember { mutableStateOf<String?>(null) }
 
-    // Automatic startup non-blocking check for new recipes and app updates (Sections 11.1 & 12)
+    // Automatic startup non-blocking check: only downloads & appends if genuinely NEW recipes exist on GitHub
     LaunchedEffect(Unit) {
-        // 1. Check GitHub recipe library updates
         githubSyncManager.checkForLibraryUpdates(
             owner = userPrefs.githubOwner,
             repo = userPrefs.githubRepo,
-            branch = userPrefs.githubBranch,
-            currentLocalRecipes = allRecipes
+            branch = userPrefs.githubBranch
         ).onSuccess { checkResult ->
-            pendingLibraryCheck = checkResult
-            preferences.setAvailableLibraryUpdates(checkResult.newOrUpdatedEntries.size)
+            if (checkResult.newOrUpdatedEntries.isNotEmpty()) {
+                githubSyncManager.downloadAndApplyUpdates(
+                    owner = userPrefs.githubOwner,
+                    repo = userPrefs.githubRepo,
+                    branch = userPrefs.githubBranch,
+                    entriesToDownload = checkResult.newOrUpdatedEntries,
+                    remoteLibraryVersion = checkResult.remoteLibraryVersion,
+                    remoteUpdatedAt = checkResult.remoteUpdatedAt
+                ).onSuccess { res ->
+                    preferences.updateLibrarySyncStatus(res.libraryVersion, res.updatedAt, 0)
+                    pendingLibraryCheck = null
+                    if (res.downloadedRecipesCount > 0) {
+                        Toast.makeText(
+                            context,
+                            "Добавлены новые рецепты с GitHub: +${res.downloadedRecipesCount}",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }.onFailure {
+                    pendingLibraryCheck = checkResult
+                    preferences.setAvailableLibraryUpdates(checkResult.newOrUpdatedEntries.size)
+                }
+            } else {
+                pendingLibraryCheck = null
+                preferences.updateLibrarySyncStatus(
+                    checkResult.remoteLibraryVersion,
+                    checkResult.remoteUpdatedAt,
+                    0
+                )
+            }
         }
 
-        // 2. Check GitHub Releases for APK update
+        // Check GitHub Releases for APK update
         appUpdater.checkLatestRelease(
             owner = userPrefs.githubOwner,
             repo = userPrefs.githubRepo,

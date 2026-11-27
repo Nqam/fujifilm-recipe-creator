@@ -77,6 +77,10 @@ class RecipeRepository(
         }
     }
 
+    suspend fun getAllRecipesOnce(): List<Recipe> = withContext(Dispatchers.IO) {
+        dao.getAllRecipesOnce().mapNotNull { it.toDomainOrNull() }
+    }
+
     suspend fun getRecipeById(id: String): Recipe? = withContext(Dispatchers.IO) {
         dao.getRecipeById(id)?.toDomainOrNull()
     }

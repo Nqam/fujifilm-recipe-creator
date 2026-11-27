@@ -54,15 +54,21 @@ class GitHubRecipeSyncManager(
         owner: String,
         repo: String,
         branch: String,
-        currentLocalRecipes: List<Recipe>
+        currentLocalRecipes: List<Recipe>? = null
     ): Result<LibraryUpdateCheckResult> = withContext(Dispatchers.IO) {
         runCatching {
+            repository.ensureSeededFromAssets()
+            val actualLocalRecipes = if (currentLocalRecipes.isNullOrEmpty()) {
+                repository.getAllRecipesOnce()
+            } else {
+                currentLocalRecipes
+            }
             val baseUrl = rawBaseUrl(owner, repo, branch)
             val indexUrl = "$baseUrl/recipes/index.json"
             val rawIndex = fetchStringHttps(indexUrl).trimStart('\uFEFF').trim()
             val remoteIndex = json.decodeFromString<RecipeLibraryIndex>(rawIndex)
 
-            val localMap = currentLocalRecipes.associateBy { it.id }
+            val localMap = actualLocalRecipes.associateBy { it.id }
             val diff = remoteIndex.recipes.filter { entry ->
                 val local = localMap[entry.id]
                 when {
