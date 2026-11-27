@@ -70,18 +70,18 @@ enum class RecipeCategory(
     val purposeGroup: String,
     val styleGroup: String
 ) {
-    CINEMATIC("cinematic", "Кинематограф (Cinematic)", "Cinematic", "neutral", "cinema", "cinematic"),
-    VINTAGE("vintage", "Винтаж (Vintage)", "Vintage", "warm", "daily", "vintage"),
-    NATURAL("natural", "Естественные (Natural)", "Natural", "neutral", "daily", "natural"),
-    PORTRAIT("portrait", "Портрет (Portrait)", "Portrait", "warm", "portrait", "natural"),
-    STREET("street", "Уличная фотография (Street)", "Street Photography", "neutral", "street", "cinematic"),
-    LANDSCAPE("landscape", "Пейзаж (Landscape)", "Landscape", "neutral", "landscape", "vibrant"),
-    URBAN("urban", "Город (Urban)", "Urban", "cool", "street", "muted"),
-    TRAVEL("travel", "Путешествия (Travel)", "Travel", "warm", "travel", "vibrant"),
-    WARM("warm", "Тёплые тона (Warm Colors)", "Warm Colors", "warm", "daily", "vintage"),
-    COOL("cool", "Холодные тона (Cool Colors)", "Cool Colors", "cool", "street", "cinematic"),
-    MUTED("muted", "Приглушённые (Muted Colors)", "Muted Colors", "neutral", "cinema", "muted"),
-    BLACK_AND_WHITE("black-and-white", "Чёрно-белые (Black & White)", "Black & White", "neutral", "street", "monochrome");
+    CINEMATIC("cinematic", "Кино", "Cinematic", "neutral", "cinema", "cinematic"),
+    VINTAGE("vintage", "Винтаж", "Vintage", "warm", "daily", "vintage"),
+    NATURAL("natural", "Естественные", "Natural", "neutral", "daily", "natural"),
+    PORTRAIT("portrait", "Портрет", "Portrait", "warm", "portrait", "natural"),
+    STREET("street", "Улица", "Street Photography", "neutral", "street", "cinematic"),
+    LANDSCAPE("landscape", "Пейзаж", "Landscape", "neutral", "landscape", "vibrant"),
+    URBAN("urban", "Город", "Urban", "cool", "street", "muted"),
+    TRAVEL("travel", "Путешествия", "Travel", "warm", "travel", "vibrant"),
+    WARM("warm", "Тёплые", "Warm Colors", "warm", "daily", "vintage"),
+    COOL("cool", "Холодные", "Cool Colors", "cool", "street", "cinematic"),
+    MUTED("muted", "Приглушённые", "Muted Colors", "neutral", "cinema", "muted"),
+    BLACK_AND_WHITE("black-and-white", "Ч/Б", "Black & White", "neutral", "street", "monochrome");
 
     companion object {
         fun fromId(id: String): RecipeCategory =
@@ -95,10 +95,10 @@ enum class RecipeCategory(
 
 @Serializable
 enum class DynamicRangeOption(val jsonId: String, val displayName: String, val ptpWireValue: Int) {
-    AUTO("AUTO", "DR Auto", 0xFFFF),
-    DR100("DR100", "DR100 (100%)", 100),
-    DR200("DR200", "DR200 (200%)", 200),
-    DR400("DR400", "DR400 (400%)", 400);
+    AUTO("AUTO", "Авто", 0xFFFF),
+    DR100("DR100", "DR100", 100),
+    DR200("DR200", "DR200", 200),
+    DR400("DR400", "DR400", 400);
 
     companion object {
         fun fromId(id: String): DynamicRangeOption =
@@ -116,10 +116,10 @@ enum class DynamicRangeOption(val jsonId: String, val displayName: String, val p
 
 @Serializable
 enum class DRangePriorityOption(val jsonId: String, val displayName: String, val ptpWireValue: Int) {
-    OFF("OFF", "Выкл (Off)", 0),
-    AUTO("AUTO", "Авто (Auto)", 0x8000),
-    WEAK("WEAK", "Слабый (Weak)", 1),
-    STRONG("STRONG", "Сильный (Strong)", 2);
+    OFF("OFF", "Выкл", 0),
+    AUTO("AUTO", "Авто", 0x8000),
+    WEAK("WEAK", "Слабый", 1),
+    STRONG("STRONG", "Сильный", 2);
 
     companion object {
         fun fromId(id: String): DRangePriorityOption =
@@ -136,20 +136,20 @@ enum class DRangePriorityOption(val jsonId: String, val displayName: String, val
 
 @Serializable
 enum class WhiteBalanceMode(val jsonId: String, val displayName: String, val ptpWireValue: Int) {
-    AUTO("AUTO", "Auto", 0x0002),
-    AUTO_WHITE_PRIORITY("AUTO_WHITE_PRIORITY", "Auto (White Priority)", 0x8020),
-    AUTO_AMBIENCE_PRIORITY("AUTO_AMBIENCE_PRIORITY", "Auto (Ambience Priority)", 0x8021),
-    DAYLIGHT("DAYLIGHT", "Прямой солнечный свет (Daylight)", 0x0004),
-    SHADE("SHADE", "Тень (Shade)", 0x8006),
-    FLUORESCENT_1("FLUORESCENT_1", "Лампа дневного света 1 (Daylight Fluor.)", 0x8001),
-    FLUORESCENT_2("FLUORESCENT_2", "Лампа тёплого белого света 2", 0x8002),
-    FLUORESCENT_3("FLUORESCENT_3", "Лампа холодного белого света 3", 0x8003),
-    INCANDESCENT("INCANDESCENT", "Лампа накаливания (Incandescent)", 0x0006),
-    UNDERWATER("UNDERWATER", "Под водой (Underwater)", 0x0008),
-    COLOR_TEMP("COLOR_TEMP", "Цветовая температура (Kelvin)", 0x8007),
-    CUSTOM_1("CUSTOM_1", "Пользовательский 1 (Custom 1)", 0x8008),
-    CUSTOM_2("CUSTOM_2", "Пользовательский 2 (Custom 2)", 0x8009),
-    CUSTOM_3("CUSTOM_3", "Пользовательский 3 (Custom 3)", 0x800A);
+    AUTO("AUTO", "Авто", 0x0002),
+    AUTO_WHITE_PRIORITY("AUTO_WHITE_PRIORITY", "Авто (приоритет белого)", 0x8020),
+    AUTO_AMBIENCE_PRIORITY("AUTO_AMBIENCE_PRIORITY", "Авто (атмосфера)", 0x8021),
+    DAYLIGHT("DAYLIGHT", "Солнечно", 0x0004),
+    SHADE("SHADE", "Тень", 0x8006),
+    FLUORESCENT_1("FLUORESCENT_1", "Дневной свет 1", 0x8001),
+    FLUORESCENT_2("FLUORESCENT_2", "Тёплый белый 2", 0x8002),
+    FLUORESCENT_3("FLUORESCENT_3", "Холодный белый 3", 0x8003),
+    INCANDESCENT("INCANDESCENT", "Лампа накаливания", 0x0006),
+    UNDERWATER("UNDERWATER", "Под водой", 0x0008),
+    COLOR_TEMP("COLOR_TEMP", "Кельвин (K)", 0x8007),
+    CUSTOM_1("CUSTOM_1", "Свой 1", 0x8008),
+    CUSTOM_2("CUSTOM_2", "Свой 2", 0x8009),
+    CUSTOM_3("CUSTOM_3", "Свой 3", 0x800A);
 
     companion object {
         fun fromId(id: String): WhiteBalanceMode =
@@ -173,11 +173,11 @@ enum class GrainEffectOption(
     val size: String,
     val ptpWriteValue: Int
 ) {
-    OFF("OFF", "Выкл (Off)", "OFF", "OFF", 1),
-    WEAK_SMALL("WEAK_SMALL", "Слабый / Мелкий (Weak · Small)", "WEAK", "SMALL", 2),
-    STRONG_SMALL("STRONG_SMALL", "Сильный / Мелкий (Strong · Small)", "STRONG", "SMALL", 3),
-    WEAK_LARGE("WEAK_LARGE", "Слабый / Крупный (Weak · Large)", "WEAK", "LARGE", 4),
-    STRONG_LARGE("STRONG_LARGE", "Сильный / Крупный (Strong · Large)", "STRONG", "LARGE", 5);
+    OFF("OFF", "Выкл", "OFF", "OFF", 1),
+    WEAK_SMALL("WEAK_SMALL", "Слабое · Мелкое", "WEAK", "SMALL", 2),
+    STRONG_SMALL("STRONG_SMALL", "Сильное · Мелкое", "STRONG", "SMALL", 3),
+    WEAK_LARGE("WEAK_LARGE", "Слабое · Крупное", "WEAK", "LARGE", 4),
+    STRONG_LARGE("STRONG_LARGE", "Сильное · Крупное", "STRONG", "LARGE", 5);
 
     companion object {
         fun fromId(id: String): GrainEffectOption =
@@ -199,9 +199,9 @@ enum class GrainEffectOption(
 
 @Serializable
 enum class ColorChromeLevel(val jsonId: String, val displayName: String, val ptpWireValue: Int) {
-    OFF("OFF", "Выкл (Off)", 1),
-    WEAK("WEAK", "Слабый (Weak)", 2),
-    STRONG("STRONG", "Сильный (Strong)", 3);
+    OFF("OFF", "Выкл", 1),
+    WEAK("WEAK", "Слабый", 2),
+    STRONG("STRONG", "Сильный", 3);
 
     companion object {
         fun fromId(id: String): ColorChromeLevel =

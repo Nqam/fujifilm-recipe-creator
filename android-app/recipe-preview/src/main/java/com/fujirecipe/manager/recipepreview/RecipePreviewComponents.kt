@@ -586,7 +586,7 @@ fun InteractiveRecipePreviewPanel(
     simulation: FilmSimulation,
     settings: RecipeSettings,
     comparisonCandidates: List<Recipe> = emptyList(),
-    previewHeight: Dp = 230.dp
+    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     var selectedScene by remember { mutableStateOf(TestSceneType.STREET) }
@@ -601,76 +601,24 @@ fun InteractiveRecipePreviewPanel(
     }
 
     Card(
-        shape = RoundedCornerShape(16.dp),
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .fillMaxSize()
+                .padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            // Top bar: Scene selector + Before/After + Compare + Fullscreen
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            // Compact Top Viewport (fills available space inside the pinned top half)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .clip(RoundedCornerShape(10.dp))
             ) {
-                Text(
-                    text = "GPU-ПРЕДПРОСМОТР · ${simulation.shortName.uppercase()}",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    FilterChip(
-                        selected = splitMode,
-                        onClick = {
-                            splitMode = !splitMode
-                            if (splitMode) showBeforeOnly = false
-                        },
-                        label = { Text("До / После", fontSize = 11.sp) }
-                    )
-                    FilterChip(
-                        selected = showBeforeOnly,
-                        onClick = {
-                            showBeforeOnly = !showBeforeOnly
-                            if (showBeforeOnly) splitMode = false
-                        },
-                        label = { Text(if (showBeforeOnly) "Исходник" else "Эффект", fontSize = 11.sp) }
-                    )
-                    if (comparisonCandidates.isNotEmpty()) {
-                        IconButton(
-                            onClick = {
-                                if (compareRecipe != null) compareRecipe = null
-                                else showComparePicker = true
-                            },
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            Icon(
-                                Icons.Default.CompareArrows,
-                                contentDescription = "Сравнить 2 рецепта",
-                                tint = if (compareRecipe != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                    IconButton(
-                        onClick = { isFullscreen = true },
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Icon(Icons.Default.Fullscreen, contentDescription = "Полный экран")
-                    }
-                }
-            }
-
-            // Main GPU Viewport (or side-by-side comparison of 2 recipes)
-            if (compareRecipe == null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(previewHeight)
-                        .clip(RoundedCornerShape(12.dp))
-                ) {
+                if (compareRecipe == null) {
                     FujiGlShaderView(
                         bitmap = sceneBitmap,
                         simulation = simulation,
@@ -683,84 +631,134 @@ fun InteractiveRecipePreviewPanel(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(8.dp),
+                                .padding(6.dp),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            BadgePill("ДО (Исходник)")
-                            BadgePill("ПОСЛЕ (${simulation.shortName})")
+                            BadgePill("До")
+                            BadgePill("После")
+                        }
+                    } else {
+                        Box(Modifier.padding(6.dp)) {
+                            BadgePill(if (showBeforeOnly) "Исходник" else simulation.shortName)
+                        }
+                    }
+                } else {
+                    val other = compareRecipe!!
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(8.dp))
+                        ) {
+                            FujiGlShaderView(
+                                bitmap = sceneBitmap,
+                                simulation = simulation,
+                                settings = settings,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            Box(Modifier.padding(4.dp)) { BadgePill("Текущий") }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(8.dp))
+                        ) {
+                            FujiGlShaderView(
+                                bitmap = sceneBitmap,
+                                simulation = other.filmSimulationEnum,
+                                settings = other.settings,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            Box(Modifier.padding(4.dp)) { BadgePill(other.name.take(14)) }
                         }
                     }
                 }
-            } else {
-                val other = compareRecipe!!
+
+                // Floating fullscreen & compare buttons on top-right of preview
                 Row(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(previewHeight),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        .align(Alignment.TopEnd)
+                        .padding(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(12.dp))
-                    ) {
-                        FujiGlShaderView(
-                            bitmap = sceneBitmap,
-                            simulation = simulation,
-                            settings = settings,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                        Box(Modifier.padding(6.dp)) {
-                            BadgePill("Текущий (${simulation.shortName})")
+                    if (comparisonCandidates.isNotEmpty()) {
+                        Surface(
+                            color = Color.Black.copy(alpha = 0.6f),
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.clickable {
+                                if (compareRecipe != null) compareRecipe = null
+                                else showComparePicker = true
+                            }
+                        ) {
+                            Icon(
+                                Icons.Default.CompareArrows,
+                                contentDescription = "Сравнить",
+                                tint = if (compareRecipe != null) Color(0xFFE59849) else Color.White,
+                                modifier = Modifier.padding(6.dp).size(18.dp)
+                            )
                         }
                     }
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(12.dp))
+                    Surface(
+                        color = Color.Black.copy(alpha = 0.6f),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.clickable { isFullscreen = true }
                     ) {
-                        FujiGlShaderView(
-                            bitmap = sceneBitmap,
-                            simulation = other.filmSimulationEnum,
-                            settings = other.settings,
-                            modifier = Modifier.fillMaxSize()
+                        Icon(
+                            Icons.Default.Fullscreen,
+                            contentDescription = "На весь экран",
+                            tint = Color.White,
+                            modifier = Modifier.padding(6.dp).size(18.dp)
                         )
-                        Box(Modifier.padding(6.dp)) {
-                            BadgePill(other.name.take(16))
-                        }
                     }
                 }
             }
 
-            // 5 Test Images Switcher (Портрет, Пейзаж, Улица, Город, Природа)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Single compact control strip: 5 scenes + До/После + Оригинал
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                item {
+                    FilterChip(
+                        selected = splitMode,
+                        onClick = {
+                            splitMode = !splitMode
+                            if (splitMode) showBeforeOnly = false
+                        },
+                        label = { Text("До/После", fontSize = 11.sp) }
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = showBeforeOnly,
+                        onClick = {
+                            showBeforeOnly = !showBeforeOnly
+                            if (showBeforeOnly) splitMode = false
+                        },
+                        label = { Text("Оригинал", fontSize = 11.sp) }
+                    )
+                }
                 items(TestSceneType.entries) { scene ->
                     FilterChip(
                         selected = selectedScene == scene,
                         onClick = { selectedScene = scene },
-                        label = { Text(scene.titleRu, fontSize = 12.sp) }
+                        label = { Text(scene.titleRu, fontSize = 11.sp) }
                     )
                 }
             }
 
-            // Honest Approximation Disclaimer required by Section 7 of the ТЗ
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Default.Info,
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = "Приближённая GPU-эмуляция цветокоррекции. Итоговый JPEG формируется процессором X-Processor 5 в камере Fujifilm X-M5.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 10.sp
-                )
-            }
+            Text(
+                text = "Приближённый предпросмотр · Итоговый JPEG создаётся камерой X-M5",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 10.sp,
+                maxLines = 1
+            )
         }
     }
 

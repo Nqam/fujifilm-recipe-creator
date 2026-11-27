@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,36 +15,40 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Collections
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Divider
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -120,6 +125,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
 
         database = RecipeDatabase.getInstance(applicationContext)
         repository = RecipeRepository(applicationContext, database.recipeDao())
@@ -744,120 +750,86 @@ private fun FujiTopDashboardBar(
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 3.dp
+        tonalElevation = 2.dp
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .statusBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(
-                        text = "FujiRecipe Manager",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                    Text(
-                        text = "Film Simulation Recipes · Fujifilm X-M5",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Library Update Indicator
-                    Surface(
-                        modifier = Modifier.clickable { onSyncClick() },
-                        color = if (pendingUpdatesCount > 0)
-                            MaterialTheme.colorScheme.primaryContainer
-                        else MaterialTheme.colorScheme.surfaceVariant,
-                        shape = RoundedCornerShape(20.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                Icons.Default.CloudDownload,
-                                contentDescription = null,
-                                modifier = Modifier.size(14.dp),
-                                tint = if (pendingUpdatesCount > 0)
-                                    MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            Text(
-                                text = if (pendingUpdatesCount > 0) "+$pendingUpdatesCount новых" else "База ОК",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-
-                    // Fujifilm X-M5 Connection Status Indicator
-                    val isReady = connectionState is CameraConnectionState.ConnectedReady
-                    Surface(
-                        modifier = Modifier.clickable { onSelectTab(MainTab.CAMERA) },
-                        color = if (isReady) Color(0xFF2E7D32).copy(alpha = 0.18f)
-                        else MaterialTheme.colorScheme.surfaceVariant,
-                        shape = RoundedCornerShape(20.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(if (isReady) Color(0xFF4CAF50) else Color.Gray)
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                text = if (isReady) "X-M5 Готова" else "X-M5 USB",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = if (isReady) Color(0xFF4CAF50) else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
+            Column {
+                Text(
+                    text = "FujiRecipe Manager",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Text(
+                    text = "Рецепты плёнки · Fujifilm X-M5",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
 
-            // Quick Jump Pills (Section 3.1: Быстрый переход к готовым рецептам, конструктору, сохранённым рецептам, переносу на камеру)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item {
-                    AssistChip(
-                        onClick = { onSelectTab(MainTab.RECIPES) },
-                        label = { Text("Готовые рецепты", fontSize = 11.sp) }
-                    )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    modifier = Modifier.clickable { onSyncClick() },
+                    color = if (pendingUpdatesCount > 0)
+                        MaterialTheme.colorScheme.primaryContainer
+                    else MaterialTheme.colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(20.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            Icons.Default.CloudDownload,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                            tint = if (pendingUpdatesCount > 0)
+                                MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = if (pendingUpdatesCount > 0) "+$pendingUpdatesCount" else "База",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
-                item {
-                    AssistChip(
-                        onClick = { onSelectTab(MainTab.EDITOR) },
-                        label = { Text("Конструктор", fontSize = 11.sp) }
-                    )
-                }
-                item {
-                    AssistChip(
-                        onClick = { onSelectTab(MainTab.MY_RECIPES) },
-                        label = { Text("Сохранённые", fontSize = 11.sp) }
-                    )
-                }
-                item {
-                    AssistChip(
-                        onClick = { onSelectTab(MainTab.CAMERA) },
-                        label = { Text("Перенос в C1–C4", fontSize = 11.sp) }
-                    )
+
+                val isReady = connectionState is CameraConnectionState.ConnectedReady
+                Surface(
+                    modifier = Modifier.clickable { onSelectTab(MainTab.CAMERA) },
+                    color = if (isReady) Color(0xFF2E7D32).copy(alpha = 0.18f)
+                    else MaterialTheme.colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(20.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(if (isReady) Color(0xFF4CAF50) else Color.Gray)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = if (isReady) "X-M5 Готова" else "X-M5",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isReady) Color(0xFF4CAF50) else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }
@@ -868,6 +840,17 @@ private fun FujiTopDashboardBar(
  * Section 11, 12, 14, 15: Settings Screen with mandatory "Проверить обновления" button,
  * manual GitHub Recipe Library sync, theme switcher (Dark/Light/System), Clarity safety toggle, and backup controls.
  */
+private enum class SettingsSection(
+    val title: String,
+    val icon: ImageVector
+) {
+    APP_UPDATE("Обновление приложения", Icons.Default.SystemUpdate),
+    LIBRARY_SYNC("База рецептов", Icons.Default.CloudDownload),
+    THEME("Оформление", Icons.Default.Palette),
+    CAMERA_SAFETY("Безопасность и камера X-M5", Icons.Default.Security),
+    GITHUB_REPO("Репозиторий GitHub", Icons.Default.Storage)
+}
+
 @Composable
 fun SettingsScreen(
     userPrefs: UserSettingsState,
@@ -889,325 +872,431 @@ fun SettingsScreen(
     onCheckAppUpdatesNow: () -> Unit,
     onDownloadAndInstallApk: (AppUpdateInfo) -> Unit
 ) {
+    var activeSection by remember { mutableStateOf<SettingsSection?>(null) }
     var ownerInput by remember(userPrefs.githubOwner) { mutableStateOf(userPrefs.githubOwner) }
     var repoInput by remember(userPrefs.githubRepo) { mutableStateOf(userPrefs.githubRepo) }
     var branchInput by remember(userPrefs.githubBranch) { mutableStateOf(userPrefs.githubBranch) }
 
+    if (activeSection == null) {
+        // Collapsed subsections list (Requirement 8)
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            item {
+                Text(
+                    text = "Настройки",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(bottom = 4.dp)
+                )
+            }
+
+            item {
+                val subtitle = if (availableAppUpdate?.isUpdateAvailable == true)
+                    "Доступна версия v${availableAppUpdate.latestVersion}"
+                else "Версия v$installedVersionName"
+                SettingsSectionRow(
+                    section = SettingsSection.APP_UPDATE,
+                    subtitle = subtitle,
+                    hasBadge = availableAppUpdate?.isUpdateAvailable == true,
+                    onClick = { activeSection = SettingsSection.APP_UPDATE }
+                )
+            }
+
+            item {
+                val pending = pendingLibraryCheck?.newOrUpdatedEntries?.size ?: 0
+                val subtitle = if (pending > 0) "Доступно обновлений: $pending" else "Версия базы ${userPrefs.syncedLibraryVersion} (${userPrefs.lastSyncDate})"
+                SettingsSectionRow(
+                    section = SettingsSection.LIBRARY_SYNC,
+                    subtitle = subtitle,
+                    hasBadge = pending > 0,
+                    onClick = { activeSection = SettingsSection.LIBRARY_SYNC }
+                )
+            }
+
+            item {
+                val themeLabel = when (userPrefs.themeMode) {
+                    "LIGHT" -> "Светлая тема"
+                    "SYSTEM" -> "Как в системе"
+                    else -> "Тёмная тема"
+                }
+                SettingsSectionRow(
+                    section = SettingsSection.THEME,
+                    subtitle = themeLabel,
+                    hasBadge = false,
+                    onClick = { activeSection = SettingsSection.THEME }
+                )
+            }
+
+            item {
+                val simNote = if (userPrefs.useSimulatedXm5WhenNoUsb) "Симулятор включён" else "Резервная копия и защита"
+                SettingsSectionRow(
+                    section = SettingsSection.CAMERA_SAFETY,
+                    subtitle = simNote,
+                    hasBadge = false,
+                    onClick = { activeSection = SettingsSection.CAMERA_SAFETY }
+                )
+            }
+
+            item {
+                SettingsSectionRow(
+                    section = SettingsSection.GITHUB_REPO,
+                    subtitle = "${userPrefs.githubOwner}/${userPrefs.githubRepo}",
+                    hasBadge = false,
+                    onClick = { activeSection = SettingsSection.GITHUB_REPO }
+                )
+            }
+        }
+        return
+    }
+
+    // Drill-down detail screen for the selected Settings subsection
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // 1. App Update via GitHub Releases (Section 12 — Mandatory "Проверить обновления" button)
         item {
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Default.SystemUpdate,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Column {
+                TextButton(onClick = { activeSection = null }) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Настройки")
+                }
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = activeSection!!.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+
+        when (activeSection!!) {
+            SettingsSection.APP_UPDATE -> {
+                item {
+                    Card(
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
                             Text(
-                                text = "ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ (GITHUB RELEASES)",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Bold
+                                text = "Установленная версия: v$installedVersionName",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "Текущая версия: v$installedVersionName · Проверка SHA-256 и цифровой подписи APK",
+                                text = "При обновлении проверяется контрольная сумма SHA-256 и цифровая подпись пакета.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                        }
-                    }
-
-                    Button(
-                        onClick = onCheckAppUpdatesNow,
-                        enabled = !isCheckingAppUpdate && !isDownloadingApk,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        if (isCheckingAppUpdate) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        Text("Проверить обновления", fontWeight = FontWeight.Bold)
-                    }
-
-                    if (appUpdateStatusMessage != null) {
-                        Text(
-                            text = appUpdateStatusMessage,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    if (availableAppUpdate != null && availableAppUpdate.isUpdateAvailable) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            Button(
+                                onClick = onCheckAppUpdatesNow,
+                                enabled = !isCheckingAppUpdate && !isDownloadingApk,
+                                modifier = Modifier.fillMaxWidth()
                             ) {
+                                if (isCheckingAppUpdate) {
+                                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                                    Spacer(Modifier.width(8.dp))
+                                }
+                                Text("Проверить обновления", fontWeight = FontWeight.Bold)
+                            }
+                            if (appUpdateStatusMessage != null) {
                                 Text(
-                                    text = "Доступен релиз: ${availableAppUpdate.releaseTitle} (v${availableAppUpdate.latestVersion})",
-                                    fontWeight = FontWeight.Bold
+                                    text = appUpdateStatusMessage,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                Text(
-                                    text = "Список изменений:\n${availableAppUpdate.changelog}",
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                                Button(
-                                    onClick = { onDownloadAndInstallApk(availableAppUpdate) },
-                                    enabled = !isDownloadingApk,
-                                    modifier = Modifier.fillMaxWidth()
+                            }
+                            if (availableAppUpdate != null && availableAppUpdate.isUpdateAvailable) {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
+                                    shape = RoundedCornerShape(10.dp)
                                 ) {
-                                    Text(if (isDownloadingApk) "Проверка подписи и загрузка..." else "Скачать и установить APK")
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            text = "Доступна версия ${availableAppUpdate.latestVersion}",
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            text = availableAppUpdate.changelog,
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                        Button(
+                                            onClick = { onDownloadAndInstallApk(availableAppUpdate) },
+                                            enabled = !isDownloadingApk,
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Text(if (isDownloadingApk) "Проверка и загрузка..." else "Скачать и установить")
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
 
-        // 2. Independent Recipe Database Update via GitHub (Section 11.1)
-        item {
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = "НЕЗАВИСИМОЕ ОБНОВЛЕНИЕ БАЗЫ РЕЦЕПТОВ (GITHUB)",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Локальная версия базы: v${userPrefs.syncedLibraryVersion} (обновлено: ${userPrefs.lastSyncDate}). Личные рецепты никогда не удаляются при синхронизации.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            SettingsSection.LIBRARY_SYNC -> {
+                item {
+                    Card(
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
-                        OutlinedButton(
-                            onClick = onCheckLibraryUpdatesNow,
-                            enabled = !isSyncingLibrary,
-                            modifier = Modifier.weight(1f)
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text("Проверить базу рецептов")
-                        }
-                        if (pendingLibraryCheck != null && pendingLibraryCheck.newOrUpdatedEntries.isNotEmpty()) {
-                            Button(
-                                onClick = onDownloadLibraryUpdates,
+                            Text(
+                                text = "Локальная база: версия ${userPrefs.syncedLibraryVersion} (${userPrefs.lastSyncDate})",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "Новые рецепты загружаются без переустановки приложения. Личные рецепты не затрагиваются.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            OutlinedButton(
+                                onClick = onCheckLibraryUpdatesNow,
                                 enabled = !isSyncingLibrary,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("Загрузить (${pendingLibraryCheck.newOrUpdatedEntries.size})")
+                                Text("Проверить новые рецепты")
+                            }
+                            if (pendingLibraryCheck != null && pendingLibraryCheck.newOrUpdatedEntries.isNotEmpty()) {
+                                Button(
+                                    onClick = onDownloadLibraryUpdates,
+                                    enabled = !isSyncingLibrary,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text("Загрузить (${pendingLibraryCheck.newOrUpdatedEntries.size})")
+                                }
+                            }
+                            if (syncStatusMessage != null) {
+                                Text(
+                                    text = syncStatusMessage,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }
+                }
+            }
 
-                    if (syncStatusMessage != null) {
-                        Text(
-                            text = syncStatusMessage,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+            SettingsSection.THEME -> {
+                item {
+                    Card(
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            listOf(
+                                "DARK" to "Тёмная (Графит)",
+                                "LIGHT" to "Светлая",
+                                "SYSTEM" to "Системная"
+                            ).forEach { (id, title) ->
+                                FilterChip(
+                                    selected = userPrefs.themeMode == id,
+                                    onClick = { onChangeTheme(id) },
+                                    label = { Text(title) },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
                     }
                 }
             }
-        }
 
-        // 3. Visual Theme & Interface (Section 4)
-        item {
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = "ТЕМА ОФОРМЛЕНИЯ (SAMSUNG GALAXY S26 ULTRA)",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(
-                            "DARK" to "Тёмная (Графит)",
-                            "LIGHT" to "Светлая",
-                            "SYSTEM" to "Системная"
-                        ).forEach { (id, title) ->
-                            FilterChip(
-                                selected = userPrefs.themeMode == id,
-                                onClick = { onChangeTheme(id) },
-                                label = { Text(title) }
+            SettingsSection.CAMERA_SAFETY -> {
+                item {
+                    Card(
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Резервная копия слота перед записью", fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        "Сохраняет исходный слот C1–C4 для отката",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Switch(checked = userPrefs.autoBackupSlotBeforeWrite, onCheckedChange = onToggleAutoBackup)
+                            }
+                            HorizontalDivider()
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Передавать ненулевую чёткость (Clarity)", fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        "Если выключено — в камеру пишется 0 без паузы сохранения кадра",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Switch(checked = userPrefs.allowNonZeroClarityOnTransfer, onCheckedChange = onToggleClarity)
+                            }
+                            HorizontalDivider()
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Симулятор Fujifilm X-M5 без кабеля", fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        "Для проверки переноса в слоты C1–C4 без подключения камеры",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Switch(checked = userPrefs.useSimulatedXm5WhenNoUsb, onCheckedChange = onToggleSimulatedXm5)
+                            }
+                        }
+                    }
+                }
+            }
+
+            SettingsSection.GITHUB_REPO -> {
+                item {
+                    Card(
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedTextField(
+                                value = ownerInput,
+                                onValueChange = { ownerInput = it },
+                                label = { Text("Владелец GitHub") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
                             )
+                            OutlinedTextField(
+                                value = repoInput,
+                                onValueChange = { repoInput = it },
+                                label = { Text("Репозиторий") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            OutlinedTextField(
+                                value = branchInput,
+                                onValueChange = { branchInput = it },
+                                label = { Text("Ветка") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Button(
+                                onClick = { onSaveGitHubConfig(ownerInput, repoInput, branchInput) },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Сохранить")
+                            }
                         }
                     }
                 }
             }
         }
+    }
+}
 
-        // 4. Camera Transfer Safety Settings (Section 9.4)
-        item {
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = "ЗАЩИТА ПРИ ЗАПИСИ НА FUJIFILM X-M5",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Резервная копия слота C1–C4 перед записью", fontWeight = FontWeight.SemiBold)
-                            Text(
-                                "Автоматически сохраняет исходные настройки слота для отката в 1 клик",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
-                            checked = userPrefs.autoBackupSlotBeforeWrite,
-                            onCheckedChange = onToggleAutoBackup
-                        )
-                    }
-
-                    Divider()
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Передавать ненулевой Clarity (0xD1A2)", fontWeight = FontWeight.SemiBold)
-                            Text(
-                                "Если выключено — в камеру записывается Clarity = 0 для съёмки без паузы «Storing»",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
-                            checked = userPrefs.allowNonZeroClarityOnTransfer,
-                            onCheckedChange = onToggleClarity
-                        )
-                    }
-
-                    Divider()
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Симулятор Fujifilm X-M5 при отсутствии USB", fontWeight = FontWeight.SemiBold)
-                            Text(
-                                "Включает аппаратно-точный эмулятор PTP (fw 1.30, 4 слота C1–C4)",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
-                            checked = userPrefs.useSimulatedXm5WhenNoUsb,
-                            onCheckedChange = onToggleSimulatedXm5
-                        )
-                    }
-                }
+@Composable
+private fun SettingsSectionRow(
+    section: SettingsSection,
+    subtitle: String,
+    hasBadge: Boolean,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = section.icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(22.dp)
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = section.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (hasBadge) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-        }
-
-        // 5. GitHub Repository Configuration (Section 11)
-        item {
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
-                Column(
+            if (hasBadge) {
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = "РЕПОЗИТОРИЙ GITHUB (PUBLIC READ-ONLY HTTPS)",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                    OutlinedTextField(
-                        value = ownerInput,
-                        onValueChange = { ownerInput = it },
-                        label = { Text("Владелец / Организация GitHub") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = repoInput,
-                        onValueChange = { repoInput = it },
-                        label = { Text("Имя репозитория (fuji-recipe-manager)") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = branchInput,
-                        onValueChange = { branchInput = it },
-                        label = { Text("Ветка (main)") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedButton(
-                        onClick = { onSaveGitHubConfig(ownerInput, repoInput, branchInput) },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Сохранить адрес репозитория")
-                    }
-                }
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary)
+                )
+                Spacer(Modifier.width(6.dp))
             }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,28 +19,28 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Upload
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,9 +53,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fujirecipe.manager.localstorage.model.FilmSimulation
@@ -65,9 +69,9 @@ import com.fujirecipe.manager.recipepreview.PreviewBitmapLoader
 import com.fujirecipe.manager.recipepreview.TestSceneType
 
 enum class LibrarySortOrder(val label: String) {
-    POPULARITY("По популярности"),
-    DATE_NEWEST("По дате добавления"),
-    NAME("По названию")
+    POPULARITY("Популярные"),
+    DATE_NEWEST("Новые"),
+    NAME("По алфавиту")
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -86,14 +90,13 @@ fun RecipeLibraryScreen(
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf<RecipeCategory?>(null) }
     var selectedSimulation by remember { mutableStateOf<FilmSimulation?>(null) }
-    var selectedColorTemp by remember { mutableStateOf<String?>(null) } // warm, cool, neutral
-    var selectedStyle by remember { mutableStateOf<String?>(null) } // cinematic, vintage, natural, vibrant, muted, monochrome
+    var selectedColorTemp by remember { mutableStateOf<String?>(null) }
+    var selectedStyle by remember { mutableStateOf<String?>(null) }
     var onlyFavoritesFilter by remember { mutableStateOf(false) }
     var sortOrder by remember { mutableStateOf(LibrarySortOrder.POPULARITY) }
     var showAdvancedFilters by remember { mutableStateOf(false) }
     var detailedRecipe by remember { mutableStateOf<Recipe?>(null) }
 
-    // Keep detailedRecipe synchronized if favorite changes
     val currentDetailed = detailedRecipe?.let { det ->
         recipes.firstOrNull { it.id == det.id } ?: det
     }
@@ -155,54 +158,94 @@ fun RecipeLibraryScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(horizontal = 14.dp),
+        contentPadding = PaddingValues(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Search & Filter Bar (Section 5.3)
+        // Compact Single-Line Search Bar + Categories (Section 5.2 & Requirement 7)
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surface
                 ) {
-                    OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        placeholder = { Text("Поиск по названию, описанию, тегам...") },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(14.dp)
-                    )
-                    IconButton(onClick = { showAdvancedFilters = !showAdvancedFilters }) {
-                        Icon(
-                            Icons.Default.FilterList,
-                            contentDescription = "Фильтры",
-                            tint = if (showAdvancedFilters) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-
-                if (onlyUserRecipes && onImportJsonClick != null) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "Личная локальная библиотека (${filteredRecipes.size})",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
+                        Icon(
+                            Icons.Default.Search,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        OutlinedButton(onClick = onImportJsonClick) {
-                            Text("Импорт JSON")
+                        Spacer(Modifier.width(8.dp))
+                        Box(modifier = Modifier.weight(1f)) {
+                            if (searchQuery.isEmpty()) {
+                                Text(
+                                    text = if (onlyUserRecipes) "Поиск в моих рецептах..." else "Поиск рецептов...",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            BasicTextField(
+                                value = searchQuery,
+                                onValueChange = { searchQuery = it },
+                                singleLine = true,
+                                textStyle = TextStyle(
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontSize = 14.sp
+                                ),
+                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(
+                                onClick = { searchQuery = "" },
+                                modifier = Modifier.size(28.dp)
+                            ) {
+                                Icon(Icons.Default.Close, contentDescription = "Очистить", modifier = Modifier.size(16.dp))
+                            }
+                        }
+                        if (onlyUserRecipes && onImportJsonClick != null) {
+                            IconButton(
+                                onClick = onImportJsonClick,
+                                modifier = Modifier.size(30.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.FileDownload,
+                                    contentDescription = "Импорт JSON",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                        IconButton(
+                            onClick = { showAdvancedFilters = !showAdvancedFilters },
+                            modifier = Modifier.size(30.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.FilterList,
+                                contentDescription = "Фильтры",
+                                tint = if (showAdvancedFilters || selectedSimulation != null || selectedColorTemp != null || selectedStyle != null)
+                                    MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
                 }
 
-                // 12 Categories Horizontal Strip (Section 5.2)
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // 12 Categories Horizontal Strip (100% Russian)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     item {
                         FilterChip(
                             selected = selectedCategory == null && !onlyFavoritesFilter,
@@ -210,90 +253,74 @@ fun RecipeLibraryScreen(
                                 selectedCategory = null
                                 onlyFavoritesFilter = false
                             },
-                            label = { Text("Все (${recipes.count { !onlyUserRecipes || it.isUserCreated }})") }
+                            label = { Text("Все", fontSize = 12.sp) }
                         )
                     }
                     item {
                         FilterChip(
                             selected = onlyFavoritesFilter,
                             onClick = { onlyFavoritesFilter = !onlyFavoritesFilter },
-                            label = { Text("★ Избранное") }
+                            label = { Text("★ Избранное", fontSize = 12.sp) }
                         )
                     }
                     items(RecipeCategory.entries) { cat ->
                         FilterChip(
                             selected = selectedCategory == cat,
                             onClick = { selectedCategory = if (selectedCategory == cat) null else cat },
-                            label = { Text(cat.titleEn) }
+                            label = { Text(cat.titleRu, fontSize = 12.sp) }
                         )
                     }
                 }
 
-                // Expandable Advanced Filters (Section 5.3: Film Simulation, Style, Temperature, Sort)
                 if (showAdvancedFilters) {
                     Card(
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                .padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Text("Сортировка:", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 items(LibrarySortOrder.entries) { order ->
                                     FilterChip(
                                         selected = sortOrder == order,
                                         onClick = { sortOrder = order },
-                                        label = { Text(order.label) }
+                                        label = { Text(order.label, fontSize = 11.sp) }
                                     )
                                 }
                             }
-
-                            Text("По Film Simulation:", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 item {
                                     FilterChip(
                                         selected = selectedSimulation == null,
                                         onClick = { selectedSimulation = null },
-                                        label = { Text("Любая") }
+                                        label = { Text("Все плёнки", fontSize = 11.sp) }
                                     )
                                 }
                                 items(FilmSimulation.entries) { sim ->
                                     FilterChip(
                                         selected = selectedSimulation == sim,
                                         onClick = { selectedSimulation = if (selectedSimulation == sim) null else sim },
-                                        label = { Text(sim.shortName) }
+                                        label = { Text(sim.shortName, fontSize = 11.sp) }
                                     )
                                 }
                             }
-
-                            Text("Температура цвета и стиль:", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                listOf(
-                                    "warm" to "Тёплые",
-                                    "cool" to "Холодные",
-                                    "neutral" to "Нейтральные"
-                                ).forEach { (id, label) ->
+                                listOf("warm" to "Тёплые", "cool" to "Холодные", "neutral" to "Нейтральные").forEach { (id, label) ->
                                     FilterChip(
                                         selected = selectedColorTemp == id,
                                         onClick = { selectedColorTemp = if (selectedColorTemp == id) null else id },
-                                        label = { Text(label) }
+                                        label = { Text(label, fontSize = 11.sp) }
                                     )
                                 }
-                                listOf(
-                                    "cinematic" to "Кино",
-                                    "vintage" to "Винтаж",
-                                    "natural" to "Натуральный",
-                                    "muted" to "Приглушённый",
-                                    "monochrome" to "Монохром"
-                                ).forEach { (id, label) ->
+                                listOf("cinematic" to "Кино", "vintage" to "Винтаж", "natural" to "Естественные", "monochrome" to "Ч/Б").forEach { (id, label) ->
                                     FilterChip(
                                         selected = selectedStyle == id,
                                         onClick = { selectedStyle = if (selectedStyle == id) null else id },
-                                        label = { Text(label) }
+                                        label = { Text(label, fontSize = 11.sp) }
                                     )
                                 }
                             }
@@ -307,24 +334,23 @@ fun RecipeLibraryScreen(
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(24.dp),
+                            .padding(20.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = if (onlyUserRecipes) "У вас пока нет сохранённых личных рецептов"
-                            else "Рецепты по выбранным фильтрам не найдены",
+                            text = if (onlyUserRecipes) "Нет сохранённых рецептов" else "Рецепты не найдены",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(4.dp))
                         Text(
-                            text = if (onlyUserRecipes) "Откройте раздел «Конструктор» или продублируйте любой рецепт из каталога."
-                            else "Сбросьте поисковый запрос или фильтры категорий.",
+                            text = if (onlyUserRecipes) "Создайте рецепт в Конструкторе или скопируйте готовый." else "Измените поиск или фильтры.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -333,7 +359,7 @@ fun RecipeLibraryScreen(
             }
         } else {
             items(filteredRecipes, key = { it.id }) { recipe ->
-                RecipeCatalogCard(
+                CompactRecipeCard(
                     recipe = recipe,
                     onViewDetails = { detailedRecipe = recipe },
                     onToggleFavorite = { onToggleFavorite(recipe) },
@@ -353,11 +379,10 @@ fun RecipeLibraryScreen(
 }
 
 /**
- * Recipe Card containing all 12 items required by Section 5.1 of the ТЗ.
+ * Compact, clean recipe card (Requirement 4 & Requirement 9: smaller, lighter, Russian-only).
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RecipeCatalogCard(
+fun CompactRecipeCard(
     recipe: Recipe,
     onViewDetails: () -> Unit,
     onToggleFavorite: () -> Unit,
@@ -382,16 +407,21 @@ fun RecipeCatalogCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onViewDetails() },
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            // Sample Result Photograph rendered with the Recipe's simulation & tonal look
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Compact Square/Vertical Sample Preview
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(185.dp)
+                    .size(width = 104.dp, height = 104.dp)
+                    .clip(RoundedCornerShape(10.dp))
             ) {
                 FujiGlShaderView(
                     bitmap = previewBitmap,
@@ -399,51 +429,26 @@ fun RecipeCatalogCard(
                     settings = recipe.settings,
                     modifier = Modifier.fillMaxSize()
                 )
-                // Top Overlay: Film Simulation badge + Favorite button
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                Surface(
+                    color = Color.Black.copy(alpha = 0.65f),
+                    shape = RoundedCornerShape(bottomEnd = 8.dp),
+                    modifier = Modifier.align(Alignment.TopStart)
                 ) {
-                    Surface(
-                        color = Color.Black.copy(alpha = 0.72f),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text(
-                            text = recipe.filmSimulationEnum.displayName,
-                            color = Color(0xFFFFCC80),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                        )
-                    }
-                    Surface(
-                        color = Color.Black.copy(alpha = 0.6f),
-                        shape = RoundedCornerShape(50)
-                    ) {
-                        IconButton(
-                            onClick = onToggleFavorite,
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (recipe.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                contentDescription = "В избранное",
-                                tint = if (recipe.isFavorite) Color(0xFFFF5252) else Color.White
-                            )
-                        }
-                    }
+                    Text(
+                        text = recipe.filmSimulationEnum.shortName,
+                        color = Color(0xFFFFCC80),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
                 }
             }
 
+            // Right Info & Compact Actions
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                // Title + Category + Publication Date + Author
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -451,111 +456,77 @@ fun RecipeCatalogCard(
                 ) {
                     Text(
                         text = recipe.name,
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
-                    Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        shape = RoundedCornerShape(6.dp)
+                    IconButton(
+                        onClick = onToggleFavorite,
+                        modifier = Modifier.size(28.dp)
                     ) {
-                        Text(
-                            text = recipe.categoryEnum.titleEn,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        Icon(
+                            imageVector = if (recipe.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            contentDescription = "В избранное",
+                            tint = if (recipe.isFavorite) Color(0xFFFF5252) else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
 
                 Text(
-                    text = "Автор: ${recipe.author} · Опубликовано: ${recipe.updatedAt} · v${recipe.version}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    text = "${recipe.categoryEnum.titleRu} · ${recipe.description}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
 
-                // Short description
-                Text(
-                    text = recipe.description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                // Key color characteristics summary
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Text(
-                        text = recipe.settings.shortSummary(recipe.filmSimulationEnum),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                    )
-                }
-
-                // Tags
-                if (recipe.tags.isNotEmpty()) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        recipe.tags.forEach { tag ->
-                            AssistChip(
-                                onClick = onViewDetails,
-                                label = { Text("#$tag", fontSize = 11.sp) }
-                            )
-                        }
-                    }
-                }
-
-                // 4 Action Buttons: View, Edit/Copy, Transfer to Camera (+ Export/Delete for user recipes)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    OutlinedButton(
-                        onClick = onViewDetails,
-                        modifier = Modifier.weight(1f)
+                    Button(
+                        onClick = onTransferToCamera,
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                        modifier = Modifier.height(32.dp),
+                        shape = RoundedCornerShape(8.dp)
                     ) {
-                        Icon(Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Upload, contentDescription = null, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Просмотр", fontSize = 12.sp)
+                        Text("В камеру", fontSize = 11.sp, maxLines = 1)
                     }
                     OutlinedButton(
                         onClick = onEditOrCopy,
-                        modifier = Modifier.weight(1f)
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                        modifier = Modifier.height(32.dp),
+                        shape = RoundedCornerShape(8.dp)
                     ) {
                         Icon(
                             if (recipe.isUserCreated) Icons.Default.Edit else Icons.Default.ContentCopy,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(14.dp)
                         )
                         Spacer(Modifier.width(4.dp))
-                        Text(if (recipe.isUserCreated) "Изменить" else "Копия", fontSize = 12.sp)
+                        Text(if (recipe.isUserCreated) "Изм." else "Копия", fontSize = 11.sp, maxLines = 1)
                     }
-                    Button(
-                        onClick = onTransferToCamera,
-                        modifier = Modifier.weight(1.2f)
-                    ) {
-                        Icon(Icons.Default.Upload, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("В камеру", fontSize = 12.sp)
-                    }
-                }
-
-                if (onExportJson != null || onDelete != null) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        if (onExportJson != null) {
-                            TextButton(onClick = onExportJson) {
-                                Text("Экспорт JSON")
-                            }
+                    if (onDelete != null) {
+                        TextButton(
+                            onClick = onDelete,
+                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                            modifier = Modifier.height(32.dp)
+                        ) {
+                            Text("Удал.", fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
                         }
-                        if (onDelete != null) {
-                            TextButton(onClick = onDelete) {
-                                Text("Удалить", color = MaterialTheme.colorScheme.error)
-                            }
+                    } else if (onExportJson != null) {
+                        TextButton(
+                            onClick = onExportJson,
+                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                            modifier = Modifier.height(32.dp)
+                        ) {
+                            Text("JSON", fontSize = 11.sp)
                         }
                     }
                 }
@@ -564,9 +535,6 @@ fun RecipeCatalogCard(
     }
 }
 
-/**
- * Detailed Recipe Page (Section 5.4) showing all 9 required elements and full X-M5 settings list prior to transfer.
- */
 @Composable
 fun RecipeDetailScreen(
     recipe: Recipe,
@@ -584,8 +552,8 @@ fun RecipeDetailScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
             Row(
@@ -594,9 +562,9 @@ fun RecipeDetailScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TextButton(onClick = onBack) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = null)
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text("Назад к каталогу")
+                    Text("Назад")
                 }
                 IconButton(onClick = onToggleFavorite) {
                     Icon(
@@ -608,13 +576,12 @@ fun RecipeDetailScreen(
             }
         }
 
-        // 1. Large Sample Photograph
         item {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(250.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .height(210.dp)
+                    .clip(RoundedCornerShape(14.dp))
             ) {
                 FujiGlShaderView(
                     bitmap = previewBitmap,
@@ -625,28 +592,23 @@ fun RecipeDetailScreen(
             }
         }
 
-        // 2. Title, 3. Detailed Description, 5. Film Simulation, 6. X-M5 Compatibility
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = recipe.name,
                     style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.ExtraBold
+                    fontWeight = FontWeight.Bold
                 )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Surface(
                         color = MaterialTheme.colorScheme.primaryContainer,
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
                             text = recipe.filmSimulationEnum.displayName,
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
                     Surface(
@@ -654,96 +616,75 @@ fun RecipeDetailScreen(
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                Icons.Default.CheckCircle,
-                                contentDescription = null,
-                                tint = Color(0xFF4CAF50),
-                                modifier = Modifier.size(15.dp)
-                            )
+                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF4CAF50), modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text(
-                                text = "Совместим с Fujifilm X-M5",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = Color(0xFF4CAF50)
-                            )
+                            Text("X-M5", style = MaterialTheme.typography.labelMedium, color = Color(0xFF4CAF50))
                         }
                     }
                 }
+                Text(text = recipe.description, style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    text = recipe.description,
-                    style = MaterialTheme.typography.bodyLarge
-                )
-                Text(
-                    text = "Категория: ${recipe.categoryEnum.titleRu} · Автор: ${recipe.author} · Контрольная сумма: ${recipe.checksum}",
+                    text = "Категория: ${recipe.categoryEnum.titleRu} · Автор: ${recipe.author} · Дата: ${recipe.updatedAt}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
 
-        // 4. Complete List of All Settings (Section 5.4 item 4)
         item {
             Card(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "ПОЛНЫЙ СПИСОК НАСТРОЕК РЕЦЕПТА (FUJIFILM X-M5)",
-                        style = MaterialTheme.typography.labelLarge,
+                        text = "Параметры рецепта",
+                        style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
-                    Divider()
+                    HorizontalDivider()
                     val s = recipe.settings
                     val sim = recipe.filmSimulationEnum
-                    SettingRow("1. Film Simulation (0xD192)", sim.displayName)
-                    SettingRow("2. Dynamic Range (0xD190)", s.dynamicRange)
-                    SettingRow("   D-Range Priority (0xD191)", s.dRangePriority)
+                    SettingRow("Симуляция плёнки", sim.displayName)
+                    SettingRow("Динамический диапазон", s.dynamicRange)
+                    SettingRow("Приоритет ДД", s.dRangePriority)
                     SettingRow(
-                        "3. White Balance (0xD199)",
-                        if (s.whiteBalance == "COLOR_TEMP") "${s.whiteBalance} (${s.wbColorTemp}K)" else s.whiteBalance
+                        "Баланс белого",
+                        if (s.whiteBalance == "COLOR_TEMP") "${s.wbColorTemp} K" else s.whiteBalance
                     )
-                    SettingRow("4. White Balance Shift (0xD19A/9B)", "Red ${s.formatSigned(s.wbShiftR)} / Blue ${s.formatSigned(s.wbShiftB)}")
-                    SettingRow("5. Highlight Tone (0xD19D)", s.formatSignedFloat(s.highlight))
-                    SettingRow("6. Shadow Tone (0xD19E)", s.formatSignedFloat(s.shadow))
+                    SettingRow("Сдвиг ББ", "R ${s.formatSigned(s.wbShiftR)} / B ${s.formatSigned(s.wbShiftB)}")
+                    SettingRow("Света (Highlight)", s.formatSignedFloat(s.highlight))
+                    SettingRow("Тени (Shadow)", s.formatSignedFloat(s.shadow))
                     if (!sim.isMonochrome) {
-                        SettingRow("7. Color (0xD19F)", s.formatSigned(s.color))
-                    } else {
-                        SettingRow("7. Color (0xD19F)", "Не применяется (Ч/Б режим)")
+                        SettingRow("Цвет (Color)", s.formatSigned(s.color))
+                    } else if (sim.supportsMonoToning) {
+                        SettingRow("Монохромное тонирование", "Т/Х ${s.formatSigned(s.monoWc)} · П/З ${s.formatSigned(s.monoMg)}")
                     }
-                    SettingRow("8. Sharpness (0xD1A0)", s.formatSigned(s.sharpness))
-                    SettingRow("9. High ISO NR (0xD1A1)", s.formatSigned(s.highIsoNr))
-                    SettingRow("10. Clarity (0xD1A2)", s.formatSigned(s.clarity))
-                    SettingRow("11. Grain Effect (0xD195)", s.grainEffect)
-                    SettingRow("12. Color Chrome Effect (0xD196)", s.colorChromeEffect)
-                    SettingRow("13. Color Chrome FX Blue (0xD197)", s.colorChromeFxBlue)
-                    SettingRow(
-                        "14. Monochromatic Color (0xD193/94)",
-                        if (sim.supportsMonoToning) "WC ${s.formatSigned(s.monoWc)} / MG ${s.formatSigned(s.monoMg)}"
-                        else "Недоступно для выбранной плёнки"
-                    )
+                    SettingRow("Резкость", s.formatSigned(s.sharpness))
+                    SettingRow("Шумоподавление ISO", s.formatSigned(s.highIsoNr))
+                    SettingRow("Чёткость (Clarity)", s.formatSigned(s.clarity))
+                    SettingRow("Эффект зерна", s.grainEffect)
+                    SettingRow("Color Chrome", s.colorChromeEffect)
+                    SettingRow("Color Chrome FX Blue", s.colorChromeFxBlue)
                 }
             }
         }
 
-        // 7. "Открыть в конструкторе", 8. "Перенести на камеру", 9. "В избранное"
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = onTransferToCamera,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp),
-                    shape = RoundedCornerShape(14.dp)
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(Icons.Default.Upload, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
@@ -751,35 +692,15 @@ fun RecipeDetailScreen(
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedButton(
-                        onClick = onOpenInEditor,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Открыть в конструкторе")
+                    OutlinedButton(onClick = onOpenInEditor, modifier = Modifier.weight(1f)) {
+                        Text("В конструктор", maxLines = 1)
                     }
-                    OutlinedButton(
-                        onClick = onToggleFavorite,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(
-                            if (recipe.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(if (recipe.isFavorite) "В избранном" else "В избранное")
-                    }
-                }
-                if (onExportJson != null) {
-                    OutlinedButton(
-                        onClick = onExportJson,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Экспортировать рецепт в JSON")
+                    if (onExportJson != null) {
+                        OutlinedButton(onClick = onExportJson, modifier = Modifier.weight(1f)) {
+                            Text("Экспорт JSON", maxLines = 1)
+                        }
                     }
                 }
             }
@@ -792,17 +713,17 @@ private fun SettingRow(label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 3.dp),
+            .padding(vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.Bold,
             fontFamily = FontFamily.Monospace
         )

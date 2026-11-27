@@ -107,47 +107,10 @@ fun CameraTransferScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // 1. Strict Single-Purpose Camera Principle Banner (Section 1.2)
-        item {
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
-                ),
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Usb,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(28.dp)
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "FUJIFILM X-M5 · Прямая запись слотов C1–C4",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "Только запись параметров Film Simulation Recipe (0xD18C–0xD1A2). Выдержка, ISO, диафрагма и AF не затрагиваются.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
-
-        // 2. Connection Status Card
+        // 1. Connection Status Card
         item {
             ConnectionStatusCard(
                 state = connectionState,
@@ -159,11 +122,11 @@ fun CameraTransferScreen(
             )
         }
 
-        // 3. Slots C1 - C4 Display (Section 9.2)
+        // 2. Slots C1 - C4 Display (Section 9.2)
         item {
             Text(
-                text = "ПОЛЬЗОВАТЕЛЬСКИЕ СЛОТЫ КАМЕРЫ (C1–C4)",
-                style = MaterialTheme.typography.labelMedium,
+                text = "Слоты камеры (C1–C4)",
+                style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold
             )
@@ -206,8 +169,8 @@ fun CameraTransferScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "РЕЦЕПТ ДЛЯ ЗАПИСИ В C$targetSlot",
-                            style = MaterialTheme.typography.labelLarge,
+                            text = "Запись в слот C$targetSlot",
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -218,7 +181,7 @@ fun CameraTransferScreen(
 
                     val recipe = activeRecipe
                     if (recipe == null) {
-                        Text("Выберите рецепт в библиотеке или создайте новый в Конструкторе.")
+                        Text("Выберите рецепт в каталоге или создайте в Конструкторе.")
                     } else {
                         val validation = remember(recipe) { RecipeValidator.validateForXm5(recipe) }
 
@@ -228,16 +191,15 @@ fun CameraTransferScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = recipe.settings.shortSummary(recipe.filmSimulationEnum),
+                            text = "${recipe.filmSimulationEnum.displayName} · ${recipe.settings.dynamicRange}",
                             style = MaterialTheme.typography.bodySmall,
-                            fontFamily = FontFamily.Monospace,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
                         OutlinedTextField(
                             value = customSlotName,
                             onValueChange = { customSlotName = PtpStringCodec.sanitizeSlotName(it) },
-                            label = { Text("Имя слота в меню X-M5 (0xD18D, до 25 ASCII)") },
+                            label = { Text("Название слота в камере (до 25 символов)") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
