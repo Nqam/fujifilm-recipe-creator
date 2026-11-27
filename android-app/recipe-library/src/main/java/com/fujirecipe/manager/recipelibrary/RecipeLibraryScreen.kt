@@ -630,15 +630,14 @@ fun CompactRecipeCard(
     onExportJson: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
-    val fallbackScene = when (recipe.categoryEnum) {
-        RecipeCategory.PORTRAIT -> TestSceneType.PORTRAIT
-        RecipeCategory.LANDSCAPE -> TestSceneType.LANDSCAPE
-        RecipeCategory.URBAN -> TestSceneType.URBAN
-        RecipeCategory.NATURAL -> TestSceneType.NATURE
-        else -> TestSceneType.STREET
+    val primaryScene = remember(recipe.id, recipe.category, recipe.description, recipe.tags) {
+        resolvePrimarySceneForRecipe(recipe)
     }
-    val baseBitmap = remember(recipe.preview) {
-        PreviewBitmapLoader.loadBitmap(context, recipe.preview, fallbackScene, maxDimension = 360)
+    val firstPreviewAsset = remember(recipe.id, recipe.preview, primaryScene) {
+        buildCategoryMatchedPreviewAssets(recipe, primaryScene).first()
+    }
+    val baseBitmap = remember(firstPreviewAsset, primaryScene) {
+        PreviewBitmapLoader.loadBitmap(context, firstPreviewAsset, primaryScene, maxDimension = 360)
     }
     val previewBitmap = customThumbBitmap ?: baseBitmap
     val styledThumb = remember(previewBitmap, customPhotoUri, recipe.filmSimulationEnum, recipe.settings) {
@@ -646,7 +645,7 @@ fun CompactRecipeCard(
             source = previewBitmap,
             simulation = recipe.filmSimulationEnum,
             settings = recipe.settings,
-            cacheKeyPrefix = "${recipe.preview}:${customPhotoUri ?: ""}"
+            cacheKeyPrefix = "${firstPreviewAsset}:${customPhotoUri ?: ""}"
         )
     }
 
