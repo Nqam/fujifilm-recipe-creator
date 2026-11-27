@@ -8,6 +8,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +29,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -131,6 +135,16 @@ fun RecipeLibraryScreen(
 
     var recipePendingDelete by remember { mutableStateOf<Recipe?>(null) }
     var showPhotoMenu by remember { mutableStateOf(false) }
+
+    val listContext = LocalContext.current
+    var customThumbBitmap by remember(customPhotoUri) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(customPhotoUri) {
+        customThumbBitmap = if (customPhotoUri != null) {
+            withContext(Dispatchers.IO) {
+                PreviewBitmapLoader.loadBitmapFromUri(listContext, customPhotoUri, maxDimension = 360)
+            }
+        } else null
+    }
 
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -550,6 +564,7 @@ fun RecipeLibraryScreen(
                 CompactRecipeCard(
                     recipe = recipe,
                     customPhotoUri = customPhotoUri,
+                    customThumbBitmap = customThumbBitmap,
                     onViewDetails = { uiState.detailedRecipeId = recipe.id },
                     onToggleFavorite = { onToggleFavorite(recipe) },
                     onEditOrCopy = {
@@ -600,6 +615,7 @@ fun RecipeLibraryScreen(
 fun CompactRecipeCard(
     recipe: Recipe,
     customPhotoUri: Uri? = null,
+    customThumbBitmap: Bitmap? = null,
     onViewDetails: () -> Unit,
     onToggleFavorite: () -> Unit,
     onEditOrCopy: () -> Unit,
@@ -618,15 +634,7 @@ fun CompactRecipeCard(
     val baseBitmap = remember(recipe.preview) {
         PreviewBitmapLoader.loadBitmap(context, recipe.preview, fallbackScene, maxDimension = 360)
     }
-    var customBitmap by remember(customPhotoUri) { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(customPhotoUri) {
-        customBitmap = if (customPhotoUri != null) {
-            withContext(Dispatchers.IO) {
-                PreviewBitmapLoader.loadBitmapFromUri(context, customPhotoUri, maxDimension = 360)
-            }
-        } else null
-    }
-    val previewBitmap = customBitmap ?: baseBitmap
+    val previewBitmap = customThumbBitmap ?: baseBitmap
     val styledThumb = remember(previewBitmap, recipe.filmSimulationEnum, recipe.settings) {
         PreviewBitmapLoader.renderStyledThumbnail(
             source = previewBitmap,
@@ -795,9 +803,7 @@ fun RecipeDetailScreen(
     onExportJson: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
-    val baseBitmap = remember(recipe.preview) {
-        PreviewBitmapLoader.loadBitmap(context, recipe.preview, TestSceneType.STREET)
-    }
+    var showOriginalPreview by remember(recipe.id) { mutableStateOf(false) }
     var customBitmap by remember(customPhotoUri) { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(customPhotoUri) {
         customBitmap = if (customPhotoUri != null) {
@@ -806,7 +812,17 @@ fun RecipeDetailScreen(
             }
         } else null
     }
-    val previewBitmap = customBitmap ?: baseBitmap
+
+    val previewAssets = remember(recipe.id, recipe.preview) {
+        val seed = kotlin.math.abs(recipe.id.hashCode())
+        val extra = listOf(
+            "assets/recipe-previews/preset-%02d.jpg".format((seed + 3) % 32),
+            "assets/recipe-previews/preset-%02d.jpg".format((seed + 11) % 32),
+            "assets/recipe-previews/preset-%02d.jpg".format((seed + 21) % 32)
+        )
+        (listOf(recipe.preview) + extra).distinct().take(4)
+    }
+    val pagerState = rememberPagerState(pageCount = { previewAssets.size })
 
     LazyColumn(
         modifier = Modifier
@@ -836,18 +852,70 @@ fun RecipeDetailScreen(
         }
 
         item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1.5f)
-                    .clip(RoundedCornerShape(14.dp))
-            ) {
-                FujiGlShaderView(
-                    bitmap = previewBitmap,
-                    simulation = recipe.filmSimulationEnum,
-                    settings = recipe.settings,
-                    modifier = Modifier.fillMaxSize()
-                )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val activeCustom = customBitmap
+                if (activeCustom != null && !showOriginalPreview) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1.5f)
+                            .clip(RoundedCornerShape(14.dp))
+                    ) {
+                        FujiGlShaderView(
+                            bitmap = activeCustom,
+                            simulation = recipe.filmSimulationEnum,
+                            settings = recipe.settings,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                } else {
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1.5f)
+                            .clip(RoundedCornerShape(14.dp))
+                    ) { page ->
+                        val pageAsset = previewAssets[page]
+                        val pageBitmap = remember(pageAsset) {
+                            PreviewBitmapLoader.loadBitmap(context, pageAsset, TestSceneType.STREET)
+                        }
+                        FujiGlShaderView(
+                            bitmap = pageBitmap,
+                            simulation = recipe.filmSimulationEnum,
+                            settings = recipe.settings,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        repeat(previewAssets.size) { idx ->
+                            Box(
+                                modifier = Modifier
+                                    .padding(horizontal = 3.dp)
+                                    .size(if (pagerState.currentPage == idx) 8.dp else 6.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (pagerState.currentPage == idx) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.outlineVariant
+                                    )
+                            )
+                        }
+                    }
+                }
+
+                if (customPhotoUri != null) {
+                    OutlinedButton(
+                        onClick = { showOriginalPreview = !showOriginalPreview },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text(if (showOriginalPreview) "Показать моё фото" else "Показать оригинал")
+                    }
+                }
             }
         }
 

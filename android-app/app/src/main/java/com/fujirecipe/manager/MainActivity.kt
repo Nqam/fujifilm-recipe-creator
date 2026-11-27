@@ -889,7 +889,15 @@ private fun FujiTopDashboardBar(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val isReady = connectionState is CameraConnectionState.ConnectedReady
+                val ready = connectionState as? CameraConnectionState.ConnectedReady
+                val isReady = ready != null
+                val shortModel = ready?.deviceInfo?.model
+                    ?.replace("FUJIFILM", "", ignoreCase = true)
+                    ?.replace("DIGITAL CAMERA", "", ignoreCase = true)
+                    ?.trim()
+                    ?.split(Regex("\\s+"))
+                    ?.firstOrNull { it.isNotBlank() }
+                    ?: "X-M5"
                 Surface(
                     modifier = Modifier.clickable { onSelectTab(MainTab.CAMERA) },
                     color = if (isReady) Color(0xFF2E7D32).copy(alpha = 0.18f)
@@ -908,7 +916,7 @@ private fun FujiTopDashboardBar(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = if (isReady) "X-M5 Готова" else "X-M5",
+                            text = if (isReady) "$shortModel подключена" else "Камера",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = if (isReady) Color(0xFF4CAF50) else MaterialTheme.colorScheme.onSurfaceVariant

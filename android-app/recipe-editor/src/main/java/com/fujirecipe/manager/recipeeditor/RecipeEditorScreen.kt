@@ -259,19 +259,12 @@ fun RecipeEditorScreen(
                 .weight(0.50f),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    TextButton(
-                        onClick = { showBasePickerDialog = true },
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-                        modifier = Modifier.height(28.dp)
+            if (versionHistory.isNotEmpty()) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
                     ) {
-                        Text("Взять за основу...", fontSize = 12.sp)
-                    }
-                    if (versionHistory.isNotEmpty()) {
                         TextButton(
                             onClick = { showVersionHistoryDialog = true },
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),

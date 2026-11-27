@@ -37,10 +37,13 @@ object PtpConstants {
     const val CONTAINER_EVENT = 0x0004
     const val HEADER_SIZE = 12
 
-    // Standard PTP operation codes used ONLY for device info & C1-C4 slot properties
+    // Standard PTP operation codes used ONLY for device info, storage info & C1-C4 slot properties
     const val OP_GET_DEVICE_INFO = 0x1001
     const val OP_OPEN_SESSION = 0x1002
     const val OP_CLOSE_SESSION = 0x1003
+    const val OP_GET_STORAGE_IDS = 0x1004
+    const val OP_GET_STORAGE_INFO = 0x1005
+    const val OP_GET_NUM_OBJECTS = 0x1006
     const val OP_GET_DEVICE_PROP_VALUE = 0x1015
     const val OP_SET_DEVICE_PROP_VALUE = 0x1016
 
@@ -444,7 +447,10 @@ data class FujiDeviceInfo(
     val serialNumber: String,
     val vendorExtension: String,
     val usbMode: FujiUsbMode,
-    val slotCount: Int
+    val slotCount: Int,
+    val storageTotalBytes: Long? = null,
+    val storageFreeBytes: Long? = null,
+    val capturedFramesCount: Int? = null
 )
 
 data class CameraSlotState(
@@ -504,6 +510,7 @@ class FujiXm5CameraSession(val transport: PtpTransport) {
             val modeRaw = readU16Internal(PtpConstants.PROP_USB_MODE)
             val usbMode = FujiUsbMode.fromRaw(modeRaw)
             val slots = if (usbMode.canWriteSlots) probeSlotCountInternal() else 4
+            val (totalBytes, freeBytes, frameCount) = queryStorageAndFrameCountInternal()
             FujiDeviceInfo(
                 manufacturer = parsed.first.ifBlank { "FUJIFILM" },
                 model = parsed.second.ifBlank { "X-M5" },
@@ -511,9 +518,59 @@ class FujiXm5CameraSession(val transport: PtpTransport) {
                 serialNumber = parsed.fourth,
                 vendorExtension = "fujifilm.co.jp: 1.0;",
                 usbMode = usbMode,
-                slotCount = slots
+                slotCount = slots,
+                storageTotalBytes = totalBytes,
+                storageFreeBytes = freeBytes,
+                capturedFramesCount = frameCount
             )
         }
+    }
+
+    private suspend fun queryStorageAndFrameCountInternal(): Triple<Long?, Long?, Int?> {
+        return runCatching {
+            val idsRes = transport.sendCommand(PtpConstants.OP_GET_STORAGE_IDS)
+            if (!idsRes.isOk || idsRes.data.size < 8) {
+                return@runCatching Triple(null, null, null)
+            }
+            val buf = ByteBuffer.wrap(idsRes.data).order(ByteOrder.LITTLE_ENDIAN)
+            val count = buf.int.coerceIn(0, 16)
+            if (count <= 0) return@runCatching Triple(null, null, null)
+
+            var totalBytes = 0L
+            var freeBytes = 0L
+            var gotStorage = false
+            for (i in 0 until count) {
+                if (buf.remaining() < 4) break
+                val storageId = buf.int
+                val infoRes = transport.sendCommand(PtpConstants.OP_GET_STORAGE_INFO, listOf(storageId))
+                if (infoRes.isOk && infoRes.data.size >= 22) {
+                    val ib = ByteBuffer.wrap(infoRes.data).order(ByteOrder.LITTLE_ENDIAN)
+                    ib.short // StorageType
+                    ib.short // FilesystemType
+                    ib.short // AccessCapability
+                    val maxCap = ib.long
+                    val freeSp = ib.long
+                    if (maxCap > 0L) {
+                        totalBytes += maxCap
+                        freeBytes += freeSp.coerceAtLeast(0L)
+                        gotStorage = true
+                    }
+                }
+            }
+
+            val numObjRes = transport.sendCommand(PtpConstants.OP_GET_NUM_OBJECTS, listOf(0xFFFFFFFF.toInt(), 0, 0))
+            val frames = if (numObjRes.isOk && numObjRes.responseParams.isNotEmpty()) {
+                numObjRes.responseParams[0].takeIf { it >= 0 }
+            } else {
+                null
+            }
+
+            Triple(
+                if (gotStorage) totalBytes else null,
+                if (gotStorage) freeBytes else null,
+                frames
+            )
+        }.getOrDefault(Triple(null, null, null))
     }
 
     suspend fun readAllSlots(): Result<List<CameraSlotState>> = operationMutex.withLock {
@@ -852,6 +909,27 @@ class SimulatedXm5Transport : PtpTransport {
 
             PtpConstants.OP_GET_DEVICE_INFO ->
                 PtpCommandResult(PtpConstants.RESP_OK, buildDeviceInfoPacket())
+
+            PtpConstants.OP_GET_STORAGE_IDS -> {
+                val b = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN)
+                b.putInt(1)
+                b.putInt(0x00010001)
+                PtpCommandResult(PtpConstants.RESP_OK, b.array())
+            }
+
+            PtpConstants.OP_GET_STORAGE_INFO -> {
+                val b = ByteBuffer.allocate(26).order(ByteOrder.LITTLE_ENDIAN)
+                b.putShort(3) // Removable RAM (SD)
+                b.putShort(2) // Generic Hierarchical
+                b.putShort(0) // Read-Write
+                b.putLong(128L * 1024L * 1024L * 1024L) // 128 GB
+                b.putLong(94L * 1024L * 1024L * 1024L)  // 94 GB free
+                b.putInt(3850)
+                PtpCommandResult(PtpConstants.RESP_OK, b.array())
+            }
+
+            PtpConstants.OP_GET_NUM_OBJECTS ->
+                PtpCommandResult(PtpConstants.RESP_OK, responseParams = listOf(1428))
 
             PtpConstants.OP_GET_DEVICE_PROP_VALUE -> {
                 when (propCode) {
