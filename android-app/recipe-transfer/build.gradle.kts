@@ -29,6 +29,7 @@ dependencies {
     api(project(":camera-connection"))
     api(project(":camera-protocol"))
     api(project(":local-storage"))
+    api(project(":recipe-preview"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)

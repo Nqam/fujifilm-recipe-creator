@@ -1,6 +1,9 @@
 package com.fujirecipe.manager.recipetransfer
 
+import android.graphics.Bitmap
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,6 +53,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -59,8 +63,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fujirecipe.manager.cameraconnection.CameraConnectionState
@@ -72,6 +80,10 @@ import com.fujirecipe.manager.localstorage.db.SlotBackupEntity
 import com.fujirecipe.manager.localstorage.db.TransferHistoryEntity
 import com.fujirecipe.manager.localstorage.model.Recipe
 import com.fujirecipe.manager.localstorage.model.RecipeValidator
+import com.fujirecipe.manager.recipepreview.PreviewBitmapLoader
+import com.fujirecipe.manager.recipepreview.TestSceneType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -85,6 +97,8 @@ fun CameraTransferScreen(
     transferHistory: List<TransferHistoryEntity>,
     allowClarity: Boolean,
     useSimulatedXm5: Boolean,
+    detailedSlotsMode: Boolean = false,
+    customPhotoUri: Uri? = null,
     isTransferring: Boolean,
     lastWriteReport: SlotWriteReport?,
     transferErrorMessage: String?,
@@ -150,6 +164,8 @@ fun CameraTransferScreen(
                         slotState = slotState,
                         isSelected = isSelected,
                         isCameraConnected = readyState != null,
+                        detailedSlotsMode = detailedSlotsMode,
+                        customPhotoUri = customPhotoUri,
                         onClick = { targetSlot = slotNum }
                     )
                 }
@@ -775,15 +791,17 @@ private fun SlotCard(
     slotState: CameraSlotState?,
     isSelected: Boolean,
     isCameraConnected: Boolean,
+    detailedSlotsMode: Boolean = false,
+    customPhotoUri: Uri? = null,
     onClick: () -> Unit
 ) {
-    val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
+    val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .border(
                 width = if (isSelected) 2.dp else 1.dp,
-                color = if (isSelected) borderColor else MaterialTheme.colorScheme.outlineVariant,
+                color = borderColor,
                 shape = RoundedCornerShape(14.dp)
             )
             .clickable { onClick() },
@@ -794,7 +812,110 @@ private fun SlotCard(
             else MaterialTheme.colorScheme.surface
         )
     ) {
-        Row(
+        if (detailedSlotsMode && slotState != null) {
+            val context = LocalContext.current
+            val scene = when (slotNumber) {
+                1 -> TestSceneType.STREET
+                2 -> TestSceneType.LANDSCAPE
+                3 -> TestSceneType.URBAN
+                else -> TestSceneType.NATURE
+            }
+            val baseBitmap = remember(scene) {
+                PreviewBitmapLoader.loadBitmap(context, scene.assetFile, scene, maxDimension = 360)
+            }
+            var customBitmap by remember(customPhotoUri) { mutableStateOf<Bitmap?>(null) }
+            LaunchedEffect(customPhotoUri) {
+                customBitmap = if (customPhotoUri != null) {
+                    withContext(Dispatchers.IO) {
+                        PreviewBitmapLoader.loadBitmapFromUri(context, customPhotoUri, maxDimension = 360)
+                    }
+                } else null
+            }
+            val sourceBitmap = customBitmap ?: baseBitmap
+            val styledThumb = remember(sourceBitmap, slotState.simulation, slotState.settings) {
+                PreviewBitmapLoader.renderStyledThumbnail(
+                    source = sourceBitmap,
+                    simulation = slotState.simulation,
+                    settings = slotState.settings,
+                    cacheKeyPrefix = "slot$slotNumber:${scene.id}:${customPhotoUri ?: ""}"
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 120.dp, height = 80.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                ) {
+                    Image(
+                        bitmap = styledThumb.asImageBitmap(),
+                        contentDescription = slotState.customName,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    Surface(
+                        color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Black.copy(alpha = 0.72f),
+                        shape = RoundedCornerShape(bottomEnd = 8.dp),
+                        modifier = Modifier.align(Alignment.TopStart)
+                    ) {
+                        Text(
+                            text = "C$slotNumber",
+                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else Color(0xFFFFCC80),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                        )
+                    }
+                    Surface(
+                        color = Color.Black.copy(alpha = 0.68f),
+                        shape = RoundedCornerShape(topStart = 8.dp),
+                        modifier = Modifier.align(Alignment.BottomEnd)
+                    ) {
+                        Text(
+                            text = slotState.simulation.shortName,
+                            color = Color.White,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = slotState.customName.ifBlank { "Слот C$slotNumber (Без названия)" },
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = slotState.settings.shortSummary(slotState.simulation),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 10.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = onClick,
+                        label = { Text(if (isSelected) "Выбран C$slotNumber" else "Выбрать C$slotNumber", fontSize = 11.sp) }
+                    )
+                }
+            }
+        } else {
+            Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(14.dp),
@@ -852,6 +973,7 @@ private fun SlotCard(
                 onClick = onClick,
                 label = { Text(if (isSelected) "Выбран" else "Выбрать") }
             )
+        }
         }
     }
 }

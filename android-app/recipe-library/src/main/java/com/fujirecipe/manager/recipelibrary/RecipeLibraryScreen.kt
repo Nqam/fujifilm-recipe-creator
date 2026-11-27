@@ -676,6 +676,21 @@ fun CompactRecipeCard(
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
+                if (recipe.isUserCreated) {
+                    Surface(
+                        color = Color(0xFFFF9124),
+                        shape = RoundedCornerShape(topStart = 8.dp),
+                        modifier = Modifier.align(Alignment.BottomEnd)
+                    ) {
+                        Text(
+                            text = "★ СВОЙ",
+                            color = Color(0xFF100C08),
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
             }
 
             // Right Info & Compact Actions

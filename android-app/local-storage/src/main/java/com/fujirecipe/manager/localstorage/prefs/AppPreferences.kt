@@ -21,7 +21,8 @@ data class UserSettingsState(
     val availableLibraryUpdatesCount: Int = 0,
     val allowNonZeroClarityOnTransfer: Boolean = true,
     val autoBackupSlotBeforeWrite: Boolean = true,
-    val useSimulatedXm5WhenNoUsb: Boolean = false
+    val useSimulatedXm5WhenNoUsb: Boolean = false,
+    val detailedCameraSlotsPreview: Boolean = false
 )
 
 class AppPreferences(private val context: Context) {
@@ -36,6 +37,7 @@ class AppPreferences(private val context: Context) {
         val ALLOW_CLARITY = booleanPreferencesKey("allow_clarity")
         val AUTO_BACKUP_SLOT = booleanPreferencesKey("auto_backup_slot")
         val SIMULATED_XM5 = booleanPreferencesKey("simulated_xm5")
+        val DETAILED_CAMERA_SLOTS = booleanPreferencesKey("detailed_camera_slots")
     }
 
     val settingsFlow: Flow<UserSettingsState> = context.dataStore.data.map { prefs ->
@@ -55,7 +57,8 @@ class AppPreferences(private val context: Context) {
             availableLibraryUpdatesCount = prefs[Keys.AVAILABLE_UPDATES] ?: 0,
             allowNonZeroClarityOnTransfer = prefs[Keys.ALLOW_CLARITY] ?: true,
             autoBackupSlotBeforeWrite = prefs[Keys.AUTO_BACKUP_SLOT] ?: true,
-            useSimulatedXm5WhenNoUsb = prefs[Keys.SIMULATED_XM5] ?: false
+            useSimulatedXm5WhenNoUsb = prefs[Keys.SIMULATED_XM5] ?: false,
+            detailedCameraSlotsPreview = prefs[Keys.DETAILED_CAMERA_SLOTS] ?: false
         )
     }
 
@@ -93,5 +96,9 @@ class AppPreferences(private val context: Context) {
 
     suspend fun setUseSimulatedXm5(enable: Boolean) {
         context.dataStore.edit { it[Keys.SIMULATED_XM5] = enable }
+    }
+
+    suspend fun setDetailedCameraSlotsPreview(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.DETAILED_CAMERA_SLOTS] = enabled }
     }
 }

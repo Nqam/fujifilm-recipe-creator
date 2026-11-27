@@ -520,6 +520,8 @@ fun FujiRecipeManagerApp(
                         transferHistory = transferHistory,
                         allowClarity = userPrefs.allowNonZeroClarityOnTransfer,
                         useSimulatedXm5 = userPrefs.useSimulatedXm5WhenNoUsb,
+                        detailedSlotsMode = userPrefs.detailedCameraSlotsPreview,
+                        customPhotoUri = sessionCustomPhotoUri,
                         isTransferring = isTransferring,
                         lastWriteReport = lastWriteReport,
                         transferErrorMessage = transferError,
@@ -654,6 +656,9 @@ fun FujiRecipeManagerApp(
                         },
                         onToggleSimulatedXm5 = { enable ->
                             scope.launch { preferences.setUseSimulatedXm5(enable) }
+                        },
+                        onToggleDetailedCameraSlots = { enabled ->
+                            scope.launch { preferences.setDetailedCameraSlotsPreview(enabled) }
                         },
                         onSaveGitHubConfig = { owner, repo, branch ->
                             scope.launch {
@@ -959,6 +964,7 @@ fun SettingsScreen(
     onToggleClarity: (Boolean) -> Unit,
     onToggleAutoBackup: (Boolean) -> Unit,
     onToggleSimulatedXm5: (Boolean) -> Unit,
+    onToggleDetailedCameraSlots: (Boolean) -> Unit,
     onSaveGitHubConfig: (String, String, String) -> Unit,
     onCheckLibraryUpdatesNow: () -> Unit,
     onDownloadLibraryUpdates: () -> Unit,
@@ -1327,6 +1333,30 @@ fun SettingsScreen(
                                     )
                                 }
                                 Switch(checked = userPrefs.useSimulatedXm5WhenNoUsb, onCheckedChange = onToggleSimulatedXm5)
+                            }
+                            HorizontalDivider()
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("Отображение слотов C1–C4 в разделе «Камера»", fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    "Компактный список или 4 карточки с живым превью установленных рецептов",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    FilterChip(
+                                        selected = !userPrefs.detailedCameraSlotsPreview,
+                                        onClick = { onToggleDetailedCameraSlots(false) },
+                                        label = { Text("Компактный") }
+                                    )
+                                    FilterChip(
+                                        selected = userPrefs.detailedCameraSlotsPreview,
+                                        onClick = { onToggleDetailedCameraSlots(true) },
+                                        label = { Text("Подробный с превью") }
+                                    )
+                                }
                             }
                             HorizontalDivider()
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
