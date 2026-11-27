@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -1115,6 +1116,7 @@ fun InteractiveRecipePreviewPanel(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(Color.Black)
+                    .displayCutoutPadding()
                     .systemBarsPadding()
             ) {
                 val safeWidth = maxWidth
@@ -1126,7 +1128,7 @@ fun InteractiveRecipePreviewPanel(
                     Row(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(6.dp),
+                            .padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         if (showSidePanel) {
@@ -1166,7 +1168,8 @@ fun InteractiveRecipePreviewPanel(
                                 onTogglePanel = { showSidePanel = !showSidePanel },
                                 onClose = { isFullscreen = false },
                                 modifier = Modifier
-                                    .align(Alignment.TopStart)
+                                    .align(Alignment.TopCenter)
+                                    .fillMaxWidth()
                                     .padding(8.dp)
                             )
                         }
@@ -1234,9 +1237,24 @@ private fun FullscreenActionButtons(
 ) {
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
+        Surface(
+            color = Color(0xCC14161B),
+            shape = RoundedCornerShape(10.dp),
+            modifier = Modifier.clickable { onClose() }
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Default.Close, contentDescription = "Закрыть", tint = Color.White, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("Закрыть", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
+        }
+
         Surface(
             color = if (showSidePanel) MaterialTheme.colorScheme.primary else Color(0xCC14161B),
             shape = RoundedCornerShape(10.dp),
@@ -1260,21 +1278,6 @@ private fun FullscreenActionButtons(
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1
                 )
-            }
-        }
-
-        Surface(
-            color = Color(0xCC14161B),
-            shape = RoundedCornerShape(10.dp),
-            modifier = Modifier.clickable { onClose() }
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Default.Close, contentDescription = "Закрыть", tint = Color.White, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(4.dp))
-                Text("Закрыть", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             }
         }
     }
