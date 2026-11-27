@@ -1,8 +1,8 @@
 {
-    "version":  "1.2.8",
-    "title":  "Fujifilm Recipe Creator v1.2.8",
-    "changelog":  "Обновление v1.2.8: превью рецептов в списке теперь всегда совпадает с первым фото внутри карточки рецепта.",
+    "version":  "1.2.9",
+    "title":  "Fujifilm Recipe Creator v1.2.9",
+    "changelog":  "Обновление v1.2.9: в вертикальном полноэкранном режиме скрыты системные панели как в горизонтальном режиме, чтобы виджет настроек имел чёткий отступ от нижнего края экрана.",
     "apk_path":  "releases/FujiRecipeManager-latest.apk",
-    "sha256":  "047fa49880c340e11ebded8aba9e06d4db5cebf67494f68c56de2de72bf9c0b6",
+    "sha256":  "d42d238ea1cc396501154be8f04f97269e7c6578e31eca83fdd742b9da36ae34",
     "published_at":  "2026-11-28"
 }

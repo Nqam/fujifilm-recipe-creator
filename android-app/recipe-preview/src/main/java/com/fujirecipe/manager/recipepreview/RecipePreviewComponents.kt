@@ -1300,13 +1300,9 @@ fun InteractiveRecipePreviewPanel(
                     }
                     WindowCompat.setDecorFitsSystemWindows(w, false)
                     val controller = WindowInsetsControllerCompat(w, view)
-                    if (isLandscape) {
-                        controller.hide(WindowInsetsCompat.Type.systemBars())
-                        controller.systemBarsBehavior =
-                            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                    } else {
-                        controller.show(WindowInsetsCompat.Type.systemBars())
-                    }
+                    controller.hide(WindowInsetsCompat.Type.systemBars())
+                    controller.systemBarsBehavior =
+                        WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 }
             }
             DisposableEffect(Unit) {
