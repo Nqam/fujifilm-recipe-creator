@@ -686,47 +686,6 @@ private fun ConnectionStatusCard(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                         )
                     }
-                    val totalB = state.deviceInfo.storageTotalBytes
-                    val freeB = state.deviceInfo.storageFreeBytes
-                    val frames = state.deviceInfo.capturedFramesCount
-                    if (totalB != null && totalB > 0L && freeB != null) {
-                        val usedFraction = ((totalB - freeB).toFloat() / totalB.toFloat()).coerceIn(0f, 1f)
-                        val freeGb = freeB / (1024.0 * 1024.0 * 1024.0)
-                        val totalGb = totalB / (1024.0 * 1024.0 * 1024.0)
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = "Карта памяти: свободно %.1f из %.1f ГБ".format(Locale.US, freeGb, totalGb),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                if (frames != null) {
-                                    Text(
-                                        text = "Кадров: $frames",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                            LinearProgressIndicator(
-                                progress = { usedFraction },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(3.dp))
-                            )
-                        }
-                    } else if (frames != null) {
-                        Text(
-                            text = "Снято кадров на карте: $frames",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
                 }
 
                 is CameraConnectionState.PermissionRequired -> {

@@ -52,7 +52,10 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -82,6 +85,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -123,12 +127,67 @@ import javax.microedition.khronos.opengles.GL10
 /**
  * 5 built-in test scenes required by Section 7 of the ТЗ.
  */
-enum class TestSceneType(val id: String, val titleRu: String, val assetFile: String) {
-    PORTRAIT("portrait", "Портрет", "assets/recipe-previews/test-portrait.jpg"),
-    LANDSCAPE("landscape", "Пейзаж", "assets/recipe-previews/test-landscape.jpg"),
-    STREET("street", "Улица", "assets/recipe-previews/test-street.jpg"),
-    URBAN("urban", "Город", "assets/recipe-previews/test-urban.jpg"),
-    NATURE("nature", "Природа", "assets/recipe-previews/test-nature.jpg")
+enum class TestSceneType(
+    val id: String,
+    val titleRu: String,
+    val assetFile: String,
+    val galleryAssets: List<String>
+) {
+    PORTRAIT(
+        "portrait",
+        "Портрет",
+        "assets/recipe-previews/portrait-01.jpg",
+        listOf(
+            "assets/recipe-previews/portrait-01.jpg",
+            "assets/recipe-previews/portrait-02.jpg",
+            "assets/recipe-previews/portrait-03.jpg",
+            "assets/recipe-previews/portrait-04.jpg"
+        )
+    ),
+    LANDSCAPE(
+        "landscape",
+        "Пейзаж",
+        "assets/recipe-previews/preset-00.jpg",
+        listOf(
+            "assets/recipe-previews/preset-00.jpg",
+            "assets/recipe-previews/preset-01.jpg",
+            "assets/recipe-previews/preset-12.jpg",
+            "assets/recipe-previews/preset-14.jpg"
+        )
+    ),
+    STREET(
+        "street",
+        "Улица",
+        "assets/recipe-previews/preset-05.jpg",
+        listOf(
+            "assets/recipe-previews/preset-05.jpg",
+            "assets/recipe-previews/preset-09.jpg",
+            "assets/recipe-previews/preset-10.jpg",
+            "assets/recipe-previews/preset-11.jpg"
+        )
+    ),
+    URBAN(
+        "urban",
+        "Город",
+        "assets/recipe-previews/preset-04.jpg",
+        listOf(
+            "assets/recipe-previews/preset-04.jpg",
+            "assets/recipe-previews/preset-06.jpg",
+            "assets/recipe-previews/preset-07.jpg",
+            "assets/recipe-previews/preset-08.jpg"
+        )
+    ),
+    NATURE(
+        "nature",
+        "Природа",
+        "assets/recipe-previews/preset-02.jpg",
+        listOf(
+            "assets/recipe-previews/preset-02.jpg",
+            "assets/recipe-previews/preset-13.jpg",
+            "assets/recipe-previews/preset-15.jpg",
+            "assets/recipe-previews/preset-31.jpg"
+        )
+    )
 }
 
 /**
@@ -764,11 +823,7 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
             void main() {
                 vec4 src = texture2D(uTexture, vTexCoord);
                 if (uBypass == 1 || (uSplitMode == 1 && vTexCoord.x < uSplitPos)) {
-                    if (uSplitMode == 1 && abs(vTexCoord.x - uSplitPos) < 0.003) {
-                        gl_FragColor = vec4(1.0, 0.75, 0.25, 1.0);
-                    } else {
-                        gl_FragColor = src;
-                    }
+                    gl_FragColor = src;
                     return;
                 }
 
@@ -801,11 +856,7 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
                     col += vec3(n * uGrainAmount);
                 }
 
-                if (uSplitMode == 1 && abs(vTexCoord.x - uSplitPos) < 0.003) {
-                    gl_FragColor = vec4(1.0, 0.75, 0.25, 1.0);
-                } else {
-                    gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-                }
+                gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
             }
         """
     }
@@ -938,8 +989,14 @@ fun InteractiveRecipePreviewPanel(
         }
     }
 
-    val sceneBitmap = remember(selectedScene) {
-        PreviewBitmapLoader.loadBitmap(context, selectedScene.assetFile, selectedScene)
+    val sceneAssets = selectedScene.galleryAssets
+    val scenePagerState = rememberPagerState(pageCount = { sceneAssets.size })
+    LaunchedEffect(selectedScene) {
+        scenePagerState.scrollToPage(0)
+    }
+    val currentSceneAsset = sceneAssets[scenePagerState.currentPage.coerceIn(0, sceneAssets.lastIndex)]
+    val sceneBitmap = remember(currentSceneAsset) {
+        PreviewBitmapLoader.loadBitmap(context, currentSceneAsset, selectedScene)
     }
     val activeBitmap = if (useCustomPhoto && customPhotoBitmap != null) customPhotoBitmap!! else sceneBitmap
 
@@ -962,15 +1019,53 @@ fun InteractiveRecipePreviewPanel(
                     .clip(RoundedCornerShape(10.dp))
             ) {
                 if (!isFullscreen && compareRecipe == null) {
-                    FujiGlShaderView(
-                        bitmap = activeBitmap,
-                        simulation = simulation,
-                        settings = settings,
-                        showBeforeOriginal = showBeforeOnly,
-                        splitBeforeAfter = splitMode,
-                        splitPosition = splitPosition,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    if (!useCustomPhoto && !splitMode) {
+                        HorizontalPager(
+                            state = scenePagerState,
+                            modifier = Modifier.fillMaxSize()
+                        ) { page ->
+                            val pageAsset = sceneAssets[page]
+                            val pageBmp = remember(pageAsset) {
+                                PreviewBitmapLoader.loadBitmap(context, pageAsset, selectedScene)
+                            }
+                            FujiGlShaderView(
+                                bitmap = pageBmp,
+                                simulation = simulation,
+                                settings = settings,
+                                showBeforeOriginal = showBeforeOnly,
+                                splitBeforeAfter = false,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            repeat(sceneAssets.size) { idx ->
+                                Box(
+                                    modifier = Modifier
+                                        .size(if (scenePagerState.currentPage == idx) 7.dp else 5.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            if (scenePagerState.currentPage == idx) MaterialTheme.colorScheme.primary
+                                            else Color.White.copy(alpha = 0.55f)
+                                        )
+                                )
+                            }
+                        }
+                    } else {
+                        FujiGlShaderView(
+                            bitmap = activeBitmap,
+                            simulation = simulation,
+                            settings = settings,
+                            showBeforeOriginal = showBeforeOnly,
+                            splitBeforeAfter = splitMode,
+                            splitPosition = splitPosition,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                     if (splitMode) {
                         DraggableSplitOverlay(
                             splitPosition = splitPosition,
@@ -1304,7 +1399,7 @@ fun InteractiveRecipePreviewPanel(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .weight(1f)
+                                .weight(if (showSidePanel) 0.54f else 1f)
                         ) {
                             FujiGlShaderView(
                                 bitmap = activeBitmap,
@@ -1331,7 +1426,7 @@ fun InteractiveRecipePreviewPanel(
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(minOf(safeHeight * 0.44f, 320.dp)),
+                                    .weight(0.46f),
                                 color = Color(0xFF14161B),
                                 shape = RoundedCornerShape(14.dp)
                             ) {
@@ -1411,33 +1506,54 @@ private fun DraggableSplitOverlay(
     onPositionChange: (Float) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    BoxWithConstraints(modifier = modifier) {
+    val latestSplitPos by rememberUpdatedState(splitPosition)
+    val latestOnChange by rememberUpdatedState(onPositionChange)
+    BoxWithConstraints(
+        modifier = modifier.pointerInput(bitmap) {
+            val boxW = size.width.toFloat().coerceAtLeast(1f)
+            val boxH = size.height.toFloat().coerceAtLeast(1f)
+            val viewAspect = boxW / boxH
+            val bmpAspect = bitmap.width.toFloat() / bitmap.height.coerceAtLeast(1).toFloat()
+            val imgW = if (bmpAspect > viewAspect) boxW else boxH * bmpAspect
+            detectHorizontalDragGestures { change, dragAmount ->
+                change.consume()
+                val next = (latestSplitPos + dragAmount / imgW).coerceIn(0.05f, 0.95f)
+                latestOnChange(next)
+            }
+        }
+    ) {
         val density = LocalDensity.current
         val boxW = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
         val boxH = with(density) { maxHeight.toPx() }.coerceAtLeast(1f)
         val viewAspect = boxW / boxH
         val bmpAspect = bitmap.width.toFloat() / bitmap.height.coerceAtLeast(1).toFloat()
         val imgW = if (bmpAspect > viewAspect) boxW else boxH * bmpAspect
+        val imgH = if (bmpAspect > viewAspect) boxW / bmpAspect else boxH
         val imgLeft = (boxW - imgW) * 0.5f
+        val imgTop = (boxH - imgH) * 0.5f
 
         val handleX = imgLeft + imgW * splitPosition.coerceIn(0.05f, 0.95f)
         val handleHalfPx = with(density) { 18.dp.toPx() }
+        val lineHalfPx = with(density) { 1.dp.toPx() }
         val centerYPx = boxH * 0.5f
+        val imgHDp = with(density) { imgH.toDp() }
 
+        // Single crisp divider line locked to handleX
+        Box(
+            modifier = Modifier
+                .offset { IntOffset((handleX - lineHalfPx).roundToInt(), imgTop.roundToInt()) }
+                .width(2.dp)
+                .height(imgHDp)
+                .background(Color(0xE6FF9124))
+        )
+
+        // Centered grab handle with left-right arrows
         Box(
             modifier = Modifier
                 .offset { IntOffset((handleX - handleHalfPx).roundToInt(), (centerYPx - handleHalfPx).roundToInt()) }
                 .size(36.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xE6FF9124))
-                .pointerInput(imgW) {
-                    detectHorizontalDragGestures { change, dragAmount ->
-                        change.consume()
-                        val newX = (change.position.x + handleX - handleHalfPx + dragAmount)
-                        val rel = ((newX - imgLeft) / imgW).coerceIn(0.05f, 0.95f)
-                        onPositionChange(rel)
-                    }
-                },
+                .clip(CircleShape)
+                .background(Color(0xFFFF9124)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -1458,6 +1574,7 @@ private fun FullscreenSidePanelBody(
 ) {
     Column(
         modifier = Modifier
+            .fillMaxSize()
             .padding(12.dp)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(8.dp)

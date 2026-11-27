@@ -1,7 +1,7 @@
 {
     "schema_version":  1,
-    "library_version":  5,
-    "updated_at":  "2026-11-27",
+    "library_version":  6,
+    "updated_at":  "2026-11-28",
     "recipes":  [
                     {
                         "id":  "fuji-classic-001",
@@ -684,6 +684,61 @@
                         "preview":  "assets/recipe-previews/preset-29.jpg",
                         "checksum":  "",
                         "updated_at":  "2026-11-27"
+                    },
+                    {
+                        "id":  "fuji-port-001",
+                        "name":  "Portra Warm Skin",
+                        "category":  "portrait",
+                        "simulation":  "CLASSIC_CHROME",
+                        "version":  1,
+                        "path":  "recipes/portrait/fuji-port-001.json",
+                        "preview":  "assets/recipe-previews/portrait-01.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-28"
+                    },
+                    {
+                        "id":  "fuji-port-002",
+                        "name":  "Astia Soft Studio",
+                        "category":  "portrait",
+                        "simulation":  "ASTIA",
+                        "version":  1,
+                        "path":  "recipes/portrait/fuji-port-002.json",
+                        "preview":  "assets/recipe-previews/portrait-02.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-28"
+                    },
+                    {
+                        "id":  "fuji-port-003",
+                        "name":  "PRO Neg Editorial",
+                        "category":  "portrait",
+                        "simulation":  "PRO_NEG_HI",
+                        "version":  1,
+                        "path":  "recipes/portrait/fuji-port-003.json",
+                        "preview":  "assets/recipe-previews/portrait-03.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-28"
+                    },
+                    {
+                        "id":  "fuji-port-004",
+                        "name":  "Reala Ace Skin Tone",
+                        "category":  "portrait",
+                        "simulation":  "REALA_ACE",
+                        "version":  1,
+                        "path":  "recipes/portrait/fuji-port-004.json",
+                        "preview":  "assets/recipe-previews/portrait-04.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-28"
+                    },
+                    {
+                        "id":  "fuji-port-005",
+                        "name":  "Nostalgic Portrait 70s",
+                        "category":  "portrait",
+                        "simulation":  "NOSTALGIC_NEG",
+                        "version":  1,
+                        "path":  "recipes/portrait/fuji-port-005.json",
+                        "preview":  "assets/recipe-previews/portrait-01.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-28"
                     }
                 ]
 }
