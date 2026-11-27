@@ -174,6 +174,11 @@ class RecipeRepository(
         dao.removeDeletedRecipe(recipeId)
     }
 
+    suspend fun clearBackupsAndHistory() = withContext(Dispatchers.IO) {
+        dao.clearAllSlotBackups()
+        dao.clearAllTransferHistory()
+    }
+
     suspend fun getVersionHistory(recipeId: String): List<RecipeVersionEntity> =
         withContext(Dispatchers.IO) {
             dao.getVersionHistory(recipeId)

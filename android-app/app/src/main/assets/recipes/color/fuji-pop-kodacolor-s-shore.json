@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-kodacolor-s-shore",
     "name":  "Kodacolor S. Shore",
-    "description":  "Популярный плёночный рецепт на базе CLASSIC CHROME (Ritchie Roesch)",
+    "description":  "Документальный Classic Chrome: глубокие тени, естественный баланс, крупное плёночное зерно.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  1,
+    "version":  2,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/reala-ace-natural.jpg",
+    "preview":  "assets/recipe-previews/preset-21.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-27"
 }

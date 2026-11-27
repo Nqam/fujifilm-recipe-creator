@@ -1,7 +1,7 @@
 {
     "id":  "fuji-portrait-004",
     "name":  "Portra 400 Soft Skin",
-    "description":  "Деликатный портретный рецепт в стиле Kodak Portra 400 с мягкими тонами кожи",
+    "description":  "Аналоговый Classic Neg. с выразительными цветами: бережные света, тёплый оттенок, лёгкое зерно.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "warm"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  1,
+    "version":  2,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/portra-portrait.jpg",
+    "preview":  "assets/recipe-previews/preset-03.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-27"
 }

@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-monochrome",
     "name":  "Monochrome",
-    "description":  "Популярный плёночный рецепт на базе MONOCHROME (Michael Tam)",
+    "description":  "Классический монохром: бережные света, естественный баланс, чистая картинка.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Michael Tam",
-    "version":  1,
+    "version":  2,
     "simulation":  "MONOCHROME",
     "settings":  {
                      "dynamic_range":  "DR100",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/ilford-acros-bw.jpg",
+    "preview":  "assets/recipe-previews/preset-29.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-27"
 }

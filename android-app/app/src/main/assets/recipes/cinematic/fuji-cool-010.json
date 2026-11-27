@@ -1,7 +1,7 @@
 {
     "id":  "fuji-cool-010",
     "name":  "CineStill 800T Night Tungsten",
-    "description":  "Холодный неоновый рецепт для ночной съёмки в духе киноплёнки CineStill 800T",
+    "description":  "Кинематографичный Eterna с мягким контрастом: бережные света, прохладный сдвиг, лёгкое зерно.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "cinestill-800t"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  1,
+    "version":  2,
     "simulation":  "ETERNA",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/cinestill-cool.jpg",
+    "preview":  "assets/recipe-previews/preset-09.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-27"
 }

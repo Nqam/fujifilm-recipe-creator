@@ -1,7 +1,7 @@
 {
     "id":  "fuji-urban-007",
     "name":  "Metropolis Bleach Architecture",
-    "description":  "Индустриальный городской стиль на базе Eterna Bleach Bypass с холодными стальными оттенками",
+    "description":  "Высококонтрастный Bleach Bypass: сбалансированный контраст, прохладный сдвиг, лёгкое зерно.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "bleach-bypass"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  1,
+    "version":  2,
     "simulation":  "ETERNA_BLEACH_BYPASS",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/metropolis-urban.jpg",
+    "preview":  "assets/recipe-previews/preset-06.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-27"
 }

@@ -1,7 +1,7 @@
 {
     "id":  "fuji-landscape-006",
     "name":  "Alpine Velvia Vivid",
-    "description":  "Насыщенный пейзажный рецепт с глубоким синим небом и изумрудными оттенками зелени",
+    "description":  "Насыщенные пейзажные цвета Velvia: бережные света, естественный баланс, чистая картинка.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "nature"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  1,
+    "version":  2,
     "simulation":  "VELVIA",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/alpine-landscape.jpg",
+    "preview":  "assets/recipe-previews/preset-05.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-27"
 }

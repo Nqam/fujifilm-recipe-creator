@@ -133,6 +133,12 @@ interface RecipeDao {
     @Query("SELECT * FROM transfer_history ORDER BY timestamp DESC LIMIT 10")
     fun observeTransferHistory(): Flow<List<TransferHistoryEntity>>
 
+    @Query("DELETE FROM slot_backups")
+    suspend fun clearAllSlotBackups()
+
+    @Query("DELETE FROM transfer_history")
+    suspend fun clearAllTransferHistory()
+
     // Deleted Recipes Trash (last 10)
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertDeletedRecipe(entry: DeletedRecipeEntity)

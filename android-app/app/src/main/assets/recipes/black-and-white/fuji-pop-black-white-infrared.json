@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-black-white-infrared",
     "name":  "Black \u0026 White Infrared",
-    "description":  "Популярный плёночный рецепт на базе ACROS +R (Ritchie Roesch)",
+    "description":  "Контрастный ACROS с красным фильтром: глубокие тени, прохладный сдвиг, чистая картинка.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  1,
+    "version":  2,
     "simulation":  "ACROS_R",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/ilford-acros-bw.jpg",
+    "preview":  "assets/recipe-previews/preset-16.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-27"
 }

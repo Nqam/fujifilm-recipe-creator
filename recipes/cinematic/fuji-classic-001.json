@@ -1,7 +1,7 @@
 {
     "id":  "fuji-classic-001",
     "name":  "Classic Cinematic",
-    "description":  "Мягкая кинематографичная цветопередача на базе Classic Chrome с тёплыми светами и глубокими тенями",
+    "description":  "Документальный Classic Chrome: глубокие тени, тёплый оттенок, лёгкое зерно.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "warm"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  1,
+    "version":  2,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/classic-cinematic.jpg",
+    "preview":  "assets/recipe-previews/preset-00.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-27"
 }

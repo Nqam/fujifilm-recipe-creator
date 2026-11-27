@@ -1,7 +1,7 @@
 {
     "id":  "fuji-warm-009",
     "name":  "Golden Hour Nostalgic 70s",
-    "description":  "Янтарные света и тёплая палитра Nostalgic Neg. для закатного света",
+    "description":  "Тёплый янтарный Nostalgic Neg.: бережные света, тёплый оттенок, лёгкое зерно.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "nostalgic-neg"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  1,
+    "version":  2,
     "simulation":  "NOSTALGIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/golden-warm.jpg",
+    "preview":  "assets/recipe-previews/preset-08.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-27"
 }

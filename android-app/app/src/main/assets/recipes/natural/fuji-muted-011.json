@@ -1,7 +1,7 @@
 {
     "id":  "fuji-muted-011",
     "name":  "Nordic Muted Pastel",
-    "description":  "Пастельная скандинавская палитра с мягкими тенями и приглушённой насыщенностью",
+    "description":  "Кинематографичный Eterna с мягким контрастом: мягкие осветлённые тени, приглушённый цвет, лёгкое зерно.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "minimalism"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  1,
+    "version":  2,
     "simulation":  "ETERNA",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/nordic-muted.jpg",
+    "preview":  "assets/recipe-previews/preset-10.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-27"
 }

@@ -1,6 +1,11 @@
 package com.fujirecipe.manager.recipelibrary
 
+import android.graphics.Bitmap
+import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +39,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Upload
@@ -41,6 +47,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -51,6 +59,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,6 +82,8 @@ import com.fujirecipe.manager.localstorage.model.RecipeCategory
 import com.fujirecipe.manager.recipepreview.FujiGlShaderView
 import com.fujirecipe.manager.recipepreview.PreviewBitmapLoader
 import com.fujirecipe.manager.recipepreview.TestSceneType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 enum class LibrarySortOrder(val label: String) {
     POPULARITY("Популярные"),
@@ -86,6 +97,8 @@ fun RecipeLibraryScreen(
     recipes: List<Recipe>,
     onlyUserRecipes: Boolean = false,
     deletedRecipes: List<Pair<Recipe, Long>> = emptyList(),
+    customPhotoUri: Uri? = null,
+    onCustomPhotoSelected: ((Uri?) -> Unit)? = null,
     onToggleFavorite: (Recipe) -> Unit,
     onOpenInEditor: (Recipe) -> Unit,
     onDuplicateRecipe: (Recipe) -> Unit,
@@ -107,6 +120,15 @@ fun RecipeLibraryScreen(
     var showAdvancedFilters by remember { mutableStateOf(false) }
     var detailedRecipe by remember { mutableStateOf<Recipe?>(null) }
     var recipePendingDelete by remember { mutableStateOf<Recipe?>(null) }
+    var showPhotoMenu by remember { mutableStateOf(false) }
+
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            onCustomPhotoSelected?.invoke(uri)
+        }
+    }
 
     val currentDetailed = detailedRecipe?.let { det ->
         recipes.firstOrNull { it.id == det.id } ?: det
@@ -122,6 +144,7 @@ fun RecipeLibraryScreen(
     if (currentDetailed != null) {
         RecipeDetailScreen(
             recipe = currentDetailed,
+            customPhotoUri = customPhotoUri,
             onBack = { detailedRecipe = null },
             onToggleFavorite = { onToggleFavorite(currentDetailed) },
             onOpenInEditor = {
@@ -245,6 +268,45 @@ fun RecipeLibraryScreen(
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(18.dp)
                                 )
+                            }
+                        }
+                        if (onCustomPhotoSelected != null) {
+                            Box {
+                                IconButton(
+                                    onClick = { showPhotoMenu = true },
+                                    modifier = Modifier.size(30.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Default.PhotoLibrary,
+                                        contentDescription = "Своё фото для превью",
+                                        tint = if (customPhotoUri != null)
+                                            MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                                DropdownMenu(
+                                    expanded = showPhotoMenu,
+                                    onDismissRequest = { showPhotoMenu = false }
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text("Загрузить своё фото") },
+                                        onClick = {
+                                            showPhotoMenu = false
+                                            galleryLauncher.launch(
+                                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                            )
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Сбросить фото") },
+                                        enabled = customPhotoUri != null,
+                                        onClick = {
+                                            showPhotoMenu = false
+                                            onCustomPhotoSelected(null)
+                                        }
+                                    )
+                                }
                             }
                         }
                         IconButton(
@@ -476,6 +538,7 @@ fun RecipeLibraryScreen(
             items(filteredRecipes, key = { it.id }) { recipe ->
                 CompactRecipeCard(
                     recipe = recipe,
+                    customPhotoUri = customPhotoUri,
                     onViewDetails = { detailedRecipe = recipe },
                     onToggleFavorite = { onToggleFavorite(recipe) },
                     onEditOrCopy = {
@@ -525,6 +588,7 @@ fun RecipeLibraryScreen(
 @Composable
 fun CompactRecipeCard(
     recipe: Recipe,
+    customPhotoUri: Uri? = null,
     onViewDetails: () -> Unit,
     onToggleFavorite: () -> Unit,
     onEditOrCopy: () -> Unit,
@@ -540,9 +604,18 @@ fun CompactRecipeCard(
         RecipeCategory.NATURAL -> TestSceneType.NATURE
         else -> TestSceneType.STREET
     }
-    val previewBitmap = remember(recipe.preview) {
+    val baseBitmap = remember(recipe.preview) {
         PreviewBitmapLoader.loadBitmap(context, recipe.preview, fallbackScene, maxDimension = 360)
     }
+    var customBitmap by remember(customPhotoUri) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(customPhotoUri) {
+        customBitmap = if (customPhotoUri != null) {
+            withContext(Dispatchers.IO) {
+                PreviewBitmapLoader.loadBitmapFromUri(context, customPhotoUri, maxDimension = 360)
+            }
+        } else null
+    }
+    val previewBitmap = customBitmap ?: baseBitmap
 
     Card(
         modifier = Modifier
@@ -681,6 +754,7 @@ fun CompactRecipeCard(
 @Composable
 fun RecipeDetailScreen(
     recipe: Recipe,
+    customPhotoUri: Uri? = null,
     onBack: () -> Unit,
     onToggleFavorite: () -> Unit,
     onOpenInEditor: () -> Unit,
@@ -688,9 +762,18 @@ fun RecipeDetailScreen(
     onExportJson: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
-    val previewBitmap = remember(recipe.preview) {
+    val baseBitmap = remember(recipe.preview) {
         PreviewBitmapLoader.loadBitmap(context, recipe.preview, TestSceneType.STREET)
     }
+    var customBitmap by remember(customPhotoUri) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(customPhotoUri) {
+        customBitmap = if (customPhotoUri != null) {
+            withContext(Dispatchers.IO) {
+                PreviewBitmapLoader.loadBitmapFromUri(context, customPhotoUri, maxDimension = 1024)
+            }
+        } else null
+    }
+    val previewBitmap = customBitmap ?: baseBitmap
 
     LazyColumn(
         modifier = Modifier

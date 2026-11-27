@@ -3,6 +3,7 @@ package com.fujirecipe.manager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -93,12 +94,14 @@ import com.fujirecipe.manager.localstorage.db.RecipeDatabase
 import com.fujirecipe.manager.localstorage.db.RecipeVersionEntity
 import com.fujirecipe.manager.localstorage.db.SlotBackupEntity
 import com.fujirecipe.manager.localstorage.model.Recipe
+import com.fujirecipe.manager.localstorage.model.RecipeCategory
 import com.fujirecipe.manager.localstorage.model.RecipeSettings
 import com.fujirecipe.manager.localstorage.prefs.AppPreferences
 import com.fujirecipe.manager.localstorage.prefs.UserSettingsState
 import com.fujirecipe.manager.localstorage.repository.RecipeRepository
 import com.fujirecipe.manager.recipeeditor.RecipeEditorScreen
 import com.fujirecipe.manager.recipelibrary.RecipeLibraryScreen
+import com.fujirecipe.manager.recipepreview.PreviewBitmapLoader
 import com.fujirecipe.manager.recipetransfer.CameraTransferScreen
 import com.fujirecipe.manager.ui.theme.FujiRecipeTheme
 import kotlinx.coroutines.launch
@@ -203,6 +206,7 @@ fun FujiRecipeManagerApp(
     val scope = rememberCoroutineScope()
 
     var currentTab by remember { mutableStateOf(MainTab.RECIPES) }
+    var sessionCustomPhotoUri by remember { mutableStateOf<Uri?>(null) }
     var lastBackPressMs by remember { mutableStateOf(0L) }
 
     // Prevent accidental swipe-back exit inside the app
@@ -379,6 +383,8 @@ fun FujiRecipeManagerApp(
                     RecipeLibraryScreen(
                         recipes = allRecipes,
                         onlyUserRecipes = false,
+                        customPhotoUri = sessionCustomPhotoUri,
+                        onCustomPhotoSelected = { sessionCustomPhotoUri = it },
                         onToggleFavorite = { recipe ->
                             scope.launch { repository.toggleFavorite(recipe.id) }
                         },
@@ -409,6 +415,8 @@ fun FujiRecipeManagerApp(
                         initialRecipe = editorRecipe,
                         allRecipesForBaseOrCompare = allRecipes,
                         versionHistory = editorVersionHistory,
+                        customPhotoUri = sessionCustomPhotoUri,
+                        onCustomPhotoSelected = { sessionCustomPhotoUri = it },
                         onSaveRecipe = { edited ->
                             scope.launch {
                                 val saved = repository.saveUserRecipe(edited)
@@ -445,6 +453,8 @@ fun FujiRecipeManagerApp(
                         recipes = allRecipes,
                         onlyUserRecipes = true,
                         deletedRecipes = deletedRecipes,
+                        customPhotoUri = sessionCustomPhotoUri,
+                        onCustomPhotoSelected = { sessionCustomPhotoUri = it },
                         onToggleFavorite = { recipe ->
                             scope.launch { repository.toggleFavorite(recipe.id) }
                         },
@@ -613,6 +623,7 @@ fun FujiRecipeManagerApp(
                 MainTab.SETTINGS -> {
                     SettingsScreen(
                         userPrefs = userPrefs,
+                        allRecipes = allRecipes,
                         installedVersionName = BuildConfig.VERSION_NAME,
                         pendingLibraryCheck = pendingLibraryCheck,
                         isSyncingLibrary = isSyncingLibrary,
@@ -725,13 +736,20 @@ fun FujiRecipeManagerApp(
                                         appUpdateStatusMessage = "Подпись подтверждена. Запуск установщика..."
                                         appUpdater.launchSystemApkInstaller(apkFile)
                                     }.onFailure { err ->
-                                        appUpdateStatusMessage = "Ошибка обновления: ${err.message}"
+                                    appUpdateStatusMessage = "Ошибка обновления: ${err.message}"
                                     }
                                 } catch (t: Throwable) {
                                     appUpdateStatusMessage = "Ошибка обновления: ${t.message}"
                                 } finally {
                                     isDownloadingApk = false
                                 }
+                            }
+                        },
+                        onClearCacheAndHistory = {
+                            scope.launch {
+                                PreviewBitmapLoader.clearCache()
+                                repository.clearBackupsAndHistory()
+                                Toast.makeText(context, "Кэш, резервные копии и история очищены", Toast.LENGTH_SHORT).show()
                             }
                         }
                     )
@@ -917,6 +935,7 @@ private enum class SettingsSection(
 @Composable
 fun SettingsScreen(
     userPrefs: UserSettingsState,
+    allRecipes: List<Recipe>,
     installedVersionName: String,
     pendingLibraryCheck: LibraryUpdateCheckResult?,
     isSyncingLibrary: Boolean,
@@ -934,9 +953,11 @@ fun SettingsScreen(
     onCheckLibraryUpdatesNow: () -> Unit,
     onDownloadLibraryUpdates: () -> Unit,
     onCheckAppUpdatesNow: () -> Unit,
-    onDownloadAndInstallApk: (AppUpdateInfo) -> Unit
+    onDownloadAndInstallApk: (AppUpdateInfo) -> Unit,
+    onClearCacheAndHistory: () -> Unit
 ) {
     var activeSection by remember { mutableStateOf<SettingsSection?>(null) }
+    var showConfirmClearCache by remember { mutableStateOf(false) }
     BackHandler(enabled = activeSection != null) {
         activeSection = null
     }
@@ -1164,6 +1185,46 @@ fun SettingsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
+                            HorizontalDivider()
+                            Text(
+                                text = "Рецепты по категориям (всего: ${allRecipes.size})",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                            val categoryCounts = remember(allRecipes) {
+                                RecipeCategory.entries.map { cat ->
+                                    cat.titleRu to allRecipes.count { it.categoryEnum == cat }
+                                }
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                categoryCounts.chunked(2).forEach { pair ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        pair.forEach { (title, count) ->
+                                            Row(
+                                                modifier = Modifier.weight(1f),
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Text(
+                                                    text = title,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                                Text(
+                                                    text = count.toString(),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                            }
+                                        }
+                                        if (pair.size == 1) {
+                                            Spacer(Modifier.weight(1f))
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -1257,6 +1318,21 @@ fun SettingsScreen(
                                 }
                                 Switch(checked = userPrefs.useSimulatedXm5WhenNoUsb, onCheckedChange = onToggleSimulatedXm5)
                             }
+                            HorizontalDivider()
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("Сброс кэша, резервных копий и истории", fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    "Удаляет кэш предпросмотра, все резервные копии слотов C1–C4 и историю операций записи.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                OutlinedButton(
+                                    onClick = { showConfirmClearCache = true },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text("Сбросить кэш, копии и историю", color = MaterialTheme.colorScheme.error)
+                                }
+                            }
                         }
                     }
                 }
@@ -1306,6 +1382,31 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+
+    if (showConfirmClearCache) {
+        AlertDialog(
+            onDismissRequest = { showConfirmClearCache = false },
+            title = { Text("Сбросить кэш и историю?") },
+            text = {
+                Text("Будут удалены кэш изображений предпросмотра, все резервные копии слотов C1–C4 и история операций записи. Рецепты сохранятся.")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showConfirmClearCache = false
+                        onClearCacheAndHistory()
+                    }
+                ) {
+                    Text("Очистить")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showConfirmClearCache = false }) {
+                    Text("Отмена")
+                }
+            }
+        )
     }
 }
 

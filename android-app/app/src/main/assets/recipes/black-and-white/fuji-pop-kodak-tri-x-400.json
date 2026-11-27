@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-kodak-tri-x-400",
     "name":  "Kodak Tri-X 400",
-    "description":  "Популярный плёночный рецепт на базе ACROS (Ritchie Roesch)",
+    "description":  "Фактурный ч/б ACROS: глубокие тени, тёплый оттенок, чистая картинка.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  1,
+    "version":  2,
     "simulation":  "ACROS",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/ilford-acros-bw.jpg",
+    "preview":  "assets/recipe-previews/preset-27.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-27"
 }

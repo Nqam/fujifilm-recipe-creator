@@ -1,7 +1,7 @@
 {
     "id":  "fuji-travel-008",
     "name":  "Mediterranean Sun Travel",
-    "description":  "Яркий и солнечный трэвел-рецепт на базе Astia Soft для морских побережий",
+    "description":  "Мягкие тона Astia: бережные света, тёплый оттенок, лёгкое зерно.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "summer"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  1,
+    "version":  2,
     "simulation":  "ASTIA",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/mediterranean-travel.jpg",
+    "preview":  "assets/recipe-previews/preset-07.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-27"
 }

@@ -113,6 +113,10 @@ object PreviewBitmapLoader {
             (value.allocationByteCount / 1024).coerceAtLeast(1)
     }
 
+    fun clearCache() {
+        cache.evictAll()
+    }
+
     fun loadBitmap(
         context: Context,
         assetOrPath: String,
@@ -781,11 +785,15 @@ fun InteractiveRecipePreviewPanel(
     simulation: FilmSimulation,
     settings: RecipeSettings,
     comparisonCandidates: List<Recipe> = emptyList(),
+    customPhotoUri: Uri? = null,
+    onCustomPhotoSelected: ((Uri?) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     var selectedScene by remember { mutableStateOf(TestSceneType.STREET) }
-    var customPhotoUri by remember { mutableStateOf<Uri?>(null) }
+    var localCustomPhotoUri by remember { mutableStateOf<Uri?>(null) }
+    val effectiveCustomUri = customPhotoUri ?: localCustomPhotoUri
+    var useCustomPhoto by remember(effectiveCustomUri) { mutableStateOf(effectiveCustomUri != null) }
     var customPhotoBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var showBeforeOnly by remember { mutableStateOf(false) }
     var splitMode by remember { mutableStateOf(false) }
@@ -797,12 +805,17 @@ fun InteractiveRecipePreviewPanel(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            customPhotoUri = uri
+            if (onCustomPhotoSelected != null) {
+                onCustomPhotoSelected(uri)
+            } else {
+                localCustomPhotoUri = uri
+            }
+            useCustomPhoto = true
         }
     }
 
-    LaunchedEffect(customPhotoUri) {
-        val uri = customPhotoUri
+    LaunchedEffect(effectiveCustomUri) {
+        val uri = effectiveCustomUri
         customPhotoBitmap = if (uri != null) {
             withContext(Dispatchers.IO) {
                 PreviewBitmapLoader.loadBitmapFromUri(context, uri, maxDimension = 1024)
@@ -815,7 +828,7 @@ fun InteractiveRecipePreviewPanel(
     val sceneBitmap = remember(selectedScene) {
         PreviewBitmapLoader.loadBitmap(context, selectedScene.assetFile, selectedScene)
     }
-    val activeBitmap = customPhotoBitmap ?: sceneBitmap
+    val activeBitmap = if (useCustomPhoto && customPhotoBitmap != null) customPhotoBitmap!! else sceneBitmap
 
     Card(
         modifier = modifier,
@@ -944,7 +957,7 @@ fun InteractiveRecipePreviewPanel(
                 }
             }
 
-            // Single compact control strip: До/После + Из галереи + 5 scenes
+            // Single compact control strip: До/После + Моё фото (if loaded) + Из галереи + 5 scenes
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -956,9 +969,18 @@ fun InteractiveRecipePreviewPanel(
                         label = { Text("До/После", fontSize = 11.sp) }
                     )
                 }
+                if (customPhotoBitmap != null) {
+                    item {
+                        FilterChip(
+                            selected = useCustomPhoto,
+                            onClick = { useCustomPhoto = true },
+                            label = { Text("Моё фото", fontSize = 11.sp) }
+                        )
+                    }
+                }
                 item {
                     FilterChip(
-                        selected = customPhotoBitmap != null,
+                        selected = false,
                         onClick = {
                             galleryLauncher.launch(
                                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -971,14 +993,14 @@ fun InteractiveRecipePreviewPanel(
                                 modifier = Modifier.size(14.dp)
                             )
                         },
-                        label = { Text("Из галереи", fontSize = 11.sp) }
+                        label = { Text(if (customPhotoBitmap != null) "Другое фото" else "Из галереи", fontSize = 11.sp) }
                     )
                 }
                 items(TestSceneType.entries) { scene ->
                     FilterChip(
-                        selected = customPhotoBitmap == null && selectedScene == scene,
+                        selected = !useCustomPhoto && selectedScene == scene,
                         onClick = {
-                            customPhotoUri = null
+                            useCustomPhoto = false
                             selectedScene = scene
                         },
                         label = { Text(scene.titleRu, fontSize = 11.sp) }
@@ -1050,7 +1072,7 @@ fun InteractiveRecipePreviewPanel(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "${simulation.displayName} · ${if (customPhotoBitmap != null) "Галерея" else selectedScene.titleRu}",
+                            text = "${simulation.displayName} · ${if (useCustomPhoto && customPhotoBitmap != null) "Галерея" else selectedScene.titleRu}",
                             color = Color.White,
                             fontWeight = FontWeight.Bold
                         )

@@ -1,6 +1,7 @@
 package com.fujirecipe.manager.recipeeditor
 
 import androidx.compose.animation.AnimatedVisibility
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -92,6 +93,8 @@ fun RecipeEditorScreen(
     initialRecipe: Recipe?,
     allRecipesForBaseOrCompare: List<Recipe>,
     versionHistory: List<RecipeVersionEntity>,
+    customPhotoUri: Uri? = null,
+    onCustomPhotoSelected: ((Uri?) -> Unit)? = null,
     onSaveRecipe: (Recipe) -> Unit,
     onTransferRecipe: (Recipe) -> Unit,
     onRestoreVersion: (RecipeVersionEntity) -> Unit,
@@ -173,14 +176,16 @@ fun RecipeEditorScreen(
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // TOP HALF (Pinned, always visible on screen ~40% height)
+        // TOP HALF (Pinned, always visible on screen ~50% height)
         InteractiveRecipePreviewPanel(
             simulation = currentSim,
             settings = currentSettings,
             comparisonCandidates = allRecipesForBaseOrCompare,
+            customPhotoUri = customPhotoUri,
+            onCustomPhotoSelected = onCustomPhotoSelected,
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(0.42f)
+                .weight(0.50f)
         )
 
         // Clean Aligned Single-Row Action Bar

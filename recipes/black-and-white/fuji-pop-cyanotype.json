@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-cyanotype",
     "name":  "Cyanotype",
-    "description":  "Популярный плёночный рецепт на базе ACROS (Ritchie Roesch)",
+    "description":  "Фактурный ч/б ACROS: глубокие тени, естественный баланс, крупное плёночное зерно.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  1,
+    "version":  2,
     "simulation":  "ACROS",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/ilford-acros-bw.jpg",
+    "preview":  "assets/recipe-previews/preset-30.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-27"
 }

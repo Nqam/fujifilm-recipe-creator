@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-big-softy",
     "name":  "Big Softy",
-    "description":  "Популярный плёночный рецепт на базе PRO NEG STD (Gajan Balan)",
+    "description":  "Деликатный нейтральный профиль PRO Neg. Std: бережные света, приглушённый цвет, лёгкое зерно.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Gajan Balan",
-    "version":  1,
+    "version":  2,
     "simulation":  "PRO_NEG_STD",
     "settings":  {
                      "dynamic_range":  "DR100",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/reala-ace-natural.jpg",
+    "preview":  "assets/recipe-previews/preset-15.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-27"
 }

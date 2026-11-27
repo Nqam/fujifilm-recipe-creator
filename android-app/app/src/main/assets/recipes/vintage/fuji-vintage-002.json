@@ -1,7 +1,7 @@
 {
     "id":  "fuji-vintage-002",
     "name":  "Kodachrome 64 Vintage",
-    "description":  "Винтажная эмуляция легендарной слайдовой плёнки Kodachrome 64 с характерным контрастом",
+    "description":  "Документальный Classic Chrome: глубокие тени, тёплый оттенок, лёгкое зерно.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "warm"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  1,
+    "version":  2,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/kodachrome-vintage.jpg",
+    "preview":  "assets/recipe-previews/preset-01.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-27"
 }

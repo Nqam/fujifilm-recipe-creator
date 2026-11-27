@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-jeff-davenport-night",
     "name":  "Jeff Davenport Night",
-    "description":  "Популярный плёночный рецепт на базе PRO NEG HI (Ritchie Roesch)",
+    "description":  "Контрастный плёночный профиль PRO Neg. Hi: сбалансированный контраст, прохладный сдвиг, лёгкое зерно.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  1,
+    "version":  2,
     "simulation":  "PRO_NEG_HI",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/reala-ace-natural.jpg",
+    "preview":  "assets/recipe-previews/preset-13.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-27"
 }

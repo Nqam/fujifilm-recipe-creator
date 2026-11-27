@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-classy-chrome",
     "name":  "Classy Chrome",
-    "description":  "Популярный плёночный рецепт на базе CLASSIC CHROME (Gajan Balan)",
+    "description":  "Документальный Classic Chrome: мягкие осветлённые тени, естественный баланс, лёгкое зерно.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Gajan Balan",
-    "version":  1,
+    "version":  2,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/reala-ace-natural.jpg",
+    "preview":  "assets/recipe-previews/preset-26.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-27"
 }
