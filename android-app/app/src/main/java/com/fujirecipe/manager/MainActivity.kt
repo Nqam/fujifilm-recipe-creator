@@ -150,9 +150,15 @@ class MainActivity : ComponentActivity() {
                 cameraManager.setSimulatedFallback(userPrefs.useSimulatedXm5WhenNoUsb)
             }
 
-            FujiRecipeTheme(themeMode = userPrefs.themeMode) {
+            val effectiveThemeMode = remember(userPrefs.themeMode) { mutableStateOf(userPrefs.themeMode) }
+
+            FujiRecipeTheme(themeMode = effectiveThemeMode.value) {
                 FujiRecipeManagerApp(
-                    userPrefs = userPrefs,
+                    userPrefs = userPrefs.copy(themeMode = effectiveThemeMode.value),
+                    onThemeSelectedImmediate = { newMode ->
+                        effectiveThemeMode.value = newMode
+                        lifecycleScope.launch { preferences.setThemeMode(newMode) }
+                    },
                     allRecipes = allRecipes,
                     slotBackups = slotBackups,
                     transferHistory = transferHistory,
@@ -166,11 +172,19 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (::cameraManager.isInitialized) {
+            cameraManager.close()
+        }
+    }
 }
 
 @Composable
 fun FujiRecipeManagerApp(
     userPrefs: UserSettingsState,
+    onThemeSelectedImmediate: (String) -> Unit,
     allRecipes: List<Recipe>,
     slotBackups: List<SlotBackupEntity>,
     transferHistory: List<com.fujirecipe.manager.localstorage.db.TransferHistoryEntity>,
@@ -575,7 +589,7 @@ fun FujiRecipeManagerApp(
                         apkDownloadProgress = apkDownloadProgress,
                         appUpdateStatusMessage = appUpdateStatusMessage,
                         onChangeTheme = { mode ->
-                            scope.launch { preferences.setThemeMode(mode) }
+                            onThemeSelectedImmediate(mode)
                         },
                         onToggleClarity = { allow ->
                             scope.launch { preferences.setAllowNonZeroClarity(allow) }

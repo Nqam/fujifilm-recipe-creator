@@ -308,6 +308,14 @@ class CameraConnectionManager(
         }
     }
 
+    fun close() {
+        runCatching { context.unregisterReceiver(usbReceiver) }
+        scope.launch {
+            runCatching { activeSession?.transport?.closeSession() }
+            activeSession = null
+        }
+    }
+
     fun findAttachedFujifilmDevice(): UsbDevice? {
         return usbManager.deviceList.values.firstOrNull { device ->
             device.vendorId == PtpConstants.FUJI_VENDOR_ID
