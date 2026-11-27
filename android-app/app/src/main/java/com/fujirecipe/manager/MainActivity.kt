@@ -881,12 +881,12 @@ private fun FujiTopDashboardBar(
         ) {
             Column {
                 Text(
-                    text = "FujiRecipe Manager",
+                    text = "Fujifilm Recipe Creator",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold
                 )
                 Text(
-                    text = "Рецепты плёнки · Fujifilm X-M5",
+                    text = "Fujifilm X-M5",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
