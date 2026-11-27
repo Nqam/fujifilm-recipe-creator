@@ -394,6 +394,12 @@ object RecipeValidator {
         } else if (s.dynamicRange == "DR400") {
             warnings.add("DR400 требует в слоте камеры чувствительность ISO ≥ 640 (иначе X-M5 оставит DR100/DR200).")
         }
+        if (sim != null && sim.isMonochrome && !sim.supportsMonoToning && (s.monoWc != 0 || s.monoMg != 0)) {
+            warnings.add("Тонировка Ч/Б недоступна для ${sim.shortName}: значения WC/MG будут проигнорированы.")
+        }
+        if (sim != null && sim.supportsMonoToning && (s.monoWc != 0 || s.monoMg != 0)) {
+            warnings.add("Тонировка Ч/Б (WC ${s.formatSigned(s.monoWc)}, MG ${s.formatSigned(s.monoMg)}): X-M5 принимает её только при активной плёнке Monochrome/ACROS. Если камера откажет, значения нужно задать в меню вручную.")
+        }
         if (s.dRangePriority != "OFF") {
             warnings.add("Включён D-Range Priority (${s.dRangePriority}): камера X-M5 блокирует ручные Dynamic Range, Highlight и Shadow.")
         }

@@ -7,6 +7,7 @@ import com.fujirecipe.manager.localstorage.model.FilmSimulation
 import com.fujirecipe.manager.localstorage.model.GrainEffectOption
 import com.fujirecipe.manager.localstorage.model.RecipeSettings
 import com.fujirecipe.manager.localstorage.model.WhiteBalanceMode
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.nio.ByteBuffer
@@ -65,7 +66,7 @@ object PtpConstants {
         RESP_DEVICE_PROP_NOT_SUPPORTED -> "Параметр не поддерживается (0x200A)"
         RESP_ACCESS_DENIED -> "Доступ запрещён (0x200F)"
         RESP_DEVICE_BUSY -> "Камера занята (0x2019) — перезапустите камеру"
-        RESP_INVALID_DEVICE_PROP_VALUE -> "Значение отклонено камерой (0x201C — ограничение ISO/DR Priority/режима плёнки)"
+        RESP_INVALID_DEVICE_PROP_VALUE -> "Значение отклонено камерой (0x201C): параметр сейчас недоступен в этом слоте"
         RESP_SESSION_ALREADY_OPEN -> "Сессия уже открыта (0x201E)"
         else -> "PTP 0x%04X".format(code)
     }
@@ -377,8 +378,6 @@ object BankCodec {
         }
         list.addAll(
             listOf(
-                BankProp.MONO_WARM_COOL,
-                BankProp.MONO_MAGENTA_GREEN,
                 BankProp.GRAIN_EFFECT,
                 BankProp.COLOR_CHROME,
                 BankProp.COLOR_CHROME_FX_BLUE,
@@ -391,7 +390,10 @@ object BankCodec {
                 BankProp.COLOR,
                 BankProp.SHARPNESS,
                 BankProp.HIGH_ISO_NR,
-                BankProp.CLARITY
+                BankProp.CLARITY,
+                // Monochromatic Color is state-gated (mono simulation only): written last, after the simulation has settled
+                BankProp.MONO_WARM_COOL,
+                BankProp.MONO_MAGENTA_GREEN
             )
         )
         return list
@@ -474,7 +476,7 @@ data class SlotWriteReport(
     val afterState: CameraSlotState
 ) {
     val refusedFields: List<FieldWriteStatus>
-        get() = fieldResults.filter { it.responseCode != PtpConstants.RESP_OK }
+        get() = fieldResults.filter { it.responseCode != PtpConstants.RESP_OK && !it.matchedReadBack }
 
     val mismatchedFields: List<FieldWriteStatus>
         get() = fieldResults.filter { it.responseCode == PtpConstants.RESP_OK && !it.matchedReadBack }
@@ -619,6 +621,26 @@ class FujiXm5CameraSession(val transport: PtpTransport) {
                     writeResponses[prop] = respCode
                 }
 
+                // 4b. Monochromatic Color (0xD193/0xD194) is accepted only while the bank really holds a
+                // monochrome simulation with toning. Right after a simulation change the X-M5 may answer 0x201C
+                // for a moment, so re-check the simulation and retry with growing pauses.
+                for (prop in listOf(BankProp.MONO_WARM_COOL, BankProp.MONO_MAGENTA_GREEN)) {
+                    if (writeResponses[prop] != PtpConstants.RESP_INVALID_DEVICE_PROP_VALUE) continue
+                    val wanted = wantedMap[prop] ?: continue
+                    val simWire = wantedMap[BankProp.FILM_SIMULATION] ?: continue
+                    var resp = PtpConstants.RESP_INVALID_DEVICE_PROP_VALUE
+                    for (attempt in 1..3) {
+                        delay(250L * attempt)
+                        if (readU16Internal(BankProp.FILM_SIMULATION.code) != simWire) {
+                            writeU16Internal(BankProp.FILM_SIMULATION.code, simWire)
+                            delay(200L)
+                        }
+                        resp = writeU16Internal(prop.code, wanted)
+                        if (resp == PtpConstants.RESP_OK) break
+                    }
+                    writeResponses[prop] = resp
+                }
+
                 // 5. Mandatory post-write read-back verification from the camera
                 val afterState = readSelectedSlotInternal(slotNumber)
                 val afterRaw = afterState.rawProperties
@@ -630,6 +652,10 @@ class FujiXm5CameraSession(val transport: PtpTransport) {
                     val note = when {
                         resp == PtpConstants.RESP_INVALID_DEVICE_PROP_VALUE && prop == BankProp.DYNAMIC_RANGE ->
                             "Отклонено камерой: ISO в слоте C$slotNumber ниже порога для ${settings.dynamicRange} (нужно ISO ≥ 320 для DR200 / ≥ 640 для DR400)"
+                        resp == PtpConstants.RESP_INVALID_DEVICE_PROP_VALUE &&
+                            (prop == BankProp.MONO_WARM_COOL || prop == BankProp.MONO_MAGENTA_GREEN) ->
+                            "Камера не приняла тонировку Ч/Б по USB (${if (prop == BankProp.MONO_WARM_COOL) "тёплый–холодный" else "пурпурный–зелёный"}). " +
+                                "Все остальные параметры рецепта записаны. Задайте значение вручную: MENU → IQ → Монохромный цвет."
                         resp == PtpConstants.RESP_INVALID_DEVICE_PROP_VALUE && prop == BankProp.D_RANGE_PRIORITY ->
                             "Отклонено камерой: D-Range Priority недоступен на базовом ISO"
                         resp != PtpConstants.RESP_OK ->
