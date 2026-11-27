@@ -5,14 +5,20 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.LinearGradient
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import android.media.ExifInterface
+import android.net.Uri
 import android.opengl.GLES20
 import android.opengl.GLSurfaceView
 import android.opengl.GLUtils
 import android.util.LruCache
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -37,6 +43,7 @@ import androidx.compose.material.icons.filled.Compare
 import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -72,6 +79,8 @@ import com.fujirecipe.manager.localstorage.model.GrainEffectOption
 import com.fujirecipe.manager.localstorage.model.Recipe
 import com.fujirecipe.manager.localstorage.model.RecipeSettings
 import com.fujirecipe.manager.localstorage.model.WhiteBalanceMode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -181,6 +190,53 @@ object PreviewBitmapLoader {
             if (bmp != null) return bmp
         }
         return null
+    }
+
+    fun loadBitmapFromUri(context: Context, uri: Uri, maxDimension: Int = 1024): Bitmap? {
+        val cacheKey = "uri:$uri#$maxDimension"
+        cache.get(cacheKey)?.let { if (!it.isRecycled) return it }
+
+        val decoded = runCatching {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.contentResolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it, null, bounds)
+            }
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
+
+            val opts = BitmapFactory.Options().apply {
+                inSampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, maxDimension)
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+            val rawBmp = context.contentResolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it, null, opts)
+            } ?: return@runCatching null
+
+            val orientation = context.contentResolver.openInputStream(uri)?.use {
+                ExifInterface(it).getAttributeInt(
+                    ExifInterface.TAG_ORIENTATION,
+                    ExifInterface.ORIENTATION_NORMAL
+                )
+            } ?: ExifInterface.ORIENTATION_NORMAL
+
+            val matrix = Matrix()
+            when (orientation) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+                ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+                ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+                ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.preScale(-1f, 1f)
+                ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.preScale(1f, -1f)
+            }
+            if (!matrix.isIdentity) {
+                val rotated = Bitmap.createBitmap(rawBmp, 0, 0, rawBmp.width, rawBmp.height, matrix, true)
+                if (rotated !== rawBmp) rawBmp.recycle()
+                rotated
+            } else {
+                rawBmp
+            }
+        }.getOrNull() ?: return null
+
+        cache.put(cacheKey, decoded)
+        return decoded
     }
 
     private fun generatePhotographicScene(scene: TestSceneType, seed: Int): Bitmap {
@@ -729,15 +785,37 @@ fun InteractiveRecipePreviewPanel(
 ) {
     val context = LocalContext.current
     var selectedScene by remember { mutableStateOf(TestSceneType.STREET) }
+    var customPhotoUri by remember { mutableStateOf<Uri?>(null) }
+    var customPhotoBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var showBeforeOnly by remember { mutableStateOf(false) }
     var splitMode by remember { mutableStateOf(false) }
     var isFullscreen by remember { mutableStateOf(false) }
     var compareRecipe by remember { mutableStateOf<Recipe?>(null) }
     var showComparePicker by remember { mutableStateOf(false) }
 
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            customPhotoUri = uri
+        }
+    }
+
+    LaunchedEffect(customPhotoUri) {
+        val uri = customPhotoUri
+        customPhotoBitmap = if (uri != null) {
+            withContext(Dispatchers.IO) {
+                PreviewBitmapLoader.loadBitmapFromUri(context, uri, maxDimension = 1024)
+            }
+        } else {
+            null
+        }
+    }
+
     val sceneBitmap = remember(selectedScene) {
         PreviewBitmapLoader.loadBitmap(context, selectedScene.assetFile, selectedScene)
     }
+    val activeBitmap = customPhotoBitmap ?: sceneBitmap
 
     Card(
         modifier = modifier,
@@ -759,7 +837,7 @@ fun InteractiveRecipePreviewPanel(
             ) {
                 if (compareRecipe == null) {
                     FujiGlShaderView(
-                        bitmap = sceneBitmap,
+                        bitmap = activeBitmap,
                         simulation = simulation,
                         settings = settings,
                         showBeforeOriginal = showBeforeOnly,
@@ -803,7 +881,7 @@ fun InteractiveRecipePreviewPanel(
                                 .clip(RoundedCornerShape(8.dp))
                         ) {
                             FujiGlShaderView(
-                                bitmap = sceneBitmap,
+                                bitmap = activeBitmap,
                                 simulation = simulation,
                                 settings = settings,
                                 modifier = Modifier.fillMaxSize()
@@ -817,7 +895,7 @@ fun InteractiveRecipePreviewPanel(
                                 .clip(RoundedCornerShape(8.dp))
                         ) {
                             FujiGlShaderView(
-                                bitmap = sceneBitmap,
+                                bitmap = activeBitmap,
                                 simulation = other.filmSimulationEnum,
                                 settings = other.settings,
                                 modifier = Modifier.fillMaxSize()
@@ -866,7 +944,7 @@ fun InteractiveRecipePreviewPanel(
                 }
             }
 
-            // Single compact control strip: До/После + 5 scenes
+            // Single compact control strip: До/После + Из галереи + 5 scenes
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -878,10 +956,31 @@ fun InteractiveRecipePreviewPanel(
                         label = { Text("До/После", fontSize = 11.sp) }
                     )
                 }
+                item {
+                    FilterChip(
+                        selected = customPhotoBitmap != null,
+                        onClick = {
+                            galleryLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Default.PhotoLibrary,
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        },
+                        label = { Text("Из галереи", fontSize = 11.sp) }
+                    )
+                }
                 items(TestSceneType.entries) { scene ->
                     FilterChip(
-                        selected = selectedScene == scene,
-                        onClick = { selectedScene = scene },
+                        selected = customPhotoBitmap == null && selectedScene == scene,
+                        onClick = {
+                            customPhotoUri = null
+                            selectedScene = scene
+                        },
                         label = { Text(scene.titleRu, fontSize = 11.sp) }
                     )
                 }
@@ -951,7 +1050,7 @@ fun InteractiveRecipePreviewPanel(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "${simulation.displayName} · ${selectedScene.titleRu}",
+                            text = "${simulation.displayName} · ${if (customPhotoBitmap != null) "Галерея" else selectedScene.titleRu}",
                             color = Color.White,
                             fontWeight = FontWeight.Bold
                         )
@@ -967,7 +1066,7 @@ fun InteractiveRecipePreviewPanel(
                         contentAlignment = Alignment.Center
                     ) {
                         FujiGlShaderView(
-                            bitmap = sceneBitmap,
+                            bitmap = activeBitmap,
                             simulation = simulation,
                             settings = settings,
                             showBeforeOriginal = false,
