@@ -54,7 +54,7 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: fuji-recipe-manager-apk
+          name: fujifilm-recipe-creator-apk
           path: |
             releases/FujiRecipeManager-latest.apk
             releases/FujiRecipeManager-latest.apk.sha256

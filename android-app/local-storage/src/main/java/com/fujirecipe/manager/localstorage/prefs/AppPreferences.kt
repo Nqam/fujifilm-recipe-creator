@@ -14,7 +14,7 @@ private val Context.dataStore by preferencesDataStore(name = "fuji_recipe_prefs"
 data class UserSettingsState(
     val themeMode: String = "DARK", // DARK, LIGHT, SYSTEM
     val githubOwner: String = "Nqam",
-    val githubRepo: String = "fuji-recipe-manager",
+    val githubRepo: String = "fujifilm-recipe-creator",
     val githubBranch: String = "main",
     val syncedLibraryVersion: Int = 1,
     val lastSyncDate: String = "2026-11-27",
@@ -39,10 +39,16 @@ class AppPreferences(private val context: Context) {
     }
 
     val settingsFlow: Flow<UserSettingsState> = context.dataStore.data.map { prefs ->
+        val storedRepo = prefs[Keys.GITHUB_REPO]
+        val migratedRepo = if (storedRepo.isNullOrBlank() || storedRepo == "fuji-recipe-manager") {
+            "fujifilm-recipe-creator"
+        } else {
+            storedRepo
+        }
         UserSettingsState(
             themeMode = prefs[Keys.THEME_MODE] ?: "DARK",
             githubOwner = prefs[Keys.GITHUB_OWNER] ?: "Nqam",
-            githubRepo = prefs[Keys.GITHUB_REPO] ?: "fuji-recipe-manager",
+            githubRepo = migratedRepo,
             githubBranch = prefs[Keys.GITHUB_BRANCH] ?: "main",
             syncedLibraryVersion = prefs[Keys.SYNCED_LIB_VERSION] ?: 1,
             lastSyncDate = prefs[Keys.LAST_SYNC_DATE] ?: "2026-11-27",

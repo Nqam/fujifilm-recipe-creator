@@ -1,8 +1,8 @@
 {
-    "version":  "1.2.0",
-    "title":  "Fujifilm Recipe Creator v1.2.0",
-    "changelog":  "Обновление v1.2.0: новое название приложения «Fujifilm Recipe Creator», очищенная шапка (без фразы «Рецепты плёнки») и новая лаконичная минималистичная иконка камеры.",
+    "version":  "1.2.1",
+    "title":  "Fujifilm Recipe Creator v1.2.1",
+    "changelog":  "Обновление v1.2.1: репозиторий переименован в Nqam/fujifilm-recipe-creator, обновлены все ссылки и добавлена автоматическая миграция настроек репозитория с сохранением обратной совместимости обновлений.",
     "apk_path":  "releases/FujiRecipeManager-latest.apk",
-    "sha256":  "5ad31d865b1ccc45760be54130f6acdb0579810c4a0d7808052b5867bc9ce658",
-    "published_at":  "2026-11-27"
+    "sha256":  "6b4bbf593cb78e4693d64173df76551d6065715c932bb5c29723009600f4a97d",
+    "published_at":  "2026-11-28"
 }

@@ -1,13 +1,13 @@
 <div align="center">
 
-# 🎞️ FujiRecipe Manager
+# 🎞️ Fujifilm Recipe Creator
 ### Android-приложение для создания, хранения и прямой записи Film Simulation Recipes на камеру **Fujifilm X-M5**
 
-[![Download Latest APK](https://img.shields.io/badge/Скачать_APK-v1.0.0_(Latest)-E59849?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Nqam/fuji-recipe-manager/raw/main/releases/FujiRecipeManager-latest.apk)
-[![GitHub Release](https://img.shields.io/badge/GitHub_Releases-v1.0.0-2B6348?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Nqam/fuji-recipe-manager/releases/latest)
+[![Download Latest APK](https://img.shields.io/badge/Скачать_APK-v1.0.0_(Latest)-E59849?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Nqam/fujifilm-recipe-creator/raw/main/releases/FujiRecipeManager-latest.apk)
+[![GitHub Release](https://img.shields.io/badge/GitHub_Releases-v1.0.0-2B6348?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Nqam/fujifilm-recipe-creator/releases/latest)
 
-[![Target Device](https://img.shields.io/badge/Смартфон-Samsung_Galaxy_S26_Ultra-181A1E?style=flat-square&logo=samsung)](https://github.com/Nqam/fuji-recipe-manager)
-[![Target Camera](https://img.shields.io/badge/Камера-Fujifilm_X--M5_(fw_1.30)-181A1E?style=flat-square)](https://github.com/Nqam/fuji-recipe-manager)
+[![Target Device](https://img.shields.io/badge/Смартфон-Samsung_Galaxy_S26_Ultra-181A1E?style=flat-square&logo=samsung)](https://github.com/Nqam/fujifilm-recipe-creator)
+[![Target Camera](https://img.shields.io/badge/Камера-Fujifilm_X--M5_(fw_1.30)-181A1E?style=flat-square)](https://github.com/Nqam/fujifilm-recipe-creator)
 [![Protocol](https://img.shields.io/badge/USB_Type--C-PTP_0xD18C..0xD1A4-E59849?style=flat-square)](documentation/FUJIFILM_XM5_PTP_PROTOCOL.md)
 [![Stack](https://img.shields.io/badge/Kotlin_2.0-Jetpack_Compose_•_OpenGL_ES_2.0-7F52FF?style=flat-square&logo=kotlin)](documentation/ARCHITECTURE.md)
 
@@ -20,16 +20,16 @@
 Актуальный установочный APK-файл хранится непосредственно в этом репозитории и в разделе **Releases**, чтобы им всегда можно было поделиться прямой ссылкой:
 
 * 📦 **Прямая ссылка на актуальный APK (всегда последняя версия):**  
-  👉 **[Скачать `FujiRecipeManager-latest.apk`](https://github.com/Nqam/fuji-recipe-manager/raw/main/releases/FujiRecipeManager-latest.apk)**
+  👉 **[Скачать `FujiRecipeManager-latest.apk`](https://github.com/Nqam/fujifilm-recipe-creator/raw/main/releases/FujiRecipeManager-latest.apk)**
 * 🏷️ **Страница релизов GitHub:**  
-  👉 **[Открыть GitHub Releases (`v1.0.0`)](https://github.com/Nqam/fuji-recipe-manager/releases/latest)**
+  👉 **[Открыть GitHub Releases (`v1.0.0`)](https://github.com/Nqam/fujifilm-recipe-creator/releases/latest)**
 * 🔐 **Контрольная сумма SHA-256:** [`releases/FujiRecipeManager-latest.apk.sha256`](releases/FujiRecipeManager-latest.apk.sha256)
 
 ---
 
 ## 🎯 Назначение и главный принцип
 
-**FujiRecipe Manager** — специализированный мобильный инструмент для работы с рецептами цветопередачи **Film Simulation Recipes** на камере **Fujifilm X-M5** (процессор X-Processor 5).
+**Fujifilm Recipe Creator** — специализированный мобильный инструмент для работы с рецептами цветопередачи **Film Simulation Recipes** на камере **Fujifilm X-M5** (процессор X-Processor 5).
 
 > **Главный принцип:** Приложение НЕ является пультом дистанционного управления камерой. Из него полностью исключены дистанционная съёмка, управление затвором, автофокусом, ISO, выдержкой, диафрагмой и импорт фото.  
 > **Единственная функция взаимодействия с камерой** — безопасная прямая запись выбранного рецепта в пользовательский слот **C1, C2, C3 или C4** по кабелю USB Type-C с сохранением резервной копии слота и обязательной проверкой обратным чтением (`GetDevicePropValue` `0x1015`).
@@ -83,7 +83,7 @@
 ## 🏗️ Модульная архитектура (10 независимых модулей)
 
 ```text
-fuji-recipe-manager/
+fujifilm-recipe-creator/
 ├── android-app/
 │   ├── app/                      # Главный экран, 5 разделов навигации, темы (Dark Graphite / Light)
 │   ├── local-storage/            # Room DB, DataStore, модели рецептов, валидатор X-M5, миграции JSON
