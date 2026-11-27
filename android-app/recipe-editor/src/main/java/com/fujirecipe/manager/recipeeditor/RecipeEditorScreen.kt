@@ -114,11 +114,11 @@ fun RecipeEditorScreen(
         )
     }
 
-    var name by remember(baseRecipe.id) { mutableStateOf(baseRecipe.name) }
-    var description by remember(baseRecipe.id) { mutableStateOf(baseRecipe.description) }
-    var author by remember(baseRecipe.id) { mutableStateOf(baseRecipe.author) }
-    var category by remember(baseRecipe.id) { mutableStateOf(baseRecipe.categoryEnum) }
-    var tagsText by remember(baseRecipe.id) { mutableStateOf(baseRecipe.tags.joinToString(", ")) }
+    var name by remember(baseRecipe.id, baseRecipe.version) { mutableStateOf(baseRecipe.name) }
+    var description by remember(baseRecipe.id, baseRecipe.version) { mutableStateOf(baseRecipe.description) }
+    var author by remember(baseRecipe.id, baseRecipe.version) { mutableStateOf(baseRecipe.author) }
+    var category by remember(baseRecipe.id, baseRecipe.version) { mutableStateOf(baseRecipe.categoryEnum) }
+    var tagsText by remember(baseRecipe.id, baseRecipe.version) { mutableStateOf(baseRecipe.tags.joinToString(", ")) }
 
     var currentSim by remember(baseRecipe.id, baseRecipe.version) { mutableStateOf(baseRecipe.filmSimulationEnum) }
     var currentSettings by remember(baseRecipe.id, baseRecipe.version) {
@@ -241,9 +241,7 @@ fun RecipeEditorScreen(
             }
             Button(
                 onClick = {
-                    val saved = buildCurrentRecipe()
-                    onSaveRecipe(saved)
-                    onTransferRecipe(saved)
+                    onTransferRecipe(buildCurrentRecipe())
                 },
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
                 modifier = Modifier.height(34.dp)
@@ -258,7 +256,7 @@ fun RecipeEditorScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(0.58f),
+                .weight(0.50f),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item {

@@ -5,6 +5,8 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
@@ -137,6 +139,74 @@ object PreviewBitmapLoader {
 
     fun clearCache() {
         cache.evictAll()
+    }
+
+    /**
+     * Fast cached CPU thumbnail renderer for recipe list cards so scrolling doesn't spawn
+     * dozens of GLSurfaceView/EGL contexts.
+     */
+    fun renderStyledThumbnail(
+        source: Bitmap,
+        simulation: FilmSimulation,
+        settings: RecipeSettings,
+        cacheKeyPrefix: String
+    ): Bitmap {
+        val key = "thumb:$cacheKeyPrefix:${simulation.name}:${settings.hashCode()}"
+        cache.get(key)?.let { if (!it.isRecycled) return it }
+
+        val w = source.width.coerceAtLeast(1)
+        val h = source.height.coerceAtLeast(1)
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+
+        val baseSat = when (simulation) {
+            FilmSimulation.VELVIA -> 1.35f
+            FilmSimulation.CLASSIC_CHROME -> 0.72f
+            FilmSimulation.ETERNA -> 0.62f
+            FilmSimulation.ETERNA_BLEACH_BYPASS -> 0.38f
+            FilmSimulation.CLASSIC_NEG -> 0.88f
+            FilmSimulation.PRO_NEG_STD -> 0.80f
+            else -> if (simulation.isMonochrome) 0f else 1.0f
+        }
+        val sat = if (simulation.isMonochrome) 0f else (baseSat * (1f + settings.color * 0.08f)).coerceIn(0f, 2f)
+        val contrast = when (simulation) {
+            FilmSimulation.VELVIA, FilmSimulation.CLASSIC_NEG, FilmSimulation.ACROS,
+            FilmSimulation.ACROS_YE, FilmSimulation.ACROS_R, FilmSimulation.ACROS_G -> 1.15f
+            FilmSimulation.ETERNA_BLEACH_BYPASS -> 1.26f
+            FilmSimulation.ETERNA -> 0.84f
+            else -> 1.04f
+        } + (settings.shadow - settings.highlight) * 0.04f
+
+        val cm = ColorMatrix()
+        cm.setSaturation(sat)
+
+        val wbMode = WhiteBalanceMode.fromId(settings.whiteBalance)
+        val kDelta = when (wbMode) {
+            WhiteBalanceMode.COLOR_TEMP -> (settings.wbColorTemp - 5500) / 4500f
+            WhiteBalanceMode.SHADE -> 0.14f
+            WhiteBalanceMode.INCANDESCENT -> -0.20f
+            else -> 0f
+        }
+        val rGain = (1f + settings.wbShiftR * 0.025f + kDelta * 0.16f).coerceIn(0.6f, 1.5f)
+        val bGain = (1f + settings.wbShiftB * 0.028f - kDelta * 0.16f).coerceIn(0.6f, 1.5f)
+        val c = contrast.coerceIn(0.7f, 1.5f)
+        val t = 128f * (1f - c) + (settings.highlight - settings.shadow) * 4f
+        val toneMat = ColorMatrix(
+            floatArrayOf(
+                c * rGain, 0f, 0f, 0f, t,
+                0f, c, 0f, 0f, t,
+                0f, 0f, c * bGain, 0f, t,
+                0f, 0f, 0f, 1f, 0f
+            )
+        )
+        cm.postConcat(toneMat)
+
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+            colorFilter = ColorMatrixColorFilter(cm)
+        }
+        canvas.drawBitmap(source, 0f, 0f, paint)
+        cache.put(key, out)
+        return out
     }
 
     fun loadBitmap(
@@ -989,12 +1059,14 @@ fun InteractiveRecipePreviewPanel(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                item {
-                    FilterChip(
-                        selected = splitMode,
-                        onClick = { splitMode = !splitMode },
-                        label = { Text("До/После", fontSize = 11.sp) }
-                    )
+                if (compareRecipe == null) {
+                    item {
+                        FilterChip(
+                            selected = splitMode,
+                            onClick = { splitMode = !splitMode },
+                            label = { Text("До/После", fontSize = 11.sp) }
+                        )
+                    }
                 }
                 if (customPhotoBitmap != null) {
                     item {
@@ -1057,6 +1129,7 @@ fun InteractiveRecipePreviewPanel(
                                 .fillMaxWidth()
                                 .clickable {
                                     compareRecipe = cand
+                                    splitMode = false
                                     showComparePicker = false
                                 },
                             shape = RoundedCornerShape(8.dp),
@@ -1089,7 +1162,7 @@ fun InteractiveRecipePreviewPanel(
             )
         ) {
             val view = LocalView.current
-            SideEffect {
+            LaunchedEffect(isLandscape) {
                 (view.parent as? DialogWindowProvider)?.window?.let { w ->
                     w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                     w.setBackgroundDrawable(ColorDrawable(android.graphics.Color.BLACK))
@@ -1108,6 +1181,13 @@ fun InteractiveRecipePreviewPanel(
                             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                     } else {
                         controller.show(WindowInsetsCompat.Type.systemBars())
+                    }
+                }
+            }
+            DisposableEffect(Unit) {
+                onDispose {
+                    (view.parent as? DialogWindowProvider)?.window?.let { w ->
+                        WindowInsetsControllerCompat(w, view).show(WindowInsetsCompat.Type.systemBars())
                     }
                 }
             }

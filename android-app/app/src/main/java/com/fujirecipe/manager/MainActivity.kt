@@ -101,6 +101,7 @@ import com.fujirecipe.manager.localstorage.prefs.UserSettingsState
 import com.fujirecipe.manager.localstorage.repository.RecipeRepository
 import com.fujirecipe.manager.recipeeditor.RecipeEditorScreen
 import com.fujirecipe.manager.recipelibrary.RecipeLibraryScreen
+import com.fujirecipe.manager.recipelibrary.RecipeLibraryUiState
 import com.fujirecipe.manager.recipepreview.PreviewBitmapLoader
 import com.fujirecipe.manager.recipetransfer.CameraTransferScreen
 import com.fujirecipe.manager.ui.theme.FujiRecipeTheme
@@ -206,6 +207,8 @@ fun FujiRecipeManagerApp(
     val scope = rememberCoroutineScope()
 
     var currentTab by remember { mutableStateOf(MainTab.RECIPES) }
+    val recipesTabState = remember { RecipeLibraryUiState() }
+    val myRecipesTabState = remember { RecipeLibraryUiState() }
     var sessionCustomPhotoUri by remember { mutableStateOf<Uri?>(null) }
     var lastBackPressMs by remember { mutableStateOf(0L) }
 
@@ -383,6 +386,7 @@ fun FujiRecipeManagerApp(
                     RecipeLibraryScreen(
                         recipes = allRecipes,
                         onlyUserRecipes = false,
+                        uiState = recipesTabState,
                         customPhotoUri = sessionCustomPhotoUri,
                         onCustomPhotoSelected = { sessionCustomPhotoUri = it },
                         onToggleFavorite = { recipe ->
@@ -426,8 +430,13 @@ fun FujiRecipeManagerApp(
                             }
                         },
                         onTransferRecipe = { edited ->
-                            transferRecipe = edited
-                            currentTab = MainTab.CAMERA
+                            scope.launch {
+                                val saved = repository.saveUserRecipe(edited)
+                                editorRecipe = saved
+                                editorVersionHistory = repository.getVersionHistory(saved.id)
+                                transferRecipe = saved
+                                currentTab = MainTab.CAMERA
+                            }
                         },
                         onRestoreVersion = { ver ->
                             scope.launch {
@@ -452,6 +461,7 @@ fun FujiRecipeManagerApp(
                     RecipeLibraryScreen(
                         recipes = allRecipes,
                         onlyUserRecipes = true,
+                        uiState = myRecipesTabState,
                         deletedRecipes = deletedRecipes,
                         customPhotoUri = sessionCustomPhotoUri,
                         onCustomPhotoSelected = { sessionCustomPhotoUri = it },

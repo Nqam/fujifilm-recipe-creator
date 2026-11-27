@@ -7,6 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -69,6 +71,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -91,11 +95,26 @@ enum class LibrarySortOrder(val label: String) {
     NAME("По алфавиту")
 }
 
+class RecipeLibraryUiState {
+    var searchQuery by mutableStateOf("")
+    var selectedCategory by mutableStateOf<RecipeCategory?>(null)
+    var selectedSimulation by mutableStateOf<FilmSimulation?>(null)
+    var selectedColorTemp by mutableStateOf<String?>(null)
+    var selectedStyle by mutableStateOf<String?>(null)
+    var onlyFavoritesFilter by mutableStateOf(false)
+    var showTrash by mutableStateOf(false)
+    var sortOrder by mutableStateOf(LibrarySortOrder.POPULARITY)
+    var showAdvancedFilters by mutableStateOf(false)
+    var detailedRecipeId by mutableStateOf<String?>(null)
+    val listState = LazyListState()
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RecipeLibraryScreen(
     recipes: List<Recipe>,
     onlyUserRecipes: Boolean = false,
+    uiState: RecipeLibraryUiState = remember { RecipeLibraryUiState() },
     deletedRecipes: List<Pair<Recipe, Long>> = emptyList(),
     customPhotoUri: Uri? = null,
     onCustomPhotoSelected: ((Uri?) -> Unit)? = null,
@@ -109,16 +128,7 @@ fun RecipeLibraryScreen(
     onExportJson: ((Recipe) -> Unit)? = null,
     onImportJsonClick: (() -> Unit)? = null
 ) {
-    var searchQuery by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf<RecipeCategory?>(null) }
-    var selectedSimulation by remember { mutableStateOf<FilmSimulation?>(null) }
-    var selectedColorTemp by remember { mutableStateOf<String?>(null) }
-    var selectedStyle by remember { mutableStateOf<String?>(null) }
-    var onlyFavoritesFilter by remember { mutableStateOf(false) }
-    var showTrash by remember { mutableStateOf(false) }
-    var sortOrder by remember { mutableStateOf(LibrarySortOrder.POPULARITY) }
-    var showAdvancedFilters by remember { mutableStateOf(false) }
-    var detailedRecipe by remember { mutableStateOf<Recipe?>(null) }
+
     var recipePendingDelete by remember { mutableStateOf<Recipe?>(null) }
     var showPhotoMenu by remember { mutableStateOf(false) }
 
@@ -130,29 +140,29 @@ fun RecipeLibraryScreen(
         }
     }
 
-    val currentDetailed = detailedRecipe?.let { det ->
-        recipes.firstOrNull { it.id == det.id } ?: det
+    val currentDetailed = uiState.detailedRecipeId?.let { id ->
+        recipes.firstOrNull { it.id == id }
     }
 
     BackHandler(enabled = currentDetailed != null) {
-        detailedRecipe = null
+        uiState.detailedRecipeId = null
     }
-    BackHandler(enabled = currentDetailed == null && showTrash) {
-        showTrash = false
+    BackHandler(enabled = currentDetailed == null && uiState.showTrash) {
+        uiState.showTrash = false
     }
 
     if (currentDetailed != null) {
         RecipeDetailScreen(
             recipe = currentDetailed,
             customPhotoUri = customPhotoUri,
-            onBack = { detailedRecipe = null },
+            onBack = { uiState.detailedRecipeId = null },
             onToggleFavorite = { onToggleFavorite(currentDetailed) },
             onOpenInEditor = {
-                detailedRecipe = null
+                uiState.detailedRecipeId = null
                 onOpenInEditor(currentDetailed)
             },
             onTransferToCamera = {
-                detailedRecipe = null
+                uiState.detailedRecipeId = null
                 onTransferToCamera(currentDetailed)
             },
             onExportJson = onExportJson?.let { fn -> { fn(currentDetailed) } }
@@ -163,23 +173,23 @@ fun RecipeLibraryScreen(
     val filteredRecipes = remember(
         recipes,
         onlyUserRecipes,
-        searchQuery,
-        selectedCategory,
-        selectedSimulation,
-        selectedColorTemp,
-        selectedStyle,
-        onlyFavoritesFilter,
-        sortOrder
+        uiState.searchQuery,
+        uiState.selectedCategory,
+        uiState.selectedSimulation,
+        uiState.selectedColorTemp,
+        uiState.selectedStyle,
+        uiState.onlyFavoritesFilter,
+        uiState.sortOrder
     ) {
         recipes.filter { r ->
             if (onlyUserRecipes && !r.isUserCreated) return@filter false
-            if (onlyFavoritesFilter && !r.isFavorite) return@filter false
-            if (selectedCategory != null && r.categoryEnum != selectedCategory) return@filter false
-            if (selectedSimulation != null && r.filmSimulationEnum != selectedSimulation) return@filter false
-            if (selectedColorTemp != null && r.categoryEnum.colorTempGroup != selectedColorTemp) return@filter false
-            if (selectedStyle != null && r.categoryEnum.styleGroup != selectedStyle) return@filter false
-            if (searchQuery.isNotBlank()) {
-                val q = searchQuery.trim().lowercase()
+            if (uiState.onlyFavoritesFilter && !r.isFavorite) return@filter false
+            if (uiState.selectedCategory != null && r.categoryEnum != uiState.selectedCategory) return@filter false
+            if (uiState.selectedSimulation != null && r.filmSimulationEnum != uiState.selectedSimulation) return@filter false
+            if (uiState.selectedColorTemp != null && r.categoryEnum.colorTempGroup != uiState.selectedColorTemp) return@filter false
+            if (uiState.selectedStyle != null && r.categoryEnum.styleGroup != uiState.selectedStyle) return@filter false
+            if (uiState.searchQuery.isNotBlank()) {
+                val q = uiState.searchQuery.trim().lowercase()
                 val matchName = r.name.lowercase().contains(q)
                 val matchDesc = r.description.lowercase().contains(q)
                 val matchTag = r.tags.any { it.lowercase().contains(q) }
@@ -188,7 +198,7 @@ fun RecipeLibraryScreen(
             }
             true
         }.let { list ->
-            when (sortOrder) {
+            when (uiState.sortOrder) {
                 LibrarySortOrder.POPULARITY -> list.sortedWith(compareByDescending<Recipe> { it.isFavorite }.thenByDescending { it.popularity })
                 LibrarySortOrder.DATE_NEWEST -> list.sortedByDescending { it.updatedAt }
                 LibrarySortOrder.NAME -> list.sortedBy { it.name }
@@ -197,6 +207,7 @@ fun RecipeLibraryScreen(
     }
 
     LazyColumn(
+        state = uiState.listState,
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 14.dp),
@@ -228,7 +239,7 @@ fun RecipeLibraryScreen(
                         )
                         Spacer(Modifier.width(8.dp))
                         Box(modifier = Modifier.weight(1f)) {
-                            if (searchQuery.isEmpty()) {
+                            if (uiState.searchQuery.isEmpty()) {
                                 Text(
                                     text = if (onlyUserRecipes) "Поиск в моих рецептах..." else "Поиск рецептов...",
                                     style = MaterialTheme.typography.bodyMedium,
@@ -238,8 +249,8 @@ fun RecipeLibraryScreen(
                                 )
                             }
                             BasicTextField(
-                                value = searchQuery,
-                                onValueChange = { searchQuery = it },
+                                value = uiState.searchQuery,
+                                onValueChange = { uiState.searchQuery = it },
                                 singleLine = true,
                                 textStyle = TextStyle(
                                     color = MaterialTheme.colorScheme.onSurface,
@@ -249,9 +260,9 @@ fun RecipeLibraryScreen(
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
-                        if (searchQuery.isNotEmpty()) {
+                        if (uiState.searchQuery.isNotEmpty()) {
                             IconButton(
-                                onClick = { searchQuery = "" },
+                                onClick = { uiState.searchQuery = "" },
                                 modifier = Modifier.size(28.dp)
                             ) {
                                 Icon(Icons.Default.Close, contentDescription = "Очистить", modifier = Modifier.size(16.dp))
@@ -310,13 +321,13 @@ fun RecipeLibraryScreen(
                             }
                         }
                         IconButton(
-                            onClick = { showAdvancedFilters = !showAdvancedFilters },
+                            onClick = { uiState.showAdvancedFilters = !uiState.showAdvancedFilters },
                             modifier = Modifier.size(30.dp)
                         ) {
                             Icon(
                                 Icons.Default.FilterList,
                                 contentDescription = "Фильтры",
-                                tint = if (showAdvancedFilters || selectedSimulation != null || selectedColorTemp != null || selectedStyle != null)
+                                tint = if (uiState.showAdvancedFilters || uiState.selectedSimulation != null || uiState.selectedColorTemp != null || uiState.selectedStyle != null)
                                     MaterialTheme.colorScheme.primary
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(18.dp)
@@ -329,11 +340,11 @@ fun RecipeLibraryScreen(
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     item {
                         FilterChip(
-                            selected = !showTrash && selectedCategory == null && !onlyFavoritesFilter,
+                            selected = !uiState.showTrash && uiState.selectedCategory == null && !uiState.onlyFavoritesFilter,
                             onClick = {
-                                showTrash = false
-                                selectedCategory = null
-                                onlyFavoritesFilter = false
+                                uiState.showTrash = false
+                                uiState.selectedCategory = null
+                                uiState.onlyFavoritesFilter = false
                             },
                             label = { Text("Все", fontSize = 12.sp) }
                         )
@@ -341,8 +352,8 @@ fun RecipeLibraryScreen(
                     if (onlyUserRecipes) {
                         item {
                             FilterChip(
-                                selected = showTrash,
-                                onClick = { showTrash = !showTrash },
+                                selected = uiState.showTrash,
+                                onClick = { uiState.showTrash = !uiState.showTrash },
                                 leadingIcon = {
                                     Icon(
                                         Icons.Default.DeleteOutline,
@@ -356,27 +367,27 @@ fun RecipeLibraryScreen(
                     }
                     item {
                         FilterChip(
-                            selected = !showTrash && onlyFavoritesFilter,
+                            selected = !uiState.showTrash && uiState.onlyFavoritesFilter,
                             onClick = {
-                                showTrash = false
-                                onlyFavoritesFilter = !onlyFavoritesFilter
+                                uiState.showTrash = false
+                                uiState.onlyFavoritesFilter = !uiState.onlyFavoritesFilter
                             },
                             label = { Text("★ Избранное", fontSize = 12.sp) }
                         )
                     }
                     items(RecipeCategory.entries) { cat ->
                         FilterChip(
-                            selected = !showTrash && selectedCategory == cat,
+                            selected = !uiState.showTrash && uiState.selectedCategory == cat,
                             onClick = {
-                                showTrash = false
-                                selectedCategory = if (selectedCategory == cat) null else cat
+                                uiState.showTrash = false
+                                uiState.selectedCategory = if (uiState.selectedCategory == cat) null else cat
                             },
                             label = { Text(cat.titleRu, fontSize = 12.sp) }
                         )
                     }
                 }
 
-                if (showAdvancedFilters) {
+                if (uiState.showAdvancedFilters) {
                     Card(
                         shape = RoundedCornerShape(12.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -390,8 +401,8 @@ fun RecipeLibraryScreen(
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 items(LibrarySortOrder.entries) { order ->
                                     FilterChip(
-                                        selected = sortOrder == order,
-                                        onClick = { sortOrder = order },
+                                        selected = uiState.sortOrder == order,
+                                        onClick = { uiState.sortOrder = order },
                                         label = { Text(order.label, fontSize = 11.sp) }
                                     )
                                 }
@@ -399,15 +410,15 @@ fun RecipeLibraryScreen(
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 item {
                                     FilterChip(
-                                        selected = selectedSimulation == null,
-                                        onClick = { selectedSimulation = null },
+                                        selected = uiState.selectedSimulation == null,
+                                        onClick = { uiState.selectedSimulation = null },
                                         label = { Text("Все плёнки", fontSize = 11.sp) }
                                     )
                                 }
                                 items(FilmSimulation.entries) { sim ->
                                     FilterChip(
-                                        selected = selectedSimulation == sim,
-                                        onClick = { selectedSimulation = if (selectedSimulation == sim) null else sim },
+                                        selected = uiState.selectedSimulation == sim,
+                                        onClick = { uiState.selectedSimulation = if (uiState.selectedSimulation == sim) null else sim },
                                         label = { Text(sim.shortName, fontSize = 11.sp) }
                                     )
                                 }
@@ -415,15 +426,15 @@ fun RecipeLibraryScreen(
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 listOf("warm" to "Тёплые", "cool" to "Холодные", "neutral" to "Нейтральные").forEach { (id, label) ->
                                     FilterChip(
-                                        selected = selectedColorTemp == id,
-                                        onClick = { selectedColorTemp = if (selectedColorTemp == id) null else id },
+                                        selected = uiState.selectedColorTemp == id,
+                                        onClick = { uiState.selectedColorTemp = if (uiState.selectedColorTemp == id) null else id },
                                         label = { Text(label, fontSize = 11.sp) }
                                     )
                                 }
                                 listOf("cinematic" to "Кино", "vintage" to "Винтаж", "natural" to "Естественные", "monochrome" to "Ч/Б").forEach { (id, label) ->
                                     FilterChip(
-                                        selected = selectedStyle == id,
-                                        onClick = { selectedStyle = if (selectedStyle == id) null else id },
+                                        selected = uiState.selectedStyle == id,
+                                        onClick = { uiState.selectedStyle = if (uiState.selectedStyle == id) null else id },
                                         label = { Text(label, fontSize = 11.sp) }
                                     )
                                 }
@@ -434,7 +445,7 @@ fun RecipeLibraryScreen(
             }
         }
 
-        if (showTrash && onlyUserRecipes) {
+        if (uiState.showTrash && onlyUserRecipes) {
             if (deletedRecipes.isEmpty()) {
                 item {
                     Card(
@@ -535,11 +546,11 @@ fun RecipeLibraryScreen(
                 }
             }
         } else {
-            items(filteredRecipes, key = { it.id }) { recipe ->
+            items(items = filteredRecipes, key = { it.id }) { recipe ->
                 CompactRecipeCard(
                     recipe = recipe,
                     customPhotoUri = customPhotoUri,
-                    onViewDetails = { detailedRecipe = recipe },
+                    onViewDetails = { uiState.detailedRecipeId = recipe.id },
                     onToggleFavorite = { onToggleFavorite(recipe) },
                     onEditOrCopy = {
                         if (recipe.isUserCreated) onOpenInEditor(recipe)
@@ -616,6 +627,14 @@ fun CompactRecipeCard(
         } else null
     }
     val previewBitmap = customBitmap ?: baseBitmap
+    val styledThumb = remember(previewBitmap, recipe.filmSimulationEnum, recipe.settings) {
+        PreviewBitmapLoader.renderStyledThumbnail(
+            source = previewBitmap,
+            simulation = recipe.filmSimulationEnum,
+            settings = recipe.settings,
+            cacheKeyPrefix = "${recipe.preview}:${customPhotoUri ?: ""}"
+        )
+    }
 
     Card(
         modifier = Modifier
@@ -632,17 +651,16 @@ fun CompactRecipeCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Exact 3:2 Sample Preview matching 1200x800 photos without distortion
+            // Exact 3:2 Sample Preview rendered via fast cached ColorMatrix bitmap (no EGL overhead in lists)
             Box(
                 modifier = Modifier
                     .size(width = 120.dp, height = 80.dp)
                     .clip(RoundedCornerShape(10.dp))
             ) {
-                FujiGlShaderView(
-                    bitmap = previewBitmap,
-                    simulation = recipe.filmSimulationEnum,
-                    settings = recipe.settings,
-                    cropToFill = true,
+                Image(
+                    bitmap = styledThumb.asImageBitmap(),
+                    contentDescription = recipe.name,
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
                 Surface(

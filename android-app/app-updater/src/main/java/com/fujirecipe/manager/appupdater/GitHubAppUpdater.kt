@@ -101,8 +101,19 @@ class GitHubAppUpdater(private val context: Context) {
             val hasNewer = compareSemanticVersions(cleanLatest, cleanCurrent) > 0
 
             val apkAsset = release.assets.firstOrNull { it.name.endsWith(".apk", ignoreCase = true) }
-            val sha256FromNotes = Regex("(?i)sha256\\s*[:=]\\s*([a-f0-9]{64})")
+            val shaAsset = release.assets.firstOrNull { it.name.endsWith(".sha256", ignoreCase = true) }
+            var expectedSha256 = Regex("(?i)sha256\\s*[:=]\\s*([a-f0-9]{64})")
                 .find(release.changelog)?.groupValues?.getOrNull(1)
+            if (expectedSha256 == null && shaAsset != null) {
+                expectedSha256 = runCatching {
+                    val shaReq = Request.Builder().url(shaAsset.downloadUrl).build()
+                    httpClient.newCall(shaReq).execute().use { r ->
+                        if (!r.isSuccessful) return@use null
+                        val txt = r.body?.string().orEmpty()
+                        Regex("(?i)\\b([a-f0-9]{64})\\b").find(txt)?.groupValues?.getOrNull(1)
+                    }
+                }.getOrNull()
+            }
 
             val fallbackRepoApkUrl = "https://raw.githubusercontent.com/${owner.trim()}/${repo.trim()}/${branch.trim()}/releases/FujiRecipeManager-latest.apk"
 
@@ -113,7 +124,7 @@ class GitHubAppUpdater(private val context: Context) {
                 releaseTitle = release.releaseTitle.ifBlank { "FujiRecipe Manager v$cleanLatest" },
                 changelog = release.changelog.ifBlank { "Обновление приложения FujiRecipe Manager." },
                 apkDownloadUrl = apkAsset?.downloadUrl ?: fallbackRepoApkUrl,
-                expectedSha256 = sha256FromNotes,
+                expectedSha256 = expectedSha256,
                 publishedAt = release.publishedAt
             )
         }
