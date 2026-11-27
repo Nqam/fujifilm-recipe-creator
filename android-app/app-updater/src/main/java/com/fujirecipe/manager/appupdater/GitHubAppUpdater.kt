@@ -66,8 +66,11 @@ data class AppUpdateInfo(
 class GitHubAppUpdater(private val context: Context) {
 
     private val httpClient = OkHttpClient.Builder()
-        .connectTimeout(12, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(45, TimeUnit.SECONDS)
+        .callTimeout(180, TimeUnit.SECONDS)
+        .followRedirects(true)
+        .followSslRedirects(true)
         .build()
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -149,7 +152,11 @@ class GitHubAppUpdater(private val context: Context) {
         }
     }
 
-    suspend fun downloadAndVerifyApk(updateInfo: AppUpdateInfo): Result<File> =
+    suspend fun downloadAndVerifyApk(
+        updateInfo: AppUpdateInfo,
+        onStatus: (String) -> Unit = {},
+        onProgress: (Int) -> Unit = {}
+    ): Result<File> =
         withContext(Dispatchers.IO) {
             runCatching {
                 val url = updateInfo.apkDownloadUrl
@@ -158,41 +165,114 @@ class GitHubAppUpdater(private val context: Context) {
 
                 val updatesDir = File(context.cacheDir, "apk_updates").apply { mkdirs() }
                 val targetApk = File(updatesDir, "FujiRecipeManager-${updateInfo.latestVersion}.apk")
+                val tempApk = File(updatesDir, "FujiRecipeManager-${updateInfo.latestVersion}.apk.part")
+                if (tempApk.exists()) tempApk.delete()
 
-                val req = Request.Builder().url(url).build()
+                onStatus("Подключение к GitHub...")
+                val req = Request.Builder()
+                    .url(url)
+                    .header("User-Agent", "FujiRecipeManager")
+                    .build()
+
                 httpClient.newCall(req).execute().use { resp ->
                     if (!resp.isSuccessful) {
                         throw IllegalStateException("Не удалось скачать APK (HTTP ${resp.code})")
                     }
-                    val bytes = resp.body?.bytes() ?: throw IllegalStateException("Пустой файл APK")
-                    if (bytes.size < 1024 || bytes[0] != 0x50.toByte() || bytes[1] != 0x4B.toByte()) {
-                        throw IllegalStateException("Скачанный файл повреждён (не является корректным APK/ZIP)")
+                    val body = resp.body ?: throw IllegalStateException("Пустой ответ сервера")
+                    val totalBytes = body.contentLength()
+                    var downloaded = 0L
+
+                    body.byteStream().use { input ->
+                        tempApk.outputStream().buffered(32 * 1024).use { output ->
+                            val buffer = ByteArray(32 * 1024)
+                            var lastPercent = -1
+                            while (true) {
+                                val read = input.read(buffer)
+                                if (read <= 0) break
+                                output.write(buffer, 0, read)
+                                downloaded += read
+                                if (totalBytes > 0) {
+                                    val pct = ((downloaded * 100) / totalBytes).toInt().coerceIn(0, 100)
+                                    if (pct != lastPercent) {
+                                        lastPercent = pct
+                                        onProgress(pct)
+                                        val mbDone = downloaded / (1024 * 1024)
+                                        val mbTotal = totalBytes / (1024 * 1024)
+                                        onStatus("Загрузка APK: $pct% ($mbDone / $mbTotal МБ)")
+                                    }
+                                } else {
+                                    val mbDone = downloaded / (1024 * 1024)
+                                    onStatus("Загрузка APK: $mbDone МБ...")
+                                }
+                            }
+                            output.flush()
+                        }
                     }
-                    targetApk.writeBytes(bytes)
                 }
 
-                // 1. Check SHA-256 integrity if expected hash is provided
+                if (!tempApk.exists() || tempApk.length() < 1024) {
+                    tempApk.delete()
+                    throw IllegalStateException("Скачанный файл повреждён или пуст")
+                }
+
+                // Verify ZIP/APK magic header (PK)
+                val header = ByteArray(2)
+                tempApk.inputStream().use { it.read(header) }
+                if (header[0] != 0x50.toByte() || header[1] != 0x4B.toByte()) {
+                    tempApk.delete()
+                    throw IllegalStateException("Скачанный файл не является корректным APK")
+                }
+
+                if (targetApk.exists()) targetApk.delete()
+                if (!tempApk.renameTo(targetApk)) {
+                    tempApk.copyTo(targetApk, overwrite = true)
+                    tempApk.delete()
+                }
+
+                // 1. Check SHA-256 integrity
+                onStatus("Проверка контрольной суммы SHA-256...")
                 val actualSha256 = computeFileSha256(targetApk)
                 if (!updateInfo.expectedSha256.isNullOrBlank() &&
                     !actualSha256.equals(updateInfo.expectedSha256, ignoreCase = true)
                 ) {
                     targetApk.delete()
                     throw SecurityException(
-                        "Ошибка проверки контрольной суммы SHA-256! Ожидалось ${updateInfo.expectedSha256}, получено $actualSha256"
+                        "Ошибка SHA-256! Файл повреждён при загрузке."
                     )
                 }
 
-                // 2. Verify digital signature matches installed application (Section 12 step 8 & Section 15)
+                // 2. Verify digital signature matches installed application
+                onStatus("Проверка цифровой подписи APK...")
                 if (!verifyApkSignatureMatchesInstalled(targetApk)) {
                     targetApk.delete()
                     throw SecurityException(
-                        "Цифровая подпись скачанного APK не совпадает с установленным приложением! Установка заблокирована в целях безопасности."
+                        "Цифровая подпись APK не совпадает с установленным приложением."
                     )
                 }
 
                 targetApk
             }
         }
+
+    fun canRequestPackageInstalls(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            context.packageManager.canRequestPackageInstalls()
+        } else {
+            true
+        }
+    }
+
+    fun openInstallPermissionSettings() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val intent = Intent(
+                android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:${context.packageName}")
+            ).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+        }
+    }
 
     fun launchSystemApkInstaller(apkFile: File) {
         val uri: Uri = FileProvider.getUriForFile(

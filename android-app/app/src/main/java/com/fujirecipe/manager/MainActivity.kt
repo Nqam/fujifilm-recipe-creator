@@ -206,6 +206,7 @@ fun FujiRecipeManagerApp(
     var availableAppUpdate by remember { mutableStateOf<AppUpdateInfo?>(null) }
     var isCheckingAppUpdate by remember { mutableStateOf(false) }
     var isDownloadingApk by remember { mutableStateOf(false) }
+    var apkDownloadProgress by remember { mutableStateOf(0) }
     var appUpdateStatusMessage by remember { mutableStateOf<String?>(null) }
 
     // Automatic startup non-blocking check for new recipes and app updates (Sections 11.1 & 12)
@@ -545,6 +546,7 @@ fun FujiRecipeManagerApp(
                         availableAppUpdate = availableAppUpdate,
                         isCheckingAppUpdate = isCheckingAppUpdate,
                         isDownloadingApk = isDownloadingApk,
+                        apkDownloadProgress = apkDownloadProgress,
                         appUpdateStatusMessage = appUpdateStatusMessage,
                         onChangeTheme = { mode ->
                             scope.launch { preferences.setThemeMode(mode) }
@@ -632,15 +634,30 @@ fun FujiRecipeManagerApp(
                         },
                         onDownloadAndInstallApk = { info ->
                             scope.launch {
-                                isDownloadingApk = true
-                                appUpdateStatusMessage = "Загрузка APK и проверка SHA-256 и цифровой подписи..."
-                                appUpdater.downloadAndVerifyApk(info).onSuccess { apkFile ->
-                                    appUpdateStatusMessage = "Подпись APK подтверждена. Запуск системного установщика Android..."
-                                    appUpdater.launchSystemApkInstaller(apkFile)
-                                }.onFailure { err ->
-                                    appUpdateStatusMessage = "Установка отклонена: ${err.message}"
+                                if (!appUpdater.canRequestPackageInstalls()) {
+                                    appUpdateStatusMessage = "Разрешите установку приложений из этого источника и нажмите кнопку снова."
+                                    appUpdater.openInstallPermissionSettings()
+                                    return@launch
                                 }
-                                isDownloadingApk = false
+                                isDownloadingApk = true
+                                apkDownloadProgress = 0
+                                appUpdateStatusMessage = "Подготовка к загрузке APK..."
+                                try {
+                                    appUpdater.downloadAndVerifyApk(
+                                        updateInfo = info,
+                                        onStatus = { status -> appUpdateStatusMessage = status },
+                                        onProgress = { pct -> apkDownloadProgress = pct }
+                                    ).onSuccess { apkFile ->
+                                        appUpdateStatusMessage = "Подпись подтверждена. Запуск установщика..."
+                                        appUpdater.launchSystemApkInstaller(apkFile)
+                                    }.onFailure { err ->
+                                        appUpdateStatusMessage = "Ошибка обновления: ${err.message}"
+                                    }
+                                } catch (t: Throwable) {
+                                    appUpdateStatusMessage = "Ошибка обновления: ${t.message}"
+                                } finally {
+                                    isDownloadingApk = false
+                                }
                             }
                         }
                     )
@@ -861,6 +878,7 @@ fun SettingsScreen(
     availableAppUpdate: AppUpdateInfo?,
     isCheckingAppUpdate: Boolean,
     isDownloadingApk: Boolean,
+    apkDownloadProgress: Int,
     appUpdateStatusMessage: String?,
     onChangeTheme: (String) -> Unit,
     onToggleClarity: (Boolean) -> Unit,
@@ -1044,7 +1062,13 @@ fun SettingsScreen(
                                             enabled = !isDownloadingApk,
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
-                                            Text(if (isDownloadingApk) "Проверка и загрузка..." else "Скачать и установить")
+                                            Text(if (isDownloadingApk) "Загрузка: $apkDownloadProgress%..." else "Скачать и установить")
+                                        }
+                                        if (isDownloadingApk) {
+                                            androidx.compose.material3.LinearProgressIndicator(
+                                                progress = { apkDownloadProgress / 100f },
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
                                         }
                                     }
                                 }
