@@ -28,6 +28,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -78,6 +79,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -1070,7 +1073,7 @@ fun InteractiveRecipePreviewPanel(
     }
 
     if (isFullscreen) {
-        var showSidePanel by remember { mutableStateOf(true) }
+        var showSidePanel by remember { mutableStateOf(false) }
         val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
         Dialog(
             onDismissRequest = { isFullscreen = false },
@@ -1087,178 +1090,172 @@ fun InteractiveRecipePreviewPanel(
                 )
             }
 
-            if (isLandscape) {
-                // Landscape: Photo occupies the left area cleanly shifted away from the docked side panel
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black)
-                        .systemBarsPadding()
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                    ) {
-                        FujiGlShaderView(
-                            bitmap = activeBitmap,
-                            simulation = simulation,
-                            settings = settings,
-                            showBeforeOriginal = false,
-                            splitBeforeAfter = splitMode,
-                            cropToFill = false,
-                            zOrderMediaOverlay = true,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                        Row(
-                            modifier = Modifier
-                                .align(Alignment.TopStart)
-                                .padding(10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Surface(
-                                color = Color.Black.copy(alpha = 0.72f),
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.clickable { isFullscreen = false }
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(Icons.Default.Close, contentDescription = "Закрыть", tint = Color.White, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(4.dp))
-                                    Text("Закрыть", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                }
-                            }
-                            Surface(
-                                color = if (showSidePanel) MaterialTheme.colorScheme.primary.copy(alpha = 0.9f) else Color.Black.copy(alpha = 0.72f),
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.clickable { showSidePanel = !showSidePanel }
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        Icons.Default.Tune,
-                                        contentDescription = "Настройки",
-                                        tint = if (showSidePanel) Color.Black else Color.White,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(Modifier.width(4.dp))
-                                    Text(
-                                        "Настройки",
-                                        color = if (showSidePanel) Color.Black else Color.White,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
-                            }
-                        }
-                    }
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .systemBarsPadding()
+            ) {
+                val safeWidth = maxWidth
+                val safeHeight = maxHeight
 
-                    if (showSidePanel) {
-                        Surface(
-                            modifier = Modifier
-                                .width(232.dp)
-                                .fillMaxHeight()
-                                .padding(top = 8.dp, bottom = 8.dp, end = 8.dp),
-                            color = Color(0xFF14161B),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            FullscreenSidePanelBody(
-                                simulation = simulation,
-                                settings = settings,
-                                onUpdateSettings = onUpdateSettings
-                            )
-                        }
-                    }
-                }
-            } else {
-                // Portrait: Fullscreen photo + top-left buttons + optional overlay side panel
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black)
-                ) {
-                    FujiGlShaderView(
-                        bitmap = activeBitmap,
-                        simulation = simulation,
-                        settings = settings,
-                        showBeforeOriginal = false,
-                        splitBeforeAfter = splitMode,
-                        cropToFill = false,
-                        zOrderMediaOverlay = true,
-                        modifier = Modifier.fillMaxSize()
-                    )
-
+                if (isLandscape) {
+                    // Landscape: settings panel docked on the LEFT, photo shifts right into remaining space
+                    val panelWidth = minOf(240.dp, safeWidth * 0.36f)
                     Row(
                         modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .systemBarsPadding()
-                            .padding(12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .fillMaxSize()
+                            .padding(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Surface(
-                            color = Color.Black.copy(alpha = 0.72f),
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.clickable { isFullscreen = false }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                        if (showSidePanel) {
+                            Surface(
+                                modifier = Modifier
+                                    .width(panelWidth)
+                                    .fillMaxHeight(),
+                                color = Color(0xFF14161B),
+                                shape = RoundedCornerShape(12.dp)
                             ) {
-                                Icon(Icons.Default.Close, contentDescription = "Закрыть", tint = Color.White, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text("Закрыть", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            }
-                        }
-                        Surface(
-                            color = if (showSidePanel) MaterialTheme.colorScheme.primary.copy(alpha = 0.9f) else Color.Black.copy(alpha = 0.72f),
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.clickable { showSidePanel = !showSidePanel }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    Icons.Default.Tune,
-                                    contentDescription = "Настройки",
-                                    tint = if (showSidePanel) Color.Black else Color.White,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    "Настройки",
-                                    color = if (showSidePanel) Color.Black else Color.White,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold
+                                FullscreenSidePanelBody(
+                                    simulation = simulation,
+                                    settings = settings,
+                                    onUpdateSettings = onUpdateSettings
                                 )
                             }
                         }
-                    }
 
-                    if (showSidePanel) {
-                        Surface(
+                        Box(
                             modifier = Modifier
-                                .align(Alignment.CenterEnd)
-                                .systemBarsPadding()
-                                .padding(end = 10.dp, top = 56.dp, bottom = 12.dp)
-                                .width(214.dp),
-                            color = Color.Black.copy(alpha = 0.76f),
-                            shape = RoundedCornerShape(12.dp)
+                                .weight(1f)
+                                .fillMaxHeight()
                         ) {
-                            FullscreenSidePanelBody(
+                            FujiGlShaderView(
+                                bitmap = activeBitmap,
                                 simulation = simulation,
                                 settings = settings,
-                                onUpdateSettings = onUpdateSettings
+                                showBeforeOriginal = false,
+                                splitBeforeAfter = splitMode,
+                                cropToFill = false,
+                                zOrderMediaOverlay = true,
+                                modifier = Modifier.fillMaxSize()
+                            )
+
+                            FullscreenActionButtons(
+                                showSidePanel = showSidePanel,
+                                onTogglePanel = { showSidePanel = !showSidePanel },
+                                onClose = { isFullscreen = false },
+                                modifier = Modifier
+                                    .align(Alignment.TopStart)
+                                    .padding(8.dp)
                             )
                         }
                     }
+                } else {
+                    // Portrait: top action bar + full photo area + optional left overlay panel
+                    val panelWidth = minOf(228.dp, safeWidth * 0.68f)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FullscreenActionButtons(
+                            showSidePanel = showSidePanel,
+                            onTogglePanel = { showSidePanel = !showSidePanel },
+                            onClose = { isFullscreen = false },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f)
+                        ) {
+                            FujiGlShaderView(
+                                bitmap = activeBitmap,
+                                simulation = simulation,
+                                settings = settings,
+                                showBeforeOriginal = false,
+                                splitBeforeAfter = splitMode,
+                                cropToFill = false,
+                                zOrderMediaOverlay = true,
+                                modifier = Modifier.fillMaxSize()
+                            )
+
+                            if (showSidePanel) {
+                                Surface(
+                                    modifier = Modifier
+                                        .align(Alignment.CenterStart)
+                                        .width(panelWidth)
+                                        .height(minOf(safeHeight * 0.82f, 520.dp)),
+                                    color = Color(0xE014161B),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    FullscreenSidePanelBody(
+                                        simulation = simulation,
+                                        settings = settings,
+                                        onUpdateSettings = onUpdateSettings
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FullscreenActionButtons(
+    showSidePanel: Boolean,
+    onTogglePanel: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(
+            color = if (showSidePanel) MaterialTheme.colorScheme.primary else Color(0xCC14161B),
+            shape = RoundedCornerShape(10.dp),
+            modifier = Modifier.clickable { onTogglePanel() }
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    Icons.Default.Tune,
+                    contentDescription = "Настройки",
+                    tint = if (showSidePanel) Color.Black else Color.White,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    "Настройки",
+                    color = if (showSidePanel) Color.Black else Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1
+                )
+            }
+        }
+
+        Surface(
+            color = Color(0xCC14161B),
+            shape = RoundedCornerShape(10.dp),
+            modifier = Modifier.clickable { onClose() }
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Default.Close, contentDescription = "Закрыть", tint = Color.White, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("Закрыть", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             }
         }
     }
@@ -1463,13 +1460,15 @@ private fun CompactFullscreenRow(
             text = label,
             color = Color(0xFFB8BEC8),
             fontSize = 11.sp,
-            modifier = Modifier.width(60.dp),
-            maxLines = 1
+            modifier = Modifier.weight(1f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
+        Spacer(Modifier.width(4.dp))
         if (canStep) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(3.dp)
             ) {
                 Surface(
                     color = Color.White.copy(alpha = 0.14f),
@@ -1481,9 +1480,12 @@ private fun CompactFullscreenRow(
                 Text(
                     text = value,
                     color = Color.White,
-                    fontSize = 11.sp,
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 1
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.width(64.dp)
                 )
                 Surface(
                     color = Color.White.copy(alpha = 0.14f),
@@ -1499,7 +1501,8 @@ private fun CompactFullscreenRow(
                 color = Color.White,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
