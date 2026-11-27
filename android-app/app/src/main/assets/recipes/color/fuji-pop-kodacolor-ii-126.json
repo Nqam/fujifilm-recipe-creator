@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "natural",
+    "category":  "muted",
     "tags":  [
-                 "natural",
+                 "muted",
                  "classic-chrome",
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  3,
+    "version":  4,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR200",

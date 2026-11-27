@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "landscape",
+    "category":  "black-and-white",
     "tags":  [
-                 "landscape",
+                 "black-and-white",
                  "monochrome",
                  "popular"
              ],
     "author":  "Michael Tam",
-    "version":  3,
+    "version":  4,
     "simulation":  "MONOCHROME",
     "settings":  {
                      "dynamic_range":  "DR100",

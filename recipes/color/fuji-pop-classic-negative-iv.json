@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "muted",
+    "category":  "portrait",
     "tags":  [
-                 "muted",
+                 "portrait",
                  "pro-neg-hi",
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  3,
+    "version":  4,
     "simulation":  "PRO_NEG_HI",
     "settings":  {
                      "dynamic_range":  "DR400",

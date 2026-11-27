@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "landscape",
+    "category":  "street",
     "tags":  [
-                 "landscape",
+                 "street",
                  "classic-neg",
                  "popular"
              ],
     "author":  "Patrick La Roque",
-    "version":  3,
+    "version":  4,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "AUTO",

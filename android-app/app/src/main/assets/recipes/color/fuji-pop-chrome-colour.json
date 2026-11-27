@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "urban",
+    "category":  "vintage",
     "tags":  [
-                 "urban",
+                 "vintage",
                  "classic-chrome",
                  "popular"
              ],
     "author":  "Gajan Balan",
-    "version":  3,
+    "version":  4,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR100",

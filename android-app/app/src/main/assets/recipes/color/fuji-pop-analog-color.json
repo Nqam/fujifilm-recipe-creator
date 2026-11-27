@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "travel",
+    "category":  "natural",
     "tags":  [
-                 "travel",
+                 "natural",
                  "pro-neg-std",
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  3,
+    "version":  4,
     "simulation":  "PRO_NEG_STD",
     "settings":  {
                      "dynamic_range":  "DR200",

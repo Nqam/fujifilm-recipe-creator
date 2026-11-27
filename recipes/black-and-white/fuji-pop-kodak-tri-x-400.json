@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "natural",
+    "category":  "black-and-white",
     "tags":  [
-                 "natural",
+                 "black-and-white",
                  "acros",
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  3,
+    "version":  4,
     "simulation":  "ACROS",
     "settings":  {
                      "dynamic_range":  "DR200",

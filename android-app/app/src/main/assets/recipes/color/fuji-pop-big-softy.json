@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "muted",
+    "category":  "natural",
     "tags":  [
-                 "muted",
+                 "natural",
                  "pro-neg-std",
                  "popular"
              ],
     "author":  "Gajan Balan",
-    "version":  3,
+    "version":  4,
     "simulation":  "PRO_NEG_STD",
     "settings":  {
                      "dynamic_range":  "DR100",

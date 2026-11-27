@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "travel",
+    "category":  "black-and-white",
     "tags":  [
-                 "travel",
+                 "black-and-white",
                  "acros",
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  3,
+    "version":  4,
     "simulation":  "ACROS",
     "settings":  {
                      "dynamic_range":  "AUTO",

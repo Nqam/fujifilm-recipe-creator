@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "natural",
+    "category":  "warm",
     "tags":  [
-                 "natural",
+                 "warm",
                  "classic-neg",
                  "popular"
              ],
     "author":  "Luis Costa",
-    "version":  3,
+    "version":  4,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR200",

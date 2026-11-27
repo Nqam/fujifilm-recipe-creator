@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "John Peltier",
-    "version":  3,
+    "version":  4,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "AUTO",

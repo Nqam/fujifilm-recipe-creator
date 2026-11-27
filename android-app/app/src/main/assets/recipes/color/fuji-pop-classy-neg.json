@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "warm",
+    "category":  "street",
     "tags":  [
-                 "warm",
+                 "street",
                  "classic-neg",
                  "popular"
              ],
     "author":  "Gajan Balan",
-    "version":  3,
+    "version":  4,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR400",
