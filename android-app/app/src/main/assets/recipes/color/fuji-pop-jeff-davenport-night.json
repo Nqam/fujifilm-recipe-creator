@@ -5,11 +5,11 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "portrait",
+    "category":  "urban",
     "tags":  [
-                 "portrait",
                  "pro-neg-hi",
-                 "popular"
+                 "popular",
+                 "urban"
              ],
     "author":  "Ritchie Roesch",
     "version":  4,

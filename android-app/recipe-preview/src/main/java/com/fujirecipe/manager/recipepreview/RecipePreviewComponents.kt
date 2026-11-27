@@ -950,6 +950,7 @@ fun InteractiveRecipePreviewPanel(
     customPhotoUri: Uri? = null,
     onCustomPhotoSelected: ((Uri?) -> Unit)? = null,
     onUpdateSettings: ((FilmSimulation, RecipeSettings) -> Unit)? = null,
+    resetSignal: Int = 0,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -961,6 +962,9 @@ fun InteractiveRecipePreviewPanel(
     var showBeforeOnly by remember { mutableStateOf(false) }
     var splitMode by remember { mutableStateOf(false) }
     var splitPosition by remember { mutableFloatStateOf(0.5f) }
+    LaunchedEffect(resetSignal) {
+        if (resetSignal > 0) splitPosition = 0.5f
+    }
     var isFullscreen by remember { mutableStateOf(false) }
     var compareRecipe by remember { mutableStateOf<Recipe?>(null) }
     var showComparePicker by remember { mutableStateOf(false) }
@@ -1333,7 +1337,8 @@ fun InteractiveRecipePreviewPanel(
                             Surface(
                                 modifier = Modifier
                                     .width(panelWidth)
-                                    .fillMaxHeight(),
+                                    .fillMaxHeight()
+                                    .padding(bottom = 12.dp),
                                 color = Color(0xFF14161B),
                                 shape = RoundedCornerShape(14.dp)
                             ) {
@@ -1350,25 +1355,19 @@ fun InteractiveRecipePreviewPanel(
                                 .weight(1f)
                                 .fillMaxHeight()
                         ) {
-                            FujiGlShaderView(
-                                bitmap = activeBitmap,
+                            FullscreenPreviewViewport(
+                                useCustomPhoto = useCustomPhoto,
+                                splitMode = splitMode,
+                                scenePagerState = scenePagerState,
+                                sceneAssets = sceneAssets,
+                                selectedScene = selectedScene,
+                                activeBitmap = activeBitmap,
                                 simulation = simulation,
                                 settings = settings,
-                                showBeforeOriginal = false,
-                                splitBeforeAfter = splitMode,
                                 splitPosition = splitPosition,
-                                cropToFill = false,
-                                zOrderMediaOverlay = true,
+                                onSplitPositionChange = { splitPosition = it },
                                 modifier = Modifier.fillMaxSize()
                             )
-                            if (splitMode) {
-                                DraggableSplitOverlay(
-                                    splitPosition = splitPosition,
-                                    bitmap = activeBitmap,
-                                    onPositionChange = { splitPosition = it },
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            }
 
                             FullscreenActionButtons(
                                 showSidePanel = showSidePanel,
@@ -1386,7 +1385,7 @@ fun InteractiveRecipePreviewPanel(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(12.dp),
+                            .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         FullscreenActionButtons(
@@ -1401,32 +1400,27 @@ fun InteractiveRecipePreviewPanel(
                                 .fillMaxWidth()
                                 .weight(if (showSidePanel) 0.54f else 1f)
                         ) {
-                            FujiGlShaderView(
-                                bitmap = activeBitmap,
+                            FullscreenPreviewViewport(
+                                useCustomPhoto = useCustomPhoto,
+                                splitMode = splitMode,
+                                scenePagerState = scenePagerState,
+                                sceneAssets = sceneAssets,
+                                selectedScene = selectedScene,
+                                activeBitmap = activeBitmap,
                                 simulation = simulation,
                                 settings = settings,
-                                showBeforeOriginal = false,
-                                splitBeforeAfter = splitMode,
                                 splitPosition = splitPosition,
-                                cropToFill = false,
-                                zOrderMediaOverlay = true,
+                                onSplitPositionChange = { splitPosition = it },
                                 modifier = Modifier.fillMaxSize()
                             )
-                            if (splitMode) {
-                                DraggableSplitOverlay(
-                                    splitPosition = splitPosition,
-                                    bitmap = activeBitmap,
-                                    onPositionChange = { splitPosition = it },
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            }
                         }
 
                         if (showSidePanel) {
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .weight(0.46f),
+                                    .weight(0.46f)
+                                    .padding(bottom = 12.dp),
                                 color = Color(0xFF14161B),
                                 shape = RoundedCornerShape(14.dp)
                             ) {
@@ -1439,6 +1433,84 @@ fun InteractiveRecipePreviewPanel(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FullscreenPreviewViewport(
+    useCustomPhoto: Boolean,
+    splitMode: Boolean,
+    scenePagerState: androidx.compose.foundation.pager.PagerState,
+    sceneAssets: List<String>,
+    selectedScene: TestSceneType,
+    activeBitmap: Bitmap,
+    simulation: FilmSimulation,
+    settings: RecipeSettings,
+    splitPosition: Float,
+    onSplitPositionChange: (Float) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    Box(modifier = modifier) {
+        if (!useCustomPhoto && !splitMode) {
+            HorizontalPager(
+                state = scenePagerState,
+                modifier = Modifier.fillMaxSize()
+            ) { page ->
+                val pageAsset = sceneAssets[page]
+                val pageBmp = remember(pageAsset) {
+                    PreviewBitmapLoader.loadBitmap(context, pageAsset, selectedScene)
+                }
+                FujiGlShaderView(
+                    bitmap = pageBmp,
+                    simulation = simulation,
+                    settings = settings,
+                    showBeforeOriginal = false,
+                    splitBeforeAfter = false,
+                    cropToFill = false,
+                    zOrderMediaOverlay = true,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                repeat(sceneAssets.size) { idx ->
+                    Box(
+                        modifier = Modifier
+                            .size(if (scenePagerState.currentPage == idx) 8.dp else 6.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (scenePagerState.currentPage == idx) Color.White
+                                else Color.White.copy(alpha = 0.45f)
+                            )
+                    )
+                }
+            }
+        } else {
+            FujiGlShaderView(
+                bitmap = activeBitmap,
+                simulation = simulation,
+                settings = settings,
+                showBeforeOriginal = false,
+                splitBeforeAfter = splitMode,
+                splitPosition = splitPosition,
+                cropToFill = false,
+                zOrderMediaOverlay = true,
+                modifier = Modifier.fillMaxSize()
+            )
+            if (splitMode) {
+                DraggableSplitOverlay(
+                    splitPosition = splitPosition,
+                    bitmap = activeBitmap,
+                    onPositionChange = onSplitPositionChange,
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
     }

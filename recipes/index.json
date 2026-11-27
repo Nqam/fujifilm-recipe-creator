@@ -1,6 +1,6 @@
 {
     "schema_version":  1,
-    "library_version":  6,
+    "library_version":  7,
     "updated_at":  "2026-11-28",
     "recipes":  [
                     {
@@ -270,7 +270,7 @@
                     {
                         "id":  "fuji-pop-classic-negative-iv",
                         "name":  "Classic Negative (IV)",
-                        "category":  "portrait",
+                        "category":  "street",
                         "simulation":  "PRO_NEG_HI",
                         "version":  4,
                         "path":  "recipes/color/fuji-pop-classic-negative-iv.json",
@@ -501,7 +501,7 @@
                     {
                         "id":  "fuji-pop-jeff-davenport-night",
                         "name":  "Jeff Davenport Night",
-                        "category":  "portrait",
+                        "category":  "urban",
                         "simulation":  "PRO_NEG_HI",
                         "version":  4,
                         "path":  "recipes/color/fuji-pop-jeff-davenport-night.json",

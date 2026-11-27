@@ -148,6 +148,7 @@ fun RecipeEditorScreen(
     var showDiffDialog by remember { mutableStateOf(false) }
     var showBasePickerDialog by remember { mutableStateOf(false) }
     var showVersionHistoryDialog by remember { mutableStateOf(false) }
+    var previewResetSignal by remember { mutableStateOf(0) }
 
     fun buildCurrentRecipe(): Recipe {
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
@@ -186,6 +187,7 @@ fun RecipeEditorScreen(
             onUpdateSettings = { newSim, newSettings ->
                 pushUndoAndApply(newSim, newSettings)
             },
+            resetSignal = previewResetSignal,
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(0.50f)
@@ -223,7 +225,10 @@ fun RecipeEditorScreen(
                 Text("Правки", fontSize = 11.sp, maxLines = 1)
             }
             OutlinedButton(
-                onClick = { pushUndoAndApply(FilmSimulation.PROVIA, RecipeSettings()) },
+                onClick = {
+                    pushUndoAndApply(FilmSimulation.PROVIA, RecipeSettings())
+                    previewResetSignal++
+                },
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                 modifier = Modifier.height(34.dp)
             ) {
