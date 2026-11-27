@@ -34,16 +34,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Compare
 import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -74,6 +79,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.fujirecipe.manager.localstorage.model.ColorChromeLevel
+import com.fujirecipe.manager.localstorage.model.DynamicRangeOption
 import com.fujirecipe.manager.localstorage.model.FilmSimulation
 import com.fujirecipe.manager.localstorage.model.GrainEffectOption
 import com.fujirecipe.manager.localstorage.model.Recipe
@@ -717,6 +723,7 @@ fun FujiGlShaderView(
     showBeforeOriginal: Boolean = false,
     splitBeforeAfter: Boolean = false,
     cropToFill: Boolean = false,
+    zOrderMediaOverlay: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val renderer = remember { FujiRecipeGlRenderer() }
@@ -760,6 +767,9 @@ fun FujiGlShaderView(
         factory = { ctx ->
             GLSurfaceView(ctx).apply {
                 setEGLContextClientVersion(2)
+                if (zOrderMediaOverlay) {
+                    setZOrderMediaOverlay(true)
+                }
                 setRenderer(renderer)
                 renderMode = GLSurfaceView.RENDERMODE_WHEN_DIRTY
                 glViewRef = this
@@ -787,6 +797,7 @@ fun InteractiveRecipePreviewPanel(
     comparisonCandidates: List<Recipe> = emptyList(),
     customPhotoUri: Uri? = null,
     onCustomPhotoSelected: ((Uri?) -> Unit)? = null,
+    onUpdateSettings: ((FilmSimulation, RecipeSettings) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -848,7 +859,7 @@ fun InteractiveRecipePreviewPanel(
                     .weight(1f)
                     .clip(RoundedCornerShape(10.dp))
             ) {
-                if (compareRecipe == null) {
+                if (!isFullscreen && compareRecipe == null) {
                     FujiGlShaderView(
                         bitmap = activeBitmap,
                         simulation = simulation,
@@ -881,7 +892,7 @@ fun InteractiveRecipePreviewPanel(
                             BadgePill(simulation.shortName)
                         }
                     }
-                } else {
+                } else if (!isFullscreen && compareRecipe != null) {
                     val other = compareRecipe!!
                     Row(
                         modifier = Modifier.fillMaxSize(),
@@ -1052,53 +1063,326 @@ fun InteractiveRecipePreviewPanel(
     }
 
     if (isFullscreen) {
+        var showSidePanel by remember { mutableStateOf(true) }
         Dialog(
             onDismissRequest = { isFullscreen = false },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
+            properties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false
+            )
         ) {
-            Surface(
-                modifier = Modifier.fillMaxSize(),
-                color = Color.Black
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
             ) {
-                Column(
+                FujiGlShaderView(
+                    bitmap = activeBitmap,
+                    simulation = simulation,
+                    settings = settings,
+                    showBeforeOriginal = false,
+                    splitBeforeAfter = splitMode,
+                    cropToFill = false,
+                    zOrderMediaOverlay = true,
+                    modifier = Modifier.fillMaxSize()
+                )
+
+                // Top-left compact controls: Close + Toggle Side Panel
+                Row(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .align(Alignment.TopStart)
+                        .systemBarsPadding()
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    Surface(
+                        color = Color.Black.copy(alpha = 0.72f),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.clickable { isFullscreen = false }
                     ) {
-                        Text(
-                            text = "${simulation.displayName} · ${if (useCustomPhoto && customPhotoBitmap != null) "Галерея" else selectedScene.titleRu}",
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold
-                        )
-                        TextButton(onClick = { isFullscreen = false }) {
-                            Text("Закрыть", color = Color.White)
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Close, contentDescription = "Закрыть", tint = Color.White, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Закрыть", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                            .clip(RoundedCornerShape(14.dp)),
-                        contentAlignment = Alignment.Center
+                    Surface(
+                        color = if (showSidePanel) MaterialTheme.colorScheme.primary.copy(alpha = 0.9f) else Color.Black.copy(alpha = 0.72f),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.clickable { showSidePanel = !showSidePanel }
                     ) {
-                        FujiGlShaderView(
-                            bitmap = activeBitmap,
-                            simulation = simulation,
-                            settings = settings,
-                            showBeforeOriginal = false,
-                            splitBeforeAfter = splitMode,
-                            cropToFill = false,
-                            modifier = Modifier.fillMaxSize()
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                Icons.Default.Tune,
+                                contentDescription = "Настройки",
+                                tint = if (showSidePanel) Color.Black else Color.White,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                "Настройки",
+                                color = if (showSidePanel) Color.Black else Color.White,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                }
+
+                // Compact right-hand side panel with all recipe settings
+                if (showSidePanel) {
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .systemBarsPadding()
+                            .padding(end = 10.dp, top = 56.dp, bottom = 12.dp)
+                            .width(214.dp),
+                        color = Color.Black.copy(alpha = 0.76f),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .padding(horizontal = 10.dp, vertical = 8.dp)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            val editable = onUpdateSettings != null
+                            // Film Simulation
+                            val sims = FilmSimulation.entries
+                            CompactFullscreenRow(
+                                label = "Плёнка",
+                                value = simulation.shortName,
+                                canStep = editable,
+                                onPrev = {
+                                    val idx = (sims.indexOf(simulation) - 1 + sims.size) % sims.size
+                                    onUpdateSettings?.invoke(sims[idx], settings)
+                                },
+                                onNext = {
+                                    val idx = (sims.indexOf(simulation) + 1) % sims.size
+                                    onUpdateSettings?.invoke(sims[idx], settings)
+                                }
+                            )
+                            // Dynamic Range
+                            val drs = DynamicRangeOption.entries
+                            val curDr = DynamicRangeOption.fromId(settings.dynamicRange)
+                            CompactFullscreenRow(
+                                label = "DR",
+                                value = curDr.jsonId,
+                                canStep = editable,
+                                onPrev = {
+                                    val idx = (drs.indexOf(curDr) - 1 + drs.size) % drs.size
+                                    onUpdateSettings?.invoke(simulation, settings.copy(dynamicRange = drs[idx].jsonId))
+                                },
+                                onNext = {
+                                    val idx = (drs.indexOf(curDr) + 1) % drs.size
+                                    onUpdateSettings?.invoke(simulation, settings.copy(dynamicRange = drs[idx].jsonId))
+                                }
+                            )
+                            // White Balance
+                            val wbs = WhiteBalanceMode.entries
+                            val curWb = WhiteBalanceMode.fromId(settings.whiteBalance)
+                            CompactFullscreenRow(
+                                label = "ББ",
+                                value = if (curWb == WhiteBalanceMode.COLOR_TEMP) "${settings.wbColorTemp}K" else curWb.displayName.take(9),
+                                canStep = editable,
+                                onPrev = {
+                                    val idx = (wbs.indexOf(curWb) - 1 + wbs.size) % wbs.size
+                                    onUpdateSettings?.invoke(simulation, settings.copy(whiteBalance = wbs[idx].jsonId))
+                                },
+                                onNext = {
+                                    val idx = (wbs.indexOf(curWb) + 1) % wbs.size
+                                    onUpdateSettings?.invoke(simulation, settings.copy(whiteBalance = wbs[idx].jsonId))
+                                }
+                            )
+                            CompactFullscreenRow(
+                                label = "ББ R",
+                                value = settings.formatSigned(settings.wbShiftR),
+                                canStep = editable,
+                                onPrev = { onUpdateSettings?.invoke(simulation, settings.copy(wbShiftR = (settings.wbShiftR - 1).coerceIn(-9, 9))) },
+                                onNext = { onUpdateSettings?.invoke(simulation, settings.copy(wbShiftR = (settings.wbShiftR + 1).coerceIn(-9, 9))) }
+                            )
+                            CompactFullscreenRow(
+                                label = "ББ B",
+                                value = settings.formatSigned(settings.wbShiftB),
+                                canStep = editable,
+                                onPrev = { onUpdateSettings?.invoke(simulation, settings.copy(wbShiftB = (settings.wbShiftB - 1).coerceIn(-9, 9))) },
+                                onNext = { onUpdateSettings?.invoke(simulation, settings.copy(wbShiftB = (settings.wbShiftB + 1).coerceIn(-9, 9))) }
+                            )
+                            CompactFullscreenRow(
+                                label = "Света",
+                                value = settings.formatSignedFloat(settings.highlight),
+                                canStep = editable,
+                                onPrev = { onUpdateSettings?.invoke(simulation, settings.copy(highlight = (settings.highlight - 0.5f).coerceIn(-2f, 4f))) },
+                                onNext = { onUpdateSettings?.invoke(simulation, settings.copy(highlight = (settings.highlight + 0.5f).coerceIn(-2f, 4f))) }
+                            )
+                            CompactFullscreenRow(
+                                label = "Тени",
+                                value = settings.formatSignedFloat(settings.shadow),
+                                canStep = editable,
+                                onPrev = { onUpdateSettings?.invoke(simulation, settings.copy(shadow = (settings.shadow - 0.5f).coerceIn(-2f, 4f))) },
+                                onNext = { onUpdateSettings?.invoke(simulation, settings.copy(shadow = (settings.shadow + 0.5f).coerceIn(-2f, 4f))) }
+                            )
+                            if (simulation.isMonochrome) {
+                                if (simulation.supportsMonoToning) {
+                                    CompactFullscreenRow(
+                                        label = "Тон Т/Х",
+                                        value = settings.formatSigned(settings.monoWc),
+                                        canStep = editable,
+                                        onPrev = { onUpdateSettings?.invoke(simulation, settings.copy(monoWc = (settings.monoWc - 1).coerceIn(-18, 18))) },
+                                        onNext = { onUpdateSettings?.invoke(simulation, settings.copy(monoWc = (settings.monoWc + 1).coerceIn(-18, 18))) }
+                                    )
+                                    CompactFullscreenRow(
+                                        label = "Тон П/З",
+                                        value = settings.formatSigned(settings.monoMg),
+                                        canStep = editable,
+                                        onPrev = { onUpdateSettings?.invoke(simulation, settings.copy(monoMg = (settings.monoMg - 1).coerceIn(-18, 18))) },
+                                        onNext = { onUpdateSettings?.invoke(simulation, settings.copy(monoMg = (settings.monoMg + 1).coerceIn(-18, 18))) }
+                                    )
+                                }
+                            } else {
+                                CompactFullscreenRow(
+                                    label = "Цвет",
+                                    value = settings.formatSigned(settings.color),
+                                    canStep = editable,
+                                    onPrev = { onUpdateSettings?.invoke(simulation, settings.copy(color = (settings.color - 1).coerceIn(-4, 4))) },
+                                    onNext = { onUpdateSettings?.invoke(simulation, settings.copy(color = (settings.color + 1).coerceIn(-4, 4))) }
+                                )
+                            }
+                            CompactFullscreenRow(
+                                label = "Резкость",
+                                value = settings.formatSigned(settings.sharpness),
+                                canStep = editable,
+                                onPrev = { onUpdateSettings?.invoke(simulation, settings.copy(sharpness = (settings.sharpness - 1).coerceIn(-4, 4))) },
+                                onNext = { onUpdateSettings?.invoke(simulation, settings.copy(sharpness = (settings.sharpness + 1).coerceIn(-4, 4))) }
+                            )
+                            CompactFullscreenRow(
+                                label = "Чёткость",
+                                value = settings.formatSigned(settings.clarity),
+                                canStep = editable,
+                                onPrev = { onUpdateSettings?.invoke(simulation, settings.copy(clarity = (settings.clarity - 1).coerceIn(-5, 5))) },
+                                onNext = { onUpdateSettings?.invoke(simulation, settings.copy(clarity = (settings.clarity + 1).coerceIn(-5, 5))) }
+                            )
+                            CompactFullscreenRow(
+                                label = "Шумодав",
+                                value = settings.formatSigned(settings.highIsoNr),
+                                canStep = editable,
+                                onPrev = { onUpdateSettings?.invoke(simulation, settings.copy(highIsoNr = (settings.highIsoNr - 1).coerceIn(-4, 4))) },
+                                onNext = { onUpdateSettings?.invoke(simulation, settings.copy(highIsoNr = (settings.highIsoNr + 1).coerceIn(-4, 4))) }
+                            )
+                            val grains = GrainEffectOption.entries
+                            val curGrain = GrainEffectOption.fromId(settings.grainEffect)
+                            CompactFullscreenRow(
+                                label = "Зерно",
+                                value = curGrain.displayName.take(9),
+                                canStep = editable,
+                                onPrev = {
+                                    val idx = (grains.indexOf(curGrain) - 1 + grains.size) % grains.size
+                                    onUpdateSettings?.invoke(simulation, settings.copy(grainEffect = grains[idx].jsonId))
+                                },
+                                onNext = {
+                                    val idx = (grains.indexOf(curGrain) + 1) % grains.size
+                                    onUpdateSettings?.invoke(simulation, settings.copy(grainEffect = grains[idx].jsonId))
+                                }
+                            )
+                            val ccs = ColorChromeLevel.entries
+                            val curCc = ColorChromeLevel.fromId(settings.colorChromeEffect)
+                            CompactFullscreenRow(
+                                label = "CC Effect",
+                                value = curCc.displayName,
+                                canStep = editable,
+                                onPrev = {
+                                    val idx = (ccs.indexOf(curCc) - 1 + ccs.size) % ccs.size
+                                    onUpdateSettings?.invoke(simulation, settings.copy(colorChromeEffect = ccs[idx].jsonId))
+                                },
+                                onNext = {
+                                    val idx = (ccs.indexOf(curCc) + 1) % ccs.size
+                                    onUpdateSettings?.invoke(simulation, settings.copy(colorChromeEffect = ccs[idx].jsonId))
+                                }
+                            )
+                            val curCcb = ColorChromeLevel.fromId(settings.colorChromeFxBlue)
+                            CompactFullscreenRow(
+                                label = "FX Blue",
+                                value = curCcb.displayName,
+                                canStep = editable,
+                                onPrev = {
+                                    val idx = (ccs.indexOf(curCcb) - 1 + ccs.size) % ccs.size
+                                    onUpdateSettings?.invoke(simulation, settings.copy(colorChromeFxBlue = ccs[idx].jsonId))
+                                },
+                                onNext = {
+                                    val idx = (ccs.indexOf(curCcb) + 1) % ccs.size
+                                    onUpdateSettings?.invoke(simulation, settings.copy(colorChromeFxBlue = ccs[idx].jsonId))
+                                }
+                            )
+                        }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun CompactFullscreenRow(
+    label: String,
+    value: String,
+    canStep: Boolean,
+    onPrev: () -> Unit,
+    onNext: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            color = Color(0xFFB8BEC8),
+            fontSize = 11.sp,
+            modifier = Modifier.width(60.dp),
+            maxLines = 1
+        )
+        if (canStep) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Surface(
+                    color = Color.White.copy(alpha = 0.14f),
+                    shape = RoundedCornerShape(5.dp),
+                    modifier = Modifier.clickable { onPrev() }
+                ) {
+                    Text("‹", color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp))
+                }
+                Text(
+                    text = value,
+                    color = Color.White,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1
+                )
+                Surface(
+                    color = Color.White.copy(alpha = 0.14f),
+                    shape = RoundedCornerShape(5.dp),
+                    modifier = Modifier.clickable { onNext() }
+                ) {
+                    Text("›", color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp))
+                }
+            }
+        } else {
+            Text(
+                text = value,
+                color = Color.White,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1
+            )
         }
     }
 }

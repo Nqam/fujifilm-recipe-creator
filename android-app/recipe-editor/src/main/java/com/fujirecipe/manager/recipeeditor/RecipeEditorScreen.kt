@@ -183,6 +183,9 @@ fun RecipeEditorScreen(
             comparisonCandidates = allRecipesForBaseOrCompare,
             customPhotoUri = customPhotoUri,
             onCustomPhotoSelected = onCustomPhotoSelected,
+            onUpdateSettings = { newSim, newSettings ->
+                pushUndoAndApply(newSim, newSettings)
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(0.50f)
