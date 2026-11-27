@@ -1,0 +1,39 @@
+{
+    "id":  "fuji-pop-black-white-infrared",
+    "name":  "Black \u0026 White Infrared",
+    "description":  "Популярный плёночный рецепт на базе ACROS +R (Ritchie Roesch)",
+    "camera_models":  [
+                          "Fujifilm X-M5"
+                      ],
+    "category":  "black-and-white",
+    "tags":  [
+                 "black-and-white",
+                 "acros-r",
+                 "popular"
+             ],
+    "author":  "Ritchie Roesch",
+    "version":  1,
+    "simulation":  "ACROS_R",
+    "settings":  {
+                     "dynamic_range":  "DR200",
+                     "d_range_priority":  "OFF",
+                     "white_balance":  "AUTO",
+                     "wb_color_temp":  5500,
+                     "wb_shift_r":  -5,
+                     "wb_shift_b":  9,
+                     "highlight":  4,
+                     "shadow":  3,
+                     "color":  0,
+                     "sharpness":  -4,
+                     "high_iso_nr":  -4,
+                     "clarity":  5,
+                     "grain_effect":  "OFF",
+                     "color_chrome_effect":  "OFF",
+                     "color_chrome_fx_blue":  "OFF",
+                     "mono_wc":  0,
+                     "mono_mg":  0
+                 },
+    "preview":  "assets/recipe-previews/ilford-acros-bw.jpg",
+    "created_at":  "2026-11-27",
+    "updated_at":  "2026-11-27"
+}

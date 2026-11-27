@@ -1,6 +1,7 @@
 package com.fujirecipe.manager.localstorage.repository
 
 import android.content.Context
+import com.fujirecipe.manager.localstorage.db.DeletedRecipeEntity
 import com.fujirecipe.manager.localstorage.db.RecipeDao
 import com.fujirecipe.manager.localstorage.db.RecipeEntity
 import com.fujirecipe.manager.localstorage.db.RecipeVersionEntity
@@ -41,6 +42,13 @@ class RecipeRepository(
 
     val slotBackupsFlow: Flow<List<SlotBackupEntity>> = dao.observeSlotBackups()
     val transferHistoryFlow: Flow<List<TransferHistoryEntity>> = dao.observeTransferHistory()
+    val deletedRecipesFlow: Flow<List<Pair<Recipe, Long>>> = dao.observeDeletedRecipes().map { list ->
+        list.mapNotNull { entry ->
+            RecipeValidator.decodeAndMigrateJson(entry.recipeJson).getOrNull()?.let { recipe ->
+                recipe to entry.deletedAtTimestamp
+            }
+        }
+    }
 
     /**
      * Ensures built-in offline recipes from assets/recipes/index.json are seeded into Room on first launch.
@@ -134,7 +142,36 @@ class RecipeRepository(
     }
 
     suspend fun deleteUserRecipe(recipeId: String) = withContext(Dispatchers.IO) {
+        val entity = dao.getRecipeById(recipeId)
+        val domain = entity?.takeIf { it.isUserCreated }?.toDomainOrNull()
+        if (domain != null) {
+            dao.insertDeletedRecipe(
+                DeletedRecipeEntity(
+                    id = domain.id,
+                    recipeJson = RecipeValidator.encodeToJson(domain),
+                    deletedAtTimestamp = System.currentTimeMillis()
+                )
+            )
+            dao.trimDeletedRecipesTo10()
+        }
         dao.deleteUserRecipe(recipeId)
+    }
+
+    suspend fun restoreDeletedRecipe(recipeId: String): Result<Recipe> = withContext(Dispatchers.IO) {
+        val entry = dao.getDeletedRecipeById(recipeId)
+            ?: return@withContext Result.failure(IllegalStateException("Рецепт не найден в корзине"))
+        RecipeValidator.decodeAndMigrateJson(entry.recipeJson).map { restored ->
+            val saved = saveUserRecipe(
+                restored.copy(isUserCreated = true),
+                "Восстановлен из корзины"
+            )
+            dao.removeDeletedRecipe(recipeId)
+            saved
+        }
+    }
+
+    suspend fun permanentlyDeleteFromTrash(recipeId: String) = withContext(Dispatchers.IO) {
+        dao.removeDeletedRecipe(recipeId)
     }
 
     suspend fun getVersionHistory(recipeId: String): List<RecipeVersionEntity> =
@@ -213,6 +250,7 @@ class RecipeRepository(
     ): Long = withContext(Dispatchers.IO) {
         val rawMapStr = json.encodeToString(rawProperties.mapKeys { "0x%04X".format(it.key) })
         val settingsStr = json.encodeToString(decodedSettings)
+        dao.deleteSlotBackupsForSlot(slotNumber)
         dao.insertSlotBackup(
             SlotBackupEntity(
                 slotNumber = slotNumber,
@@ -252,6 +290,7 @@ class RecipeRepository(
                 timestamp = System.currentTimeMillis()
             )
         )
+        dao.trimTransferHistoryTo10()
     }
 
     fun getDownloadedPreviewsDir(): File =

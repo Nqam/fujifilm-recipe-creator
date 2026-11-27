@@ -1,0 +1,39 @@
+{
+    "id":  "fuji-pop-kodacolor-ii-126",
+    "name":  "Kodacolor II 126",
+    "description":  "Популярный плёночный рецепт на базе CLASSIC CHROME (Ritchie Roesch)",
+    "camera_models":  [
+                          "Fujifilm X-M5"
+                      ],
+    "category":  "color",
+    "tags":  [
+                 "color",
+                 "classic-chrome",
+                 "popular"
+             ],
+    "author":  "Ritchie Roesch",
+    "version":  1,
+    "simulation":  "CLASSIC_CHROME",
+    "settings":  {
+                     "dynamic_range":  "DR200",
+                     "d_range_priority":  "OFF",
+                     "white_balance":  "AUTO",
+                     "wb_color_temp":  5500,
+                     "wb_shift_r":  6,
+                     "wb_shift_b":  3,
+                     "highlight":  -1,
+                     "shadow":  3,
+                     "color":  -4,
+                     "sharpness":  -4,
+                     "high_iso_nr":  -4,
+                     "clarity":  0,
+                     "grain_effect":  "STRONG_LARGE",
+                     "color_chrome_effect":  "STRONG",
+                     "color_chrome_fx_blue":  "OFF",
+                     "mono_wc":  0,
+                     "mono_mg":  0
+                 },
+    "preview":  "assets/recipe-previews/reala-ace-natural.jpg",
+    "created_at":  "2026-11-27",
+    "updated_at":  "2026-11-27"
+}

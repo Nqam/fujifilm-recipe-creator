@@ -1,5 +1,7 @@
 package com.fujirecipe.manager.recipelibrary
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,13 +28,16 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Upload
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -79,11 +85,14 @@ enum class LibrarySortOrder(val label: String) {
 fun RecipeLibraryScreen(
     recipes: List<Recipe>,
     onlyUserRecipes: Boolean = false,
+    deletedRecipes: List<Pair<Recipe, Long>> = emptyList(),
     onToggleFavorite: (Recipe) -> Unit,
     onOpenInEditor: (Recipe) -> Unit,
     onDuplicateRecipe: (Recipe) -> Unit,
     onTransferToCamera: (Recipe) -> Unit,
     onDeleteUserRecipe: ((Recipe) -> Unit)? = null,
+    onRestoreDeletedRecipe: ((Recipe) -> Unit)? = null,
+    onPermanentlyDeleteRecipe: ((Recipe) -> Unit)? = null,
     onExportJson: ((Recipe) -> Unit)? = null,
     onImportJsonClick: (() -> Unit)? = null
 ) {
@@ -93,12 +102,21 @@ fun RecipeLibraryScreen(
     var selectedColorTemp by remember { mutableStateOf<String?>(null) }
     var selectedStyle by remember { mutableStateOf<String?>(null) }
     var onlyFavoritesFilter by remember { mutableStateOf(false) }
+    var showTrash by remember { mutableStateOf(false) }
     var sortOrder by remember { mutableStateOf(LibrarySortOrder.POPULARITY) }
     var showAdvancedFilters by remember { mutableStateOf(false) }
     var detailedRecipe by remember { mutableStateOf<Recipe?>(null) }
+    var recipePendingDelete by remember { mutableStateOf<Recipe?>(null) }
 
     val currentDetailed = detailedRecipe?.let { det ->
         recipes.firstOrNull { it.id == det.id } ?: det
+    }
+
+    BackHandler(enabled = currentDetailed != null) {
+        detailedRecipe = null
+    }
+    BackHandler(enabled = currentDetailed == null && showTrash) {
+        showTrash = false
     }
 
     if (currentDetailed != null) {
@@ -170,7 +188,8 @@ fun RecipeLibraryScreen(
                         .fillMaxWidth()
                         .height(44.dp),
                     shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surface
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Row(
                         modifier = Modifier
@@ -248,25 +267,48 @@ fun RecipeLibraryScreen(
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     item {
                         FilterChip(
-                            selected = selectedCategory == null && !onlyFavoritesFilter,
+                            selected = !showTrash && selectedCategory == null && !onlyFavoritesFilter,
                             onClick = {
+                                showTrash = false
                                 selectedCategory = null
                                 onlyFavoritesFilter = false
                             },
                             label = { Text("Все", fontSize = 12.sp) }
                         )
                     }
+                    if (onlyUserRecipes) {
+                        item {
+                            FilterChip(
+                                selected = showTrash,
+                                onClick = { showTrash = !showTrash },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Default.DeleteOutline,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                },
+                                label = { Text("Корзина (${deletedRecipes.size})", fontSize = 12.sp) }
+                            )
+                        }
+                    }
                     item {
                         FilterChip(
-                            selected = onlyFavoritesFilter,
-                            onClick = { onlyFavoritesFilter = !onlyFavoritesFilter },
+                            selected = !showTrash && onlyFavoritesFilter,
+                            onClick = {
+                                showTrash = false
+                                onlyFavoritesFilter = !onlyFavoritesFilter
+                            },
                             label = { Text("★ Избранное", fontSize = 12.sp) }
                         )
                     }
                     items(RecipeCategory.entries) { cat ->
                         FilterChip(
-                            selected = selectedCategory == cat,
-                            onClick = { selectedCategory = if (selectedCategory == cat) null else cat },
+                            selected = !showTrash && selectedCategory == cat,
+                            onClick = {
+                                showTrash = false
+                                selectedCategory = if (selectedCategory == cat) null else cat
+                            },
                             label = { Text(cat.titleRu, fontSize = 12.sp) }
                         )
                     }
@@ -330,7 +372,80 @@ fun RecipeLibraryScreen(
             }
         }
 
-        if (filteredRecipes.isEmpty()) {
+        if (showTrash && onlyUserRecipes) {
+            if (deletedRecipes.isEmpty()) {
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text("Корзина пуста", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                "Здесь хранятся последние 10 удалённых рецептов.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            } else {
+                items(deletedRecipes, key = { "trash-${it.first.id}" }) { (deletedRecipe, _) ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(deletedRecipe.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(
+                                    deletedRecipe.settings.shortSummary(deletedRecipe.filmSimulationEnum),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                OutlinedButton(
+                                    onClick = { onRestoreDeletedRecipe?.invoke(deletedRecipe) },
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                                    modifier = Modifier.height(32.dp)
+                                ) {
+                                    Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(14.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Вернуть", fontSize = 11.sp)
+                                }
+                                TextButton(
+                                    onClick = { onPermanentlyDeleteRecipe?.invoke(deletedRecipe) },
+                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                                    modifier = Modifier.height(32.dp)
+                                ) {
+                                    Text("Стереть", fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } else if (filteredRecipes.isEmpty()) {
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -369,12 +484,38 @@ fun RecipeLibraryScreen(
                     },
                     onTransferToCamera = { onTransferToCamera(recipe) },
                     onDelete = if (recipe.isUserCreated && onDeleteUserRecipe != null) {
-                        { onDeleteUserRecipe(recipe) }
+                        { recipePendingDelete = recipe }
                     } else null,
                     onExportJson = onExportJson?.let { fn -> { fn(recipe) } }
                 )
             }
         }
+    }
+
+    val pendingDelete = recipePendingDelete
+    if (pendingDelete != null) {
+        AlertDialog(
+            onDismissRequest = { recipePendingDelete = null },
+            title = { Text("Удалить рецепт?") },
+            text = {
+                Text("Рецепт «${pendingDelete.name}» будет перемещён в корзину. В корзине хранятся последние 10 удалённых рецептов.")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        recipePendingDelete = null
+                        onDeleteUserRecipe?.invoke(pendingDelete)
+                    }
+                ) {
+                    Text("Удалить")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { recipePendingDelete = null }) {
+                    Text("Отмена")
+                }
+            }
+        )
     }
 }
 
@@ -400,7 +541,7 @@ fun CompactRecipeCard(
         else -> TestSceneType.STREET
     }
     val previewBitmap = remember(recipe.preview) {
-        PreviewBitmapLoader.loadBitmap(context, recipe.preview, fallbackScene)
+        PreviewBitmapLoader.loadBitmap(context, recipe.preview, fallbackScene, maxDimension = 360)
     }
 
     Card(
@@ -408,7 +549,8 @@ fun CompactRecipeCard(
             .fillMaxWidth()
             .clickable { onViewDetails() },
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(
             modifier = Modifier
@@ -417,16 +559,17 @@ fun CompactRecipeCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Compact Square/Vertical Sample Preview
+            // Exact 3:2 Sample Preview matching 1200x800 photos without distortion
             Box(
                 modifier = Modifier
-                    .size(width = 104.dp, height = 104.dp)
+                    .size(width = 120.dp, height = 80.dp)
                     .clip(RoundedCornerShape(10.dp))
             ) {
                 FujiGlShaderView(
                     bitmap = previewBitmap,
                     simulation = recipe.filmSimulationEnum,
                     settings = recipe.settings,
+                    cropToFill = true,
                     modifier = Modifier.fillMaxSize()
                 )
                 Surface(
@@ -580,7 +723,7 @@ fun RecipeDetailScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(210.dp)
+                    .aspectRatio(1.5f)
                     .clip(RoundedCornerShape(14.dp))
             ) {
                 FujiGlShaderView(

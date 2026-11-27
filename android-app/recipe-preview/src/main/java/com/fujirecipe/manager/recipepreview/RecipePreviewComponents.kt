@@ -12,6 +12,10 @@ import android.graphics.Shader
 import android.opengl.GLES20
 import android.opengl.GLSurfaceView
 import android.opengl.GLUtils
+import android.util.LruCache
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -91,39 +95,71 @@ enum class TestSceneType(val id: String, val titleRu: String, val assetFile: Str
  * photographic test scene bitmap so offline mode always renders crisp visuals.
  */
 object PreviewBitmapLoader {
-    private val cache = mutableMapOf<String, Bitmap>()
+    private val maxCacheKb: Int = minOf(
+        24 * 1024,
+        (Runtime.getRuntime().maxMemory() / 1024L / 8L).toInt().coerceAtLeast(4096)
+    )
+    private val cache = object : LruCache<String, Bitmap>(maxCacheKb) {
+        override fun sizeOf(key: String, value: Bitmap): Int =
+            (value.allocationByteCount / 1024).coerceAtLeast(1)
+    }
 
-    fun loadBitmap(context: Context, assetOrPath: String, fallbackScene: TestSceneType = TestSceneType.STREET): Bitmap {
-        cache[assetOrPath]?.let { if (!it.isRecycled) return it }
+    fun loadBitmap(
+        context: Context,
+        assetOrPath: String,
+        fallbackScene: TestSceneType = TestSceneType.STREET,
+        maxDimension: Int = 1024
+    ): Bitmap {
+        val cacheKey = "$assetOrPath#$maxDimension"
+        cache.get(cacheKey)?.let { if (!it.isRecycled) return it }
 
         // 1. Bundled real photographs shipped inside the APK (always preferred)
-        loadFromAssets(context, assetOrPath)?.let {
-            cache[assetOrPath] = it
+        loadFromAssets(context, assetOrPath, maxDimension)?.let {
+            cache.put(cacheKey, it)
             return it
         }
 
         // 2. Downloaded synced previews dir
         val syncedFile = File(context.filesDir, "synced_previews/${File(assetOrPath).name}")
         if (syncedFile.exists()) {
-            BitmapFactory.decodeFile(syncedFile.absolutePath)?.let {
-                cache[assetOrPath] = it
+            decodeSampledFile(syncedFile.absolutePath, maxDimension)?.let {
+                cache.put(cacheKey, it)
                 return it
             }
         }
 
         // 2b. Real photo of the matching test scene
-        loadFromAssets(context, fallbackScene.assetFile)?.let {
-            cache[assetOrPath] = it
+        loadFromAssets(context, fallbackScene.assetFile, maxDimension)?.let {
+            cache.put(cacheKey, it)
             return it
         }
 
         // 3. Generate rich photographic reference scene
         val generated = generatePhotographicScene(fallbackScene, assetOrPath.hashCode())
-        cache[assetOrPath] = generated
+        cache.put(cacheKey, generated)
         return generated
     }
 
-    private fun loadFromAssets(context: Context, assetOrPath: String): Bitmap? {
+    private fun calculateInSampleSize(width: Int, height: Int, maxDim: Int): Int {
+        var inSampleSize = 1
+        while ((width / inSampleSize) > maxDim * 2 || (height / inSampleSize) > maxDim * 2) {
+            inSampleSize *= 2
+        }
+        return inSampleSize
+    }
+
+    private fun decodeSampledFile(path: String, maxDim: Int): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(path, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        val opts = BitmapFactory.Options().apply {
+            inSampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, maxDim)
+            inPreferredConfig = Bitmap.Config.ARGB_8888
+        }
+        return BitmapFactory.decodeFile(path, opts)
+    }
+
+    private fun loadFromAssets(context: Context, assetOrPath: String, maxDim: Int): Bitmap? {
         val cleanAsset = assetOrPath.removePrefix("/")
         val candidates = listOf(
             cleanAsset,
@@ -133,7 +169,14 @@ object PreviewBitmapLoader {
         )
         for (cand in candidates) {
             val bmp = runCatching {
-                context.assets.open(cand).use { BitmapFactory.decodeStream(it) }
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                context.assets.open(cand).use { BitmapFactory.decodeStream(it, null, bounds) }
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
+                val opts = BitmapFactory.Options().apply {
+                    inSampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, maxDim)
+                    inPreferredConfig = Bitmap.Config.ARGB_8888
+                }
+                context.assets.open(cand).use { BitmapFactory.decodeStream(it, null, opts) }
             }.getOrNull()
             if (bmp != null) return bmp
         }
@@ -271,11 +314,33 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
     @Volatile var settings: RecipeSettings = RecipeSettings()
     @Volatile var showBeforeOriginal: Boolean = false
     @Volatile var splitBeforeAfter: Boolean = false
+    @Volatile var cropToFill: Boolean = false
 
     private var programId = 0
     private var textureId = 0
+    private var viewWidth = 1
+    private var viewHeight = 1
     private lateinit var vertexBuffer: FloatBuffer
     private lateinit var texBuffer: FloatBuffer
+
+    // Cached GL locations to avoid per-frame lookup overhead
+    private var aPosLoc = -1
+    private var aTexLoc = -1
+    private var uTextureLoc = -1
+    private var uBypassLoc = -1
+    private var uSplitModeLoc = -1
+    private var uIsMonoLoc = -1
+    private var uSaturationLoc = -1
+    private var uContrastLoc = -1
+    private var uWbGainLoc = -1
+    private var uHighlightLoc = -1
+    private var uShadowLoc = -1
+    private var uClarityLoc = -1
+    private var uColorChromeLoc = -1
+    private var uColorChromeBlueLoc = -1
+    private var uGrainAmountLoc = -1
+    private var uGrainScaleLoc = -1
+    private var uMonoShiftLoc = -1
 
     private val vertices = floatArrayOf(
         -1f, -1f,
@@ -291,7 +356,7 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
     )
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
-        GLES20.glClearColor(0.08f, 0.08f, 0.09f, 1f)
+        GLES20.glClearColor(0.04f, 0.04f, 0.05f, 1f)
         vertexBuffer = ByteBuffer.allocateDirect(vertices.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer().apply {
             put(vertices)
             position(0)
@@ -301,6 +366,24 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
             position(0)
         }
         programId = createProgram(VERTEX_SHADER, FRAGMENT_SHADER)
+        aPosLoc = GLES20.glGetAttribLocation(programId, "aPosition")
+        aTexLoc = GLES20.glGetAttribLocation(programId, "aTexCoord")
+        uTextureLoc = GLES20.glGetUniformLocation(programId, "uTexture")
+        uBypassLoc = GLES20.glGetUniformLocation(programId, "uBypass")
+        uSplitModeLoc = GLES20.glGetUniformLocation(programId, "uSplitMode")
+        uIsMonoLoc = GLES20.glGetUniformLocation(programId, "uIsMono")
+        uSaturationLoc = GLES20.glGetUniformLocation(programId, "uSaturation")
+        uContrastLoc = GLES20.glGetUniformLocation(programId, "uContrast")
+        uWbGainLoc = GLES20.glGetUniformLocation(programId, "uWbGain")
+        uHighlightLoc = GLES20.glGetUniformLocation(programId, "uHighlight")
+        uShadowLoc = GLES20.glGetUniformLocation(programId, "uShadow")
+        uClarityLoc = GLES20.glGetUniformLocation(programId, "uClarity")
+        uColorChromeLoc = GLES20.glGetUniformLocation(programId, "uColorChrome")
+        uColorChromeBlueLoc = GLES20.glGetUniformLocation(programId, "uColorChromeBlue")
+        uGrainAmountLoc = GLES20.glGetUniformLocation(programId, "uGrainAmount")
+        uGrainScaleLoc = GLES20.glGetUniformLocation(programId, "uGrainScale")
+        uMonoShiftLoc = GLES20.glGetUniformLocation(programId, "uMonoShift")
+
         val texIds = IntArray(1)
         GLES20.glGenTextures(1, texIds, 0)
         textureId = texIds[0]
@@ -308,13 +391,44 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
     }
 
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
-        GLES20.glViewport(0, 0, width, height)
+        viewWidth = width.coerceAtLeast(1)
+        viewHeight = height.coerceAtLeast(1)
+        GLES20.glViewport(0, 0, viewWidth, viewHeight)
+    }
+
+    private fun updateAspectQuad(bmpWidth: Int, bmpHeight: Int) {
+        val viewAspect = viewWidth.toFloat() / viewHeight.toFloat()
+        val bmpAspect = bmpWidth.toFloat() / bmpHeight.coerceAtLeast(1).toFloat()
+        var scaleX = 1f
+        var scaleY = 1f
+        if (cropToFill) {
+            if (bmpAspect > viewAspect) {
+                scaleX = bmpAspect / viewAspect
+            } else {
+                scaleY = viewAspect / bmpAspect
+            }
+        } else {
+            if (bmpAspect > viewAspect) {
+                scaleY = viewAspect / bmpAspect
+            } else {
+                scaleX = bmpAspect / viewAspect
+            }
+        }
+        vertices[0] = -scaleX; vertices[1] = -scaleY
+        vertices[2] =  scaleX; vertices[3] = -scaleY
+        vertices[4] = -scaleX; vertices[5] =  scaleY
+        vertices[6] =  scaleX; vertices[7] =  scaleY
+        vertexBuffer.position(0)
+        vertexBuffer.put(vertices)
+        vertexBuffer.position(0)
     }
 
     override fun onDrawFrame(gl: GL10?) {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
         val bmp = bitmap ?: return
         if (bmp.isRecycled) return
+
+        updateAspectQuad(bmp.width, bmp.height)
 
         if (bitmapDirty) {
             GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textureId)
@@ -328,16 +442,14 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
 
         GLES20.glUseProgram(programId)
 
-        val aPos = GLES20.glGetAttribLocation(programId, "aPosition")
-        val aTex = GLES20.glGetAttribLocation(programId, "aTexCoord")
-        GLES20.glEnableVertexAttribArray(aPos)
-        GLES20.glVertexAttribPointer(aPos, 2, GLES20.GL_FLOAT, false, 0, vertexBuffer)
-        GLES20.glEnableVertexAttribArray(aTex)
-        GLES20.glVertexAttribPointer(aTex, 2, GLES20.GL_FLOAT, false, 0, texBuffer)
+        GLES20.glEnableVertexAttribArray(aPosLoc)
+        GLES20.glVertexAttribPointer(aPosLoc, 2, GLES20.GL_FLOAT, false, 0, vertexBuffer)
+        GLES20.glEnableVertexAttribArray(aTexLoc)
+        GLES20.glVertexAttribPointer(aTexLoc, 2, GLES20.GL_FLOAT, false, 0, texBuffer)
 
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textureId)
-        GLES20.glUniform1i(GLES20.glGetUniformLocation(programId, "uTexture"), 0)
+        GLES20.glUniform1i(uTextureLoc, 0)
 
         val sim = simulation
         val s = settings
@@ -378,26 +490,26 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
         }
         val grainScale = if (grainOpt.size == "LARGE") 160f else 310f
 
-        GLES20.glUniform1i(GLES20.glGetUniformLocation(programId, "uBypass"), if (showBeforeOriginal) 1 else 0)
-        GLES20.glUniform1i(GLES20.glGetUniformLocation(programId, "uSplitMode"), if (splitBeforeAfter) 1 else 0)
-        GLES20.glUniform1i(GLES20.glGetUniformLocation(programId, "uIsMono"), if (sim.isMonochrome) 1 else 0)
-        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uSaturation"), colorFactor)
-        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uContrast"), baseContrast)
-        GLES20.glUniform3f(GLES20.glGetUniformLocation(programId, "uWbGain"), gainR, gainG, gainB)
-        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uHighlight"), s.highlight)
-        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uShadow"), s.shadow)
-        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uClarity"), s.clarity + s.sharpness * 0.35f)
-        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uColorChrome"), ccLevel)
-        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uColorChromeBlue"), ccBlueLevel)
-        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uGrainAmount"), grainAmount)
-        GLES20.glUniform1f(GLES20.glGetUniformLocation(programId, "uGrainScale"), grainScale)
+        GLES20.glUniform1i(uBypassLoc, if (showBeforeOriginal) 1 else 0)
+        GLES20.glUniform1i(uSplitModeLoc, if (splitBeforeAfter) 1 else 0)
+        GLES20.glUniform1i(uIsMonoLoc, if (sim.isMonochrome) 1 else 0)
+        GLES20.glUniform1f(uSaturationLoc, colorFactor)
+        GLES20.glUniform1f(uContrastLoc, baseContrast)
+        GLES20.glUniform3f(uWbGainLoc, gainR, gainG, gainB)
+        GLES20.glUniform1f(uHighlightLoc, s.highlight)
+        GLES20.glUniform1f(uShadowLoc, s.shadow)
+        GLES20.glUniform1f(uClarityLoc, s.clarity + s.sharpness * 0.35f)
+        GLES20.glUniform1f(uColorChromeLoc, ccLevel)
+        GLES20.glUniform1f(uColorChromeBlueLoc, ccBlueLevel)
+        GLES20.glUniform1f(uGrainAmountLoc, grainAmount)
+        GLES20.glUniform1f(uGrainScaleLoc, grainScale)
         val monoWc = if (sim == FilmSimulation.SEPIA) 8f else s.monoWc.toFloat()
         val monoMg = if (sim == FilmSimulation.SEPIA) 2f else s.monoMg.toFloat()
-        GLES20.glUniform2f(GLES20.glGetUniformLocation(programId, "uMonoShift"), monoWc * 0.008f, monoMg * 0.008f)
+        GLES20.glUniform2f(uMonoShiftLoc, monoWc * 0.008f, monoMg * 0.008f)
 
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
-        GLES20.glDisableVertexAttribArray(aPos)
-        GLES20.glDisableVertexAttribArray(aTex)
+        GLES20.glDisableVertexAttribArray(aPosLoc)
+        GLES20.glDisableVertexAttribArray(aTexLoc)
     }
 
     private fun filmSimParameters(sim: FilmSimulation): FloatArray = when (sim) {
@@ -544,12 +656,14 @@ fun FujiGlShaderView(
     settings: RecipeSettings,
     showBeforeOriginal: Boolean = false,
     splitBeforeAfter: Boolean = false,
+    cropToFill: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val renderer = remember { FujiRecipeGlRenderer() }
     var glViewRef by remember { mutableStateOf<GLSurfaceView?>(null) }
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    LaunchedEffect(bitmap, simulation, settings, showBeforeOriginal, splitBeforeAfter) {
+    LaunchedEffect(bitmap, simulation, settings, showBeforeOriginal, splitBeforeAfter, cropToFill) {
         if (renderer.bitmap !== bitmap) {
             renderer.bitmap = bitmap
             renderer.bitmapDirty = true
@@ -558,11 +672,25 @@ fun FujiGlShaderView(
         renderer.settings = settings
         renderer.showBeforeOriginal = showBeforeOriginal
         renderer.splitBeforeAfter = splitBeforeAfter
+        renderer.cropToFill = cropToFill
         glViewRef?.requestRender()
     }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> glViewRef?.onPause()
+                Lifecycle.Event.ON_RESUME -> {
+                    glViewRef?.onResume()
+                    glViewRef?.requestRender()
+                }
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            glViewRef?.onPause()
             glViewRef = null
         }
     }
@@ -639,18 +767,27 @@ fun InteractiveRecipePreviewPanel(
                         modifier = Modifier.fillMaxSize()
                     )
                     if (splitMode) {
-                        Row(
+                        Box(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(6.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                                .align(Alignment.BottomStart)
+                                .padding(6.dp)
                         ) {
                             BadgePill("До")
+                        }
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(6.dp)
+                        ) {
                             BadgePill("После")
                         }
                     } else {
-                        Box(Modifier.padding(6.dp)) {
-                            BadgePill(if (showBeforeOnly) "Исходник" else simulation.shortName)
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .padding(6.dp)
+                        ) {
+                            BadgePill(simulation.shortName)
                         }
                     }
                 } else {
@@ -729,7 +866,7 @@ fun InteractiveRecipePreviewPanel(
                 }
             }
 
-            // Single compact control strip: 5 scenes + До/После + Оригинал
+            // Single compact control strip: До/После + 5 scenes
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -737,21 +874,8 @@ fun InteractiveRecipePreviewPanel(
                 item {
                     FilterChip(
                         selected = splitMode,
-                        onClick = {
-                            splitMode = !splitMode
-                            if (splitMode) showBeforeOnly = false
-                        },
+                        onClick = { splitMode = !splitMode },
                         label = { Text("До/После", fontSize = 11.sp) }
-                    )
-                }
-                item {
-                    FilterChip(
-                        selected = showBeforeOnly,
-                        onClick = {
-                            showBeforeOnly = !showBeforeOnly
-                            if (showBeforeOnly) splitMode = false
-                        },
-                        label = { Text("Оригинал", fontSize = 11.sp) }
                     )
                 }
                 items(TestSceneType.entries) { scene ->
@@ -819,7 +943,7 @@ fun InteractiveRecipePreviewPanel(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(16.dp),
-                    verticalArrangement = Arrangement.SpaceBetween
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -839,32 +963,17 @@ fun InteractiveRecipePreviewPanel(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f)
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(14.dp)),
+                        contentAlignment = Alignment.Center
                     ) {
                         FujiGlShaderView(
                             bitmap = sceneBitmap,
                             simulation = simulation,
                             settings = settings,
-                            showBeforeOriginal = showBeforeOnly,
+                            showBeforeOriginal = false,
                             splitBeforeAfter = splitMode,
+                            cropToFill = false,
                             modifier = Modifier.fillMaxSize()
-                        )
-                    }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly
-                    ) {
-                        FilterChip(
-                            selected = splitMode,
-                            onClick = { splitMode = !splitMode },
-                            label = { Text("Режим До / После") }
-                        )
-                        FilterChip(
-                            selected = showBeforeOnly,
-                            onClick = { showBeforeOnly = !showBeforeOnly },
-                            label = { Text(if (showBeforeOnly) "Показан оригинал" else "Показан рецепт") }
                         )
                     }
                 }

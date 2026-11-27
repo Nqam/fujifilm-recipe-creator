@@ -10,6 +10,8 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "recipes")
@@ -68,6 +70,13 @@ data class TransferHistoryEntity(
     val timestamp: Long
 )
 
+@Entity(tableName = "deleted_recipes")
+data class DeletedRecipeEntity(
+    @PrimaryKey val id: String,
+    val recipeJson: String,
+    val deletedAtTimestamp: Long
+)
+
 @Dao
 interface RecipeDao {
     @Query("SELECT * FROM recipes ORDER BY isFavorite DESC, popularity DESC, name ASC")
@@ -101,22 +110,44 @@ interface RecipeDao {
     @Query("SELECT * FROM recipe_versions WHERE recipeId = :recipeId ORDER BY savedAtTimestamp DESC")
     suspend fun getVersionHistory(recipeId: String): List<RecipeVersionEntity>
 
-    // Slot Backups
+    // Slot Backups (1 per slot C1..C4)
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSlotBackup(backup: SlotBackupEntity): Long
 
-    @Query("SELECT * FROM slot_backups ORDER BY createdAtTimestamp DESC LIMIT 20")
+    @Query("DELETE FROM slot_backups WHERE slotNumber = :slot")
+    suspend fun deleteSlotBackupsForSlot(slot: Int)
+
+    @Query("SELECT * FROM slot_backups ORDER BY slotNumber ASC, createdAtTimestamp DESC LIMIT 4")
     fun observeSlotBackups(): Flow<List<SlotBackupEntity>>
 
     @Query("SELECT * FROM slot_backups WHERE slotNumber = :slot ORDER BY createdAtTimestamp DESC LIMIT 1")
     suspend fun getLatestSlotBackup(slot: Int): SlotBackupEntity?
 
-    // Transfer History
+    // Transfer History (last 10)
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTransferHistory(entry: TransferHistoryEntity)
 
-    @Query("SELECT * FROM transfer_history ORDER BY timestamp DESC LIMIT 50")
+    @Query("DELETE FROM transfer_history WHERE transferId NOT IN (SELECT transferId FROM transfer_history ORDER BY timestamp DESC LIMIT 10)")
+    suspend fun trimTransferHistoryTo10()
+
+    @Query("SELECT * FROM transfer_history ORDER BY timestamp DESC LIMIT 10")
     fun observeTransferHistory(): Flow<List<TransferHistoryEntity>>
+
+    // Deleted Recipes Trash (last 10)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertDeletedRecipe(entry: DeletedRecipeEntity)
+
+    @Query("SELECT * FROM deleted_recipes ORDER BY deletedAtTimestamp DESC LIMIT 10")
+    fun observeDeletedRecipes(): Flow<List<DeletedRecipeEntity>>
+
+    @Query("SELECT * FROM deleted_recipes WHERE id = :id LIMIT 1")
+    suspend fun getDeletedRecipeById(id: String): DeletedRecipeEntity?
+
+    @Query("DELETE FROM deleted_recipes WHERE id = :id")
+    suspend fun removeDeletedRecipe(id: String)
+
+    @Query("DELETE FROM deleted_recipes WHERE id NOT IN (SELECT id FROM deleted_recipes ORDER BY deletedAtTimestamp DESC LIMIT 10)")
+    suspend fun trimDeletedRecipesTo10()
 }
 
 @Database(
@@ -124,9 +155,10 @@ interface RecipeDao {
         RecipeEntity::class,
         RecipeVersionEntity::class,
         SlotBackupEntity::class,
-        TransferHistoryEntity::class
+        TransferHistoryEntity::class,
+        DeletedRecipeEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class RecipeDatabase : RoomDatabase() {
@@ -136,13 +168,21 @@ abstract class RecipeDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: RecipeDatabase? = null
 
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `deleted_recipes` (`id` TEXT NOT NULL, `recipeJson` TEXT NOT NULL, `deletedAtTimestamp` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+            }
+        }
+
         fun getInstance(context: Context): RecipeDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     RecipeDatabase::class.java,
                     "fuji_recipe_manager.db"
-                ).fallbackToDestructiveMigration().build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2).fallbackToDestructiveMigration().build().also { INSTANCE = it }
             }
         }
     }

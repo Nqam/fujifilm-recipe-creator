@@ -1,0 +1,39 @@
+{
+    "id":  "fuji-pop-docu-classic-neg",
+    "name":  "Docu Classic Neg",
+    "description":  "Популярный плёночный рецепт на базе CLASSIC NEG (John Peltier)",
+    "camera_models":  [
+                          "Fujifilm X-M5"
+                      ],
+    "category":  "color",
+    "tags":  [
+                 "color",
+                 "classic-neg",
+                 "popular"
+             ],
+    "author":  "John Peltier",
+    "version":  1,
+    "simulation":  "CLASSIC_NEG",
+    "settings":  {
+                     "dynamic_range":  "AUTO",
+                     "d_range_priority":  "OFF",
+                     "white_balance":  "AUTO",
+                     "wb_color_temp":  5500,
+                     "wb_shift_r":  0,
+                     "wb_shift_b":  0,
+                     "highlight":  -1,
+                     "shadow":  0,
+                     "color":  -1,
+                     "sharpness":  0,
+                     "high_iso_nr":  -2,
+                     "clarity":  2,
+                     "grain_effect":  "OFF",
+                     "color_chrome_effect":  "WEAK",
+                     "color_chrome_fx_blue":  "OFF",
+                     "mono_wc":  0,
+                     "mono_mg":  0
+                 },
+    "preview":  "assets/recipe-previews/reala-ace-natural.jpg",
+    "created_at":  "2026-11-27",
+    "updated_at":  "2026-11-27"
+}

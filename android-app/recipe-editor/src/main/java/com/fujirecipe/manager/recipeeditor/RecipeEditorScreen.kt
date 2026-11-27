@@ -136,9 +136,9 @@ fun RecipeEditorScreen(
         }
     }
 
-    var expandFilmAndDr by remember { mutableStateOf(true) }
+    var expandFilmAndDr by remember { mutableStateOf(false) }
     var expandWhiteBalance by remember { mutableStateOf(false) }
-    var expandToneAndColor by remember { mutableStateOf(true) }
+    var expandToneAndColor by remember { mutableStateOf(false) }
     var expandGrainAndEffects by remember { mutableStateOf(false) }
     var expandMetadata by remember { mutableStateOf(false) }
 

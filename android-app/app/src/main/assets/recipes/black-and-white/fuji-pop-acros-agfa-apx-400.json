@@ -1,0 +1,39 @@
+{
+    "id":  "fuji-pop-acros-agfa-apx-400",
+    "name":  "Acros Agfa APX 400",
+    "description":  "Популярный плёночный рецепт на базе ACROS (Ritchie Roesch)",
+    "camera_models":  [
+                          "Fujifilm X-M5"
+                      ],
+    "category":  "black-and-white",
+    "tags":  [
+                 "black-and-white",
+                 "acros",
+                 "popular"
+             ],
+    "author":  "Ritchie Roesch",
+    "version":  1,
+    "simulation":  "ACROS",
+    "settings":  {
+                     "dynamic_range":  "DR400",
+                     "d_range_priority":  "OFF",
+                     "white_balance":  "AUTO",
+                     "wb_color_temp":  5500,
+                     "wb_shift_r":  1,
+                     "wb_shift_b":  0,
+                     "highlight":  -2,
+                     "shadow":  4,
+                     "color":  0,
+                     "sharpness":  4,
+                     "high_iso_nr":  -4,
+                     "clarity":  0,
+                     "grain_effect":  "WEAK_SMALL",
+                     "color_chrome_effect":  "STRONG",
+                     "color_chrome_fx_blue":  "OFF",
+                     "mono_wc":  0,
+                     "mono_mg":  0
+                 },
+    "preview":  "assets/recipe-previews/ilford-acros-bw.jpg",
+    "created_at":  "2026-11-27",
+    "updated_at":  "2026-11-27"
+}

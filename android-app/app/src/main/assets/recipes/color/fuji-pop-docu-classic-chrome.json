@@ -1,0 +1,39 @@
+{
+    "id":  "fuji-pop-docu-classic-chrome",
+    "name":  "Docu Classic Chrome",
+    "description":  "Популярный плёночный рецепт на базе CLASSIC CHROME (John Peltier)",
+    "camera_models":  [
+                          "Fujifilm X-M5"
+                      ],
+    "category":  "color",
+    "tags":  [
+                 "color",
+                 "classic-chrome",
+                 "popular"
+             ],
+    "author":  "John Peltier",
+    "version":  1,
+    "simulation":  "CLASSIC_CHROME",
+    "settings":  {
+                     "dynamic_range":  "AUTO",
+                     "d_range_priority":  "OFF",
+                     "white_balance":  "AUTO",
+                     "wb_color_temp":  5500,
+                     "wb_shift_r":  0,
+                     "wb_shift_b":  0,
+                     "highlight":  1,
+                     "shadow":  0,
+                     "color":  2,
+                     "sharpness":  0,
+                     "high_iso_nr":  -2,
+                     "clarity":  2,
+                     "grain_effect":  "OFF",
+                     "color_chrome_effect":  "OFF",
+                     "color_chrome_fx_blue":  "WEAK",
+                     "mono_wc":  0,
+                     "mono_mg":  0
+                 },
+    "preview":  "assets/recipe-previews/reala-ace-natural.jpg",
+    "created_at":  "2026-11-27",
+    "updated_at":  "2026-11-27"
+}

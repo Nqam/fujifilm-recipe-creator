@@ -1,5 +1,6 @@
 package com.fujirecipe.manager.recipetransfer
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,6 +24,8 @@ import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Restore
@@ -103,6 +106,8 @@ fun CameraTransferScreen(
     }
     var showConfirmOverwriteDialog by remember { mutableStateOf(false) }
     var showRecipeSelectorSheet by remember { mutableStateOf(false) }
+    var showBackups by remember { mutableStateOf(false) }
+    var showHistory by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier
@@ -262,7 +267,7 @@ fun CameraTransferScreen(
                                 Icon(Icons.Default.Upload, contentDescription = null)
                                 Spacer(Modifier.width(8.dp))
                                 Text(
-                                    text = "Записать «${recipe.name}» в слот C$targetSlot",
+                                    text = "Запись в слот C$targetSlot",
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -272,106 +277,160 @@ fun CameraTransferScreen(
             }
         }
 
-        // 5. Latest Slot Backups & Rollback (Section 9.4)
+        // 5. Latest Slot Backups & Rollback (collapsed by default, 1 per slot C1..C4)
         if (slotBackups.isNotEmpty()) {
             item {
-                Text(
-                    text = "РЕЗЕРВНЫЕ КОПИИ СЛОТОВ (ПЕРЕД ПЕРЕЗАПИСЬЮ)",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            items(slotBackups.take(4)) { backup ->
                 Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showBackups = !showBackups },
                     shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp),
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Backup, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.width(8.dp))
                             Text(
-                                text = "Слот C${backup.slotNumber} · «${backup.slotName.ifBlank { "Без имени" }}»",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            val fmt = remember { SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault()) }
-                            Text(
-                                text = "${backup.cameraModel} · ${fmt.format(Date(backup.createdAtTimestamp))}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = "Резервные копии слотов (${slotBackups.take(4).size})",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
                             )
                         }
-                        OutlinedButton(
-                            onClick = { onRestoreBackup(backup) },
-                            enabled = readyState != null && !isTransferring
+                        Icon(
+                            imageVector = if (showBackups) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = null
+                        )
+                    }
+                }
+            }
+            if (showBackups) {
+                items(slotBackups.take(4)) { backup ->
+                    Card(
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Вернуть")
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Слот C${backup.slotNumber} · «${backup.slotName.ifBlank { "Без имени" }}»",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                val fmt = remember { SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault()) }
+                                Text(
+                                    text = "${backup.cameraModel} · ${fmt.format(Date(backup.createdAtTimestamp))}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = { onRestoreBackup(backup) },
+                                enabled = readyState != null && !isTransferring
+                            ) {
+                                Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Вернуть")
+                            }
                         }
                     }
                 }
             }
         }
 
-        // 6. Transfer Operations History (Section 9.4)
+        // 6. Transfer Operations History (collapsed by default, last 10)
         if (transferHistory.isNotEmpty()) {
             item {
-                Text(
-                    text = "ИСТОРИЯ ОПЕРАЦИЙ ЗАПИСИ",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            items(transferHistory.take(10)) { item ->
                 Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showHistory = !showHistory },
                     shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
-                    Column(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp)
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.History, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "История операций (${transferHistory.take(10).size})",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Icon(
+                            imageVector = if (showHistory) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = null
+                        )
+                    }
+                }
+            }
+            if (showHistory) {
+                items(transferHistory.take(10)) { item ->
+                    Card(
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(10.dp)
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = if (item.success && item.verifiedReadBack) Icons.Default.CheckCircle else Icons.Default.WarningAmber,
-                                    contentDescription = null,
-                                    tint = if (item.success && item.verifiedReadBack) Color(0xFF2E7D32) else Color(0xFFE6A100),
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(Modifier.width(6.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = if (item.success && item.verifiedReadBack) Icons.Default.CheckCircle else Icons.Default.WarningAmber,
+                                        contentDescription = null,
+                                        tint = if (item.success && item.verifiedReadBack) Color(0xFF2E7D32) else Color(0xFFE6A100),
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        text = "C${item.slotNumber} ← ${item.recipeName}",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                val fmt = remember { SimpleDateFormat("dd.MM HH:mm", Locale.getDefault()) }
                                 Text(
-                                    text = "C${item.slotNumber} ← ${item.recipeName}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Bold
+                                    text = fmt.format(Date(item.timestamp)),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            val fmt = remember { SimpleDateFormat("dd.MM HH:mm", Locale.getDefault()) }
+                            Spacer(Modifier.height(4.dp))
                             Text(
-                                text = fmt.format(Date(item.timestamp)),
-                                style = MaterialTheme.typography.labelSmall,
+                                text = item.detailsReport,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = item.detailsReport,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
                     }
                 }
             }
@@ -705,30 +764,6 @@ private fun ConnectionStatusCard(
                         Text("Найти камеру по USB Type-C")
                     }
                 }
-            }
-
-            Divider()
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Демо-стенд PTP (Симулятор Fujifilm X-M5 fw 1.30)",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        text = "Позволяет протестировать протокол 0xD18C–0xD1A4 и проверку C1–C4 без физического кабеля",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Switch(
-                    checked = useSimulatedXm5,
-                    onCheckedChange = onToggleSimulated
-                )
             }
         }
     }

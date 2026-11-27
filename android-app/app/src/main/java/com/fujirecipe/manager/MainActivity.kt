@@ -6,6 +6,7 @@ import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -142,6 +143,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val userPrefs by preferences.settingsFlow.collectAsState(initial = UserSettingsState())
             val allRecipes by repository.allRecipesFlow.collectAsState(initial = emptyList())
+            val deletedRecipes by repository.deletedRecipesFlow.collectAsState(initial = emptyList())
             val slotBackups by repository.slotBackupsFlow.collectAsState(initial = emptyList())
             val transferHistory by repository.transferHistoryFlow.collectAsState(initial = emptyList())
             val connectionState by cameraManager.connectionState.collectAsState()
@@ -160,6 +162,7 @@ class MainActivity : ComponentActivity() {
                         lifecycleScope.launch { preferences.setThemeMode(newMode) }
                     },
                     allRecipes = allRecipes,
+                    deletedRecipes = deletedRecipes,
                     slotBackups = slotBackups,
                     transferHistory = transferHistory,
                     connectionState = connectionState,
@@ -186,6 +189,7 @@ fun FujiRecipeManagerApp(
     userPrefs: UserSettingsState,
     onThemeSelectedImmediate: (String) -> Unit,
     allRecipes: List<Recipe>,
+    deletedRecipes: List<Pair<Recipe, Long>>,
     slotBackups: List<SlotBackupEntity>,
     transferHistory: List<com.fujirecipe.manager.localstorage.db.TransferHistoryEntity>,
     connectionState: CameraConnectionState,
@@ -199,6 +203,22 @@ fun FujiRecipeManagerApp(
     val scope = rememberCoroutineScope()
 
     var currentTab by remember { mutableStateOf(MainTab.RECIPES) }
+    var lastBackPressMs by remember { mutableStateOf(0L) }
+
+    // Prevent accidental swipe-back exit inside the app
+    BackHandler(enabled = true) {
+        if (currentTab != MainTab.RECIPES) {
+            currentTab = MainTab.RECIPES
+        } else {
+            val now = System.currentTimeMillis()
+            if (now - lastBackPressMs < 1500L) {
+                (context as? android.app.Activity)?.finish()
+            } else {
+                lastBackPressMs = now
+                Toast.makeText(context, "Свайпните ещё раз для выхода", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
     var editorRecipe by remember { mutableStateOf<Recipe?>(null) }
     var editorVersionHistory by remember { mutableStateOf<List<RecipeVersionEntity>>(emptyList()) }
     var transferRecipe by remember { mutableStateOf<Recipe?>(null) }
@@ -424,6 +444,7 @@ fun FujiRecipeManagerApp(
                     RecipeLibraryScreen(
                         recipes = allRecipes,
                         onlyUserRecipes = true,
+                        deletedRecipes = deletedRecipes,
                         onToggleFavorite = { recipe ->
                             scope.launch { repository.toggleFavorite(recipe.id) }
                         },
@@ -444,7 +465,20 @@ fun FujiRecipeManagerApp(
                         onDeleteUserRecipe = { recipe ->
                             scope.launch {
                                 repository.deleteUserRecipe(recipe.id)
-                                Toast.makeText(context, "Рецепт удалён", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Рецепт перемещён в корзину", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        onRestoreDeletedRecipe = { recipe ->
+                            scope.launch {
+                                repository.restoreDeletedRecipe(recipe.id).onSuccess {
+                                    Toast.makeText(context, "Рецепт «${it.name}» восстановлен", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        },
+                        onPermanentlyDeleteRecipe = { recipe ->
+                            scope.launch {
+                                repository.permanentlyDeleteFromTrash(recipe.id)
+                                Toast.makeText(context, "Рецепт удалён навсегда", Toast.LENGTH_SHORT).show()
                             }
                         },
                         onExportJson = { recipe ->
@@ -834,34 +868,6 @@ private fun FujiTopDashboardBar(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Surface(
-                    modifier = Modifier.clickable { onSyncClick() },
-                    color = if (pendingUpdatesCount > 0)
-                        MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(20.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Default.CloudDownload,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                            tint = if (pendingUpdatesCount > 0)
-                                MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = if (pendingUpdatesCount > 0) "+$pendingUpdatesCount" else "База",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-
                 val isReady = connectionState is CameraConnectionState.ConnectedReady
                 Surface(
                     modifier = Modifier.clickable { onSelectTab(MainTab.CAMERA) },
@@ -931,6 +937,9 @@ fun SettingsScreen(
     onDownloadAndInstallApk: (AppUpdateInfo) -> Unit
 ) {
     var activeSection by remember { mutableStateOf<SettingsSection?>(null) }
+    BackHandler(enabled = activeSection != null) {
+        activeSection = null
+    }
     var ownerInput by remember(userPrefs.githubOwner) { mutableStateOf(userPrefs.githubOwner) }
     var repoInput by remember(userPrefs.githubRepo) { mutableStateOf(userPrefs.githubRepo) }
     var branchInput by remember(userPrefs.githubBranch) { mutableStateOf(userPrefs.githubBranch) }
@@ -997,15 +1006,6 @@ fun SettingsScreen(
                     subtitle = simNote,
                     hasBadge = false,
                     onClick = { activeSection = SettingsSection.CAMERA_SAFETY }
-                )
-            }
-
-            item {
-                SettingsSectionRow(
-                    section = SettingsSection.GITHUB_REPO,
-                    subtitle = "${userPrefs.githubOwner}/${userPrefs.githubRepo}",
-                    hasBadge = false,
-                    onClick = { activeSection = SettingsSection.GITHUB_REPO }
                 )
             }
         }
