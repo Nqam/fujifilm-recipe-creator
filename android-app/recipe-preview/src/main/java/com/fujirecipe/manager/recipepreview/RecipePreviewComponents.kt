@@ -1,6 +1,7 @@
 package com.fujirecipe.manager.recipepreview
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -16,6 +17,7 @@ import android.opengl.GLES20
 import android.opengl.GLSurfaceView
 import android.opengl.GLUtils
 import android.util.LruCache
+import android.view.ViewGroup
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,6 +31,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -62,6 +65,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,7 +74,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -78,6 +84,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import com.fujirecipe.manager.localstorage.model.ColorChromeLevel
 import com.fujirecipe.manager.localstorage.model.DynamicRangeOption
 import com.fujirecipe.manager.localstorage.model.FilmSimulation
@@ -1064,6 +1071,7 @@ fun InteractiveRecipePreviewPanel(
 
     if (isFullscreen) {
         var showSidePanel by remember { mutableStateOf(true) }
+        val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
         Dialog(
             onDismissRequest = { isFullscreen = false },
             properties = DialogProperties(
@@ -1071,88 +1079,203 @@ fun InteractiveRecipePreviewPanel(
                 decorFitsSystemWindows = false
             )
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black)
-            ) {
-                FujiGlShaderView(
-                    bitmap = activeBitmap,
-                    simulation = simulation,
-                    settings = settings,
-                    showBeforeOriginal = false,
-                    splitBeforeAfter = splitMode,
-                    cropToFill = false,
-                    zOrderMediaOverlay = true,
-                    modifier = Modifier.fillMaxSize()
+            val view = LocalView.current
+            SideEffect {
+                (view.parent as? DialogWindowProvider)?.window?.setLayout(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
                 )
+            }
 
-                // Top-left compact controls: Close + Toggle Side Panel
+            if (isLandscape) {
+                // Landscape: Photo occupies the left area cleanly shifted away from the docked side panel
                 Row(
                     modifier = Modifier
-                        .align(Alignment.TopStart)
+                        .fillMaxSize()
+                        .background(Color.Black)
                         .systemBarsPadding()
-                        .padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        color = Color.Black.copy(alpha = 0.72f),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.clickable { isFullscreen = false }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
                     ) {
+                        FujiGlShaderView(
+                            bitmap = activeBitmap,
+                            simulation = simulation,
+                            settings = settings,
+                            showBeforeOriginal = false,
+                            splitBeforeAfter = splitMode,
+                            cropToFill = false,
+                            zOrderMediaOverlay = true,
+                            modifier = Modifier.fillMaxSize()
+                        )
                         Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .padding(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.Close, contentDescription = "Закрыть", tint = Color.White, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Закрыть", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Surface(
+                                color = Color.Black.copy(alpha = 0.72f),
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.clickable { isFullscreen = false }
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(Icons.Default.Close, contentDescription = "Закрыть", tint = Color.White, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Закрыть", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                }
+                            }
+                            Surface(
+                                color = if (showSidePanel) MaterialTheme.colorScheme.primary.copy(alpha = 0.9f) else Color.Black.copy(alpha = 0.72f),
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.clickable { showSidePanel = !showSidePanel }
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        Icons.Default.Tune,
+                                        contentDescription = "Настройки",
+                                        tint = if (showSidePanel) Color.Black else Color.White,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(
+                                        "Настройки",
+                                        color = if (showSidePanel) Color.Black else Color.White,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
                         }
                     }
-                    Surface(
-                        color = if (showSidePanel) MaterialTheme.colorScheme.primary.copy(alpha = 0.9f) else Color.Black.copy(alpha = 0.72f),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.clickable { showSidePanel = !showSidePanel }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically
+
+                    if (showSidePanel) {
+                        Surface(
+                            modifier = Modifier
+                                .width(232.dp)
+                                .fillMaxHeight()
+                                .padding(top = 8.dp, bottom = 8.dp, end = 8.dp),
+                            color = Color(0xFF14161B),
+                            shape = RoundedCornerShape(12.dp)
                         ) {
-                            Icon(
-                                Icons.Default.Tune,
-                                contentDescription = "Настройки",
-                                tint = if (showSidePanel) Color.Black else Color.White,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            Text(
-                                "Настройки",
-                                color = if (showSidePanel) Color.Black else Color.White,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
+                            FullscreenSidePanelBody(
+                                simulation = simulation,
+                                settings = settings,
+                                onUpdateSettings = onUpdateSettings
                             )
                         }
                     }
                 }
+            } else {
+                // Portrait: Fullscreen photo + top-left buttons + optional overlay side panel
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black)
+                ) {
+                    FujiGlShaderView(
+                        bitmap = activeBitmap,
+                        simulation = simulation,
+                        settings = settings,
+                        showBeforeOriginal = false,
+                        splitBeforeAfter = splitMode,
+                        cropToFill = false,
+                        zOrderMediaOverlay = true,
+                        modifier = Modifier.fillMaxSize()
+                    )
 
-                // Compact right-hand side panel with all recipe settings
-                if (showSidePanel) {
-                    Surface(
+                    Row(
                         modifier = Modifier
-                            .align(Alignment.CenterEnd)
+                            .align(Alignment.TopStart)
                             .systemBarsPadding()
-                            .padding(end = 10.dp, top = 56.dp, bottom = 12.dp)
-                            .width(214.dp),
-                        color = Color.Black.copy(alpha = 0.76f),
-                        shape = RoundedCornerShape(12.dp)
+                            .padding(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .padding(horizontal = 10.dp, vertical = 8.dp)
-                                .verticalScroll(rememberScrollState()),
-                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        Surface(
+                            color = Color.Black.copy(alpha = 0.72f),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.clickable { isFullscreen = false }
                         ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Default.Close, contentDescription = "Закрыть", tint = Color.White, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Закрыть", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                        Surface(
+                            color = if (showSidePanel) MaterialTheme.colorScheme.primary.copy(alpha = 0.9f) else Color.Black.copy(alpha = 0.72f),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.clickable { showSidePanel = !showSidePanel }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    Icons.Default.Tune,
+                                    contentDescription = "Настройки",
+                                    tint = if (showSidePanel) Color.Black else Color.White,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    "Настройки",
+                                    color = if (showSidePanel) Color.Black else Color.White,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
+
+                    if (showSidePanel) {
+                        Surface(
+                            modifier = Modifier
+                                .align(Alignment.CenterEnd)
+                                .systemBarsPadding()
+                                .padding(end = 10.dp, top = 56.dp, bottom = 12.dp)
+                                .width(214.dp),
+                            color = Color.Black.copy(alpha = 0.76f),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            FullscreenSidePanelBody(
+                                simulation = simulation,
+                                settings = settings,
+                                onUpdateSettings = onUpdateSettings
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FullscreenSidePanelBody(
+    simulation: FilmSimulation,
+    settings: RecipeSettings,
+    onUpdateSettings: ((FilmSimulation, RecipeSettings) -> Unit)?
+) {
+    Column(
+        modifier = Modifier
+            .padding(horizontal = 10.dp, vertical = 8.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
                             val editable = onUpdateSettings != null
                             // Film Simulation
                             val sims = FilmSimulation.entries
@@ -1320,11 +1443,6 @@ fun InteractiveRecipePreviewPanel(
                                     onUpdateSettings?.invoke(simulation, settings.copy(colorChromeFxBlue = ccs[idx].jsonId))
                                 }
                             )
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 
