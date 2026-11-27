@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "color",
+    "category":  "street",
     "tags":  [
-                 "color",
+                 "street",
                  "classic-neg",
                  "popular"
              ],
     "author":  "John Peltier",
-    "version":  2,
+    "version":  3,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "AUTO",

@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "color",
+    "category":  "urban",
     "tags":  [
-                 "color",
+                 "urban",
                  "classic-chrome",
                  "popular"
              ],
     "author":  "Michael Tam",
-    "version":  2,
+    "version":  3,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR200",

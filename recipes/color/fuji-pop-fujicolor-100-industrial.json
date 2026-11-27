@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "color",
+    "category":  "warm",
     "tags":  [
-                 "color",
+                 "warm",
                  "pro-neg-std",
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  2,
+    "version":  3,
     "simulation":  "PRO_NEG_STD",
     "settings":  {
                      "dynamic_range":  "DR400",

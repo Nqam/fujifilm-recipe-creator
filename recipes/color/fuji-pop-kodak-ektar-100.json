@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "color",
+    "category":  "cinematic",
     "tags":  [
-                 "color",
+                 "cinematic",
                  "classic-chrome",
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  2,
+    "version":  3,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "AUTO",

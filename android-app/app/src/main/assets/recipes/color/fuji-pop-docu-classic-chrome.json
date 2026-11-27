@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "color",
+    "category":  "vintage",
     "tags":  [
-                 "color",
+                 "vintage",
                  "classic-chrome",
                  "popular"
              ],
     "author":  "John Peltier",
-    "version":  2,
+    "version":  3,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "AUTO",

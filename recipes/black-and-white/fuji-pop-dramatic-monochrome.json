@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  2,
+    "version":  3,
     "simulation":  "MONOCHROME",
     "settings":  {
                      "dynamic_range":  "DR200",

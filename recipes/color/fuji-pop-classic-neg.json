@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "color",
+    "category":  "landscape",
     "tags":  [
-                 "color",
+                 "landscape",
                  "classic-neg",
                  "popular"
              ],
     "author":  "Patrick La Roque",
-    "version":  2,
+    "version":  3,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "AUTO",

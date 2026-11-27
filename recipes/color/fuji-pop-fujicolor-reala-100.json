@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "color",
+    "category":  "natural",
     "tags":  [
-                 "color",
+                 "natural",
                  "classic-neg",
                  "popular"
              ],
     "author":  "Piotr Skrzypek",
-    "version":  2,
+    "version":  3,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "AUTO",

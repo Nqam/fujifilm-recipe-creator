@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  2,
+    "version":  3,
     "simulation":  "ACROS",
     "settings":  {
                      "dynamic_range":  "DR400",

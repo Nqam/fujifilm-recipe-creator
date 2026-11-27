@@ -5,14 +5,14 @@
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "black-and-white",
+    "category":  "muted",
     "tags":  [
-                 "black-and-white",
+                 "muted",
                  "acros-r",
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  2,
+    "version":  3,
     "simulation":  "ACROS_R",
     "settings":  {
                      "dynamic_range":  "DR200",
