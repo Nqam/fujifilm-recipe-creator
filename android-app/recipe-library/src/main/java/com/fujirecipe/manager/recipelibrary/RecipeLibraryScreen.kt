@@ -220,18 +220,15 @@ fun RecipeLibraryScreen(
         }
     }
 
-    LazyColumn(
-        state = uiState.listState,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 14.dp),
-        contentPadding = PaddingValues(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        // Compact Single-Line Search Bar + Categories (Section 5.2 & Requirement 7)
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Surface(
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Pinned Search Bar + Categories + Advanced Filters (does not scroll away)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Surface(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(44.dp),
@@ -457,9 +454,17 @@ fun RecipeLibraryScreen(
                     }
                 }
             }
-        }
 
-        if (uiState.showTrash && onlyUserRecipes) {
+        LazyColumn(
+            state = uiState.listState,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(horizontal = 14.dp),
+            contentPadding = PaddingValues(bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            if (uiState.showTrash && onlyUserRecipes) {
             if (deletedRecipes.isEmpty()) {
                 item {
                     Card(
@@ -579,6 +584,7 @@ fun RecipeLibraryScreen(
                 )
             }
         }
+        }
     }
 
     val pendingDelete = recipePendingDelete
@@ -635,7 +641,7 @@ fun CompactRecipeCard(
         PreviewBitmapLoader.loadBitmap(context, recipe.preview, fallbackScene, maxDimension = 360)
     }
     val previewBitmap = customThumbBitmap ?: baseBitmap
-    val styledThumb = remember(previewBitmap, recipe.filmSimulationEnum, recipe.settings) {
+    val styledThumb = remember(previewBitmap, customPhotoUri, recipe.filmSimulationEnum, recipe.settings) {
         PreviewBitmapLoader.renderStyledThumbnail(
             source = previewBitmap,
             simulation = recipe.filmSimulationEnum,
@@ -803,7 +809,7 @@ fun RecipeDetailScreen(
     onExportJson: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
-    var showOriginalPreview by remember(recipe.id) { mutableStateOf(false) }
+    var showOriginalPreview by remember(recipe.id, customPhotoUri) { mutableStateOf(false) }
     var customBitmap by remember(customPhotoUri) { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(customPhotoUri) {
         customBitmap = if (customPhotoUri != null) {
@@ -813,14 +819,11 @@ fun RecipeDetailScreen(
         } else null
     }
 
-    val previewAssets = remember(recipe.id, recipe.preview) {
-        val seed = kotlin.math.abs(recipe.id.hashCode())
-        val extra = listOf(
-            "assets/recipe-previews/preset-%02d.jpg".format((seed + 3) % 32),
-            "assets/recipe-previews/preset-%02d.jpg".format((seed + 11) % 32),
-            "assets/recipe-previews/preset-%02d.jpg".format((seed + 21) % 32)
-        )
-        (listOf(recipe.preview) + extra).distinct().take(4)
+    val primaryScene = remember(recipe.id, recipe.category, recipe.description, recipe.tags) {
+        resolvePrimarySceneForRecipe(recipe)
+    }
+    val previewAssets = remember(recipe.id, recipe.preview, primaryScene) {
+        buildCategoryMatchedPreviewAssets(recipe, primaryScene)
     }
     val pagerState = rememberPagerState(pageCount = { previewAssets.size })
 
@@ -877,8 +880,8 @@ fun RecipeDetailScreen(
                             .clip(RoundedCornerShape(14.dp))
                     ) { page ->
                         val pageAsset = previewAssets[page]
-                        val pageBitmap = remember(pageAsset) {
-                            PreviewBitmapLoader.loadBitmap(context, pageAsset, TestSceneType.STREET)
+                        val pageBitmap = remember(pageAsset, primaryScene) {
+                            PreviewBitmapLoader.loadBitmap(context, pageAsset, primaryScene)
                         }
                         FujiGlShaderView(
                             bitmap = pageBitmap,
@@ -1055,4 +1058,42 @@ private fun SettingRow(label: String, value: String) {
             fontFamily = FontFamily.Monospace
         )
     }
+}
+
+private fun resolvePrimarySceneForRecipe(recipe: Recipe): TestSceneType {
+    val text = "${recipe.name} ${recipe.description} ${recipe.tags.joinToString(" ")}".lowercase()
+    if (recipe.categoryEnum == RecipeCategory.PORTRAIT ||
+        text.contains("портрет") || text.contains("portrait") || text.contains("кожи") || text.contains("skin")
+    ) {
+        return TestSceneType.PORTRAIT
+    }
+    return when (recipe.categoryEnum) {
+        RecipeCategory.LANDSCAPE, RecipeCategory.TRAVEL -> TestSceneType.LANDSCAPE
+        RecipeCategory.URBAN, RecipeCategory.COOL, RecipeCategory.CINEMATIC -> TestSceneType.URBAN
+        RecipeCategory.NATURAL, RecipeCategory.WARM -> TestSceneType.NATURE
+        RecipeCategory.STREET, RecipeCategory.VINTAGE, RecipeCategory.MUTED, RecipeCategory.BLACK_AND_WHITE -> TestSceneType.STREET
+        RecipeCategory.PORTRAIT -> TestSceneType.PORTRAIT
+    }
+}
+
+private fun buildCategoryMatchedPreviewAssets(recipe: Recipe, primaryScene: TestSceneType): List<String> {
+    val seed = kotlin.math.abs(recipe.id.hashCode())
+    val primaryGallery = primaryScene.galleryAssets
+    val primaryList = if (primaryScene == TestSceneType.PORTRAIT) {
+        // Always prioritize real portrait photos with people for portrait recipes
+        primaryGallery.take(3)
+    } else {
+        (listOf(recipe.preview) + primaryGallery).distinct().take(3)
+    }
+
+    val otherScenes = TestSceneType.entries.filter { it != primaryScene }
+    val firstOtherScene = otherScenes[seed % otherScenes.size]
+    val secondOtherScene = otherScenes[(seed + 2) % otherScenes.size]
+    val other1 = firstOtherScene.galleryAssets[seed % firstOtherScene.galleryAssets.size]
+    val other2 = secondOtherScene.galleryAssets[(seed + 1) % secondOtherScene.galleryAssets.size]
+
+    val combined = (primaryList + listOf(other1, other2)).distinct()
+    if (combined.size >= 5) return combined.take(5)
+    val filler = primaryGallery.filter { it !in combined } + otherScenes.flatMap { it.galleryAssets }.filter { it !in combined }
+    return (combined + filler).distinct().take(5)
 }

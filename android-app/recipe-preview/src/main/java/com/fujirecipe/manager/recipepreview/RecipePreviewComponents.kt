@@ -958,6 +958,9 @@ fun InteractiveRecipePreviewPanel(
     var localCustomPhotoUri by remember { mutableStateOf<Uri?>(null) }
     val effectiveCustomUri = customPhotoUri ?: localCustomPhotoUri
     var useCustomPhoto by remember(effectiveCustomUri) { mutableStateOf(effectiveCustomUri != null) }
+    LaunchedEffect(customPhotoUri) {
+        useCustomPhoto = customPhotoUri != null
+    }
     var customPhotoBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var showBeforeOnly by remember { mutableStateOf(false) }
     var splitMode by remember { mutableStateOf(false) }

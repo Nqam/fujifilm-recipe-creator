@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -123,6 +124,9 @@ fun CameraTransferScreen(
     var showRecipeSelectorSheet by remember { mutableStateOf(false) }
     var showBackups by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
+    var slotPreviewScene by remember { mutableStateOf<TestSceneType?>(null) }
+    var slotPreviewVariant by remember { mutableIntStateOf(0) }
+    var useCustomSlotPreview by remember(customPhotoUri) { mutableStateOf(customPhotoUri != null) }
 
     LazyColumn(
         modifier = Modifier
@@ -144,12 +148,64 @@ fun CameraTransferScreen(
 
         // 2. Slots C1 - C4 Display (Section 9.2)
         item {
-            Text(
-                text = "Слоты камеры (C1–C4)",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = "Слоты камеры (C1–C4)",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+                if (detailedSlotsMode) {
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (customPhotoUri != null) {
+                            item {
+                                FilterChip(
+                                    selected = useCustomSlotPreview,
+                                    onClick = { useCustomSlotPreview = true },
+                                    label = { Text("Моё фото", fontSize = 11.sp) }
+                                )
+                            }
+                        }
+                        item {
+                            FilterChip(
+                                selected = !useCustomSlotPreview && slotPreviewScene == null,
+                                onClick = {
+                                    useCustomSlotPreview = false
+                                    if (slotPreviewScene == null) {
+                                        slotPreviewVariant = (slotPreviewVariant + 1) % 4
+                                    } else {
+                                        slotPreviewScene = null
+                                    }
+                                },
+                                label = { Text("Авто (${slotPreviewVariant + 1}/4)", fontSize = 11.sp) }
+                            )
+                        }
+                        items(TestSceneType.entries) { scene ->
+                            val isSceneSelected = !useCustomSlotPreview && slotPreviewScene == scene
+                            FilterChip(
+                                selected = isSceneSelected,
+                                onClick = {
+                                    useCustomSlotPreview = false
+                                    if (slotPreviewScene == scene) {
+                                        slotPreviewVariant = (slotPreviewVariant + 1) % scene.galleryAssets.size
+                                    } else {
+                                        slotPreviewScene = scene
+                                    }
+                                },
+                                label = {
+                                    Text(
+                                        text = if (isSceneSelected) "${scene.titleRu} (${slotPreviewVariant + 1}/${scene.galleryAssets.size})" else scene.titleRu,
+                                        fontSize = 11.sp
+                                    )
+                                }
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         val readyState = connectionState as? CameraConnectionState.ConnectedReady
@@ -166,7 +222,9 @@ fun CameraTransferScreen(
                         isSelected = isSelected,
                         isCameraConnected = readyState != null,
                         detailedSlotsMode = detailedSlotsMode,
-                        customPhotoUri = customPhotoUri,
+                        customPhotoUri = if (useCustomSlotPreview) customPhotoUri else null,
+                        overrideScene = slotPreviewScene,
+                        previewVariantIndex = slotPreviewVariant,
                         onClick = { targetSlot = slotNum }
                     )
                 }
@@ -794,6 +852,8 @@ private fun SlotCard(
     isCameraConnected: Boolean,
     detailedSlotsMode: Boolean = false,
     customPhotoUri: Uri? = null,
+    overrideScene: TestSceneType? = null,
+    previewVariantIndex: Int = 0,
     onClick: () -> Unit
 ) {
     val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
@@ -815,14 +875,15 @@ private fun SlotCard(
     ) {
         if (detailedSlotsMode && slotState != null) {
             val context = LocalContext.current
-            val scene = when (slotNumber) {
+            val scene = overrideScene ?: when (slotNumber) {
                 1 -> TestSceneType.STREET
                 2 -> TestSceneType.LANDSCAPE
                 3 -> TestSceneType.URBAN
-                else -> TestSceneType.NATURE
+                else -> TestSceneType.PORTRAIT
             }
-            val baseBitmap = remember(scene) {
-                PreviewBitmapLoader.loadBitmap(context, scene.assetFile, scene, maxDimension = 360)
+            val assetPath = scene.galleryAssets[previewVariantIndex % scene.galleryAssets.size]
+            val baseBitmap = remember(assetPath, scene) {
+                PreviewBitmapLoader.loadBitmap(context, assetPath, scene, maxDimension = 360)
             }
             var customBitmap by remember(customPhotoUri) { mutableStateOf<Bitmap?>(null) }
             LaunchedEffect(customPhotoUri) {
@@ -833,12 +894,12 @@ private fun SlotCard(
                 } else null
             }
             val sourceBitmap = customBitmap ?: baseBitmap
-            val styledThumb = remember(sourceBitmap, slotState.simulation, slotState.settings) {
+            val styledThumb = remember(sourceBitmap, assetPath, customPhotoUri, slotState.simulation, slotState.settings) {
                 PreviewBitmapLoader.renderStyledThumbnail(
                     source = sourceBitmap,
                     simulation = slotState.simulation,
                     settings = slotState.settings,
-                    cacheKeyPrefix = "slot$slotNumber:${scene.id}:${customPhotoUri ?: ""}"
+                    cacheKeyPrefix = "slot$slotNumber:$assetPath:${customPhotoUri ?: ""}"
                 )
             }
 
