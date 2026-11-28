@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Copy, Download, RefreshCw, Smartphone, Unplug, Usb } from "lucide-react";
 import { isBridgeRunning } from "../lib/bridge";
 import {
@@ -9,24 +9,65 @@ import {
   type CameraSlotState,
   type ConnectedCamera,
 } from "../lib/camera";
-import { createNewRecipe, getSimInfo, type Recipe } from "../types/recipe";
+import { getCachedThumbnail, renderRecipeThumbnail } from "../lib/thumbRenderer";
+import { createNewRecipe, getSimInfo, type Recipe, type RecipeSettings } from "../types/recipe";
 
 interface Props {
+  baseUrl: string;
+  camera: ConnectedCamera | null;
+  onCameraChange: (c: ConnectedCamera | null) => void;
   recipes: Recipe[];
   selectedRecipeToWrite: Recipe | null;
   onSelectRecipeToWrite: (r: Recipe) => void;
   onCopySlotToEditor: (r: Recipe) => void;
 }
 
+const StaticSplitThumb: React.FC<{
+  imageUrl: string;
+  simulation: string;
+  settings: RecipeSettings;
+  alt: string;
+  className?: string;
+}> = ({ imageUrl, simulation, settings, alt, className = "" }) => {
+  const [src, setSrc] = useState(
+    () => getCachedThumbnail(imageUrl, simulation, settings, true) || imageUrl
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    const cached = getCachedThumbnail(imageUrl, simulation, settings, true);
+    if (cached) {
+      setSrc(cached);
+      return;
+    }
+    setSrc(imageUrl);
+    renderRecipeThumbnail(imageUrl, simulation, settings, true).then((url) => {
+      if (!cancelled) setSrc(url);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [imageUrl, simulation, settings]);
+
+  return (
+    <div className={`preview-stage ${className}`}>
+      <img src={src} alt={alt} className="preview-canvas" />
+      <div className="split-divider" style={{ left: "50%" }} />
+      <span className="preview-badge left">До</span>
+      <span className="preview-badge right">После</span>
+    </div>
+  );
+};
+
 export const CameraView: React.FC<Props> = ({
+  baseUrl,
+  camera,
+  onCameraChange,
   recipes,
   selectedRecipeToWrite,
   onSelectRecipeToWrite,
   onCopySlotToEditor,
 }) => {
-  const [camera, setCamera] = useState<ConnectedCamera | null>(null);
-  const cameraRef = useRef<ConnectedCamera | null>(null);
-  cameraRef.current = camera;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -39,29 +80,13 @@ export const CameraView: React.FC<Props> = ({
     isBridgeRunning().then(setBridgeDetected);
   }, []);
 
-  useEffect(() => {
-    if (!isWebUsbSupported()) return;
-    const onDisconnect = () => {
-      if (cameraRef.current) {
-        cameraRef.current.client.closeSession().catch(() => {});
-        setCamera(null);
-        setError("Камера отключена от USB.");
-      }
-    };
-    navigator.usb.addEventListener("disconnect", onDisconnect);
-    return () => {
-      navigator.usb.removeEventListener("disconnect", onDisconnect);
-      cameraRef.current?.client.closeSession().catch(() => {});
-    };
-  }, []);
-
   const handleConnect = async () => {
     setError(null);
     setStatusMsg(null);
     setBusy(true);
     try {
       const conn = await connectFujiCamera();
-      setCamera(conn);
+      onCameraChange(conn);
       setStatusMsg(`Подключено: ${conn.model} (${conn.usbModeLabel})`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Не удалось подключиться к камере.";
@@ -69,7 +94,7 @@ export const CameraView: React.FC<Props> = ({
         setError(
           "Windows/macOS заблокировал прямой доступ браузера к USB-порту камеры (Access denied). " +
           "1) Закройте Fujifilm X RAW Studio, Проводник/Фото и другие программы работы с камерой. " +
-          "2) На Windows стандартный драйвер MTP/WPD не пускает WebUSB: для работы через браузер на ПК нужно один раз назначить камере драйвер WinUSB через утилиту Zadig (Options → List All Devices → FUJIFILM X-M5 → Replace Driver на WinUSB), либо использовать Android-приложение по USB OTG."
+          "2) На Windows запустите FujiBridge.cmd (кнопка «Скачать FujiBridge для Windows») — установка драйверов не потребуется."
         );
       } else {
         setError(msg);
@@ -82,8 +107,9 @@ export const CameraView: React.FC<Props> = ({
   const handleDisconnect = async () => {
     if (camera) {
       await camera.client.closeSession();
-      setCamera(null);
+      onCameraChange(null);
       setStatusMsg(null);
+      setError(null);
     }
   };
 
@@ -97,7 +123,7 @@ export const CameraView: React.FC<Props> = ({
         const s = await readSlot(camera.client, i);
         if (s) slots.push(s);
       }
-      setCamera({ ...camera, slots });
+      onCameraChange({ ...camera, slots });
       setStatusMsg("Слоты C1–C4 обновлены.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ошибка чтения слотов.");
@@ -114,7 +140,7 @@ export const CameraView: React.FC<Props> = ({
     try {
       const { slotState, warnings } = await writeRecipeToSlot(camera.client, slot, selectedRecipeToWrite);
       if (slotState) {
-        setCamera({
+        onCameraChange({
           ...camera,
           slots: camera.slots.map((s) => (s.slot === slot ? slotState : s)),
         });
@@ -141,19 +167,21 @@ export const CameraView: React.FC<Props> = ({
     onCopySlotToEditor(r);
   };
 
+  const defaultSceneUrl = `${baseUrl}assets/recipe-previews/universal-01.jpg`;
+
   return (
     <div className="camera-page">
       <div className="card">
         <div className="card-header-row">
           <div>
-            <h2>Подключение камеры (WebUSB · formray/latent)</h2>
+            <h2>Подключение камеры (Fujifilm X-M5)</h2>
             <p className="muted">
-              На камере Fujifilm X-M5 выберите: Настройки → Настройка подключения → Режим USB → <strong>USB RAW CONV. / BACKUP RESTORE</strong>.
+              На камере выберите: Настройки → Настройка подключения → Режим USB → <strong>USB RAW CONV. / BACKUP RESTORE</strong>.
             </p>
           </div>
         </div>
 
-        {!webUsbOk ? (
+        {!webUsbOk && !bridgeDetected ? (
           <div className="alert warning">
             <Smartphone size={20} />
             <div>
@@ -246,12 +274,38 @@ export const CameraView: React.FC<Props> = ({
                 </option>
               ))}
             </select>
+
+            {selectedRecipeToWrite && (
+              <div className="selected-recipe-preview">
+                <StaticSplitThumb
+                  imageUrl={`${baseUrl}${selectedRecipeToWrite.preview || "assets/recipe-previews/universal-01.jpg"}`}
+                  simulation={selectedRecipeToWrite.simulation}
+                  settings={selectedRecipeToWrite.settings}
+                  alt={selectedRecipeToWrite.name}
+                  className="slot-preview-box"
+                />
+                <div className="selected-recipe-meta">
+                  <strong>{selectedRecipeToWrite.name}</strong>
+                  <div className="muted small">{getSimInfo(selectedRecipeToWrite.simulation).displayName}</div>
+                  <div className="card-specs muted">
+                    {selectedRecipeToWrite.settings.dynamic_range} · R{selectedRecipeToWrite.settings.wb_shift_r >= 0 ? `+${selectedRecipeToWrite.settings.wb_shift_r}` : selectedRecipeToWrite.settings.wb_shift_r} B{selectedRecipeToWrite.settings.wb_shift_b >= 0 ? `+${selectedRecipeToWrite.settings.wb_shift_b}` : selectedRecipeToWrite.settings.wb_shift_b} · H{selectedRecipeToWrite.settings.highlight} S{selectedRecipeToWrite.settings.shadow}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="slots-grid">
             {camera.slots.map((slot) => (
               <div key={slot.slot} className="card slot-card">
-                <div className="slot-header">
+                <StaticSplitThumb
+                  imageUrl={defaultSceneUrl}
+                  simulation={slot.simulation}
+                  settings={slot.settings}
+                  alt={`Слот C${slot.slot}`}
+                  className="slot-preview-box"
+                />
+                <div className="slot-header" style={{ marginTop: 10 }}>
                   <span className="slot-badge">C{slot.slot}</span>
                   <strong>{slot.name}</strong>
                 </div>

@@ -21,10 +21,10 @@ import {
   X,
 } from "lucide-react";
 import { CameraView } from "./components/CameraView";
-import { FujiShaderPreview } from "./components/FujiShaderPreview";
 import { QrExportModal, QrImportModal } from "./components/QrModal";
 import { RecipeDetailModal } from "./components/RecipeDetailModal";
 import { RecipeEditorView } from "./components/RecipeEditorView";
+import { isWebUsbSupported, type ConnectedCamera } from "./lib/camera";
 import { decodeRecipeFromString } from "./lib/qr";
 import { getCachedThumbnail, renderRecipeThumbnail } from "./lib/thumbRenderer";
 import {
@@ -69,6 +69,25 @@ export const App: React.FC = () => {
   const [detailRecipe, setDetailRecipe] = useState<Recipe | null>(null);
   const [editorRecipe, setEditorRecipe] = useState<Recipe>(() => createNewRecipe());
   const [cameraRecipe, setCameraRecipe] = useState<Recipe | null>(null);
+  const [camera, setCamera] = useState<ConnectedCamera | null>(null);
+  const cameraRef = React.useRef<ConnectedCamera | null>(null);
+  cameraRef.current = camera;
+
+  useEffect(() => {
+    if (!isWebUsbSupported()) return;
+    const onDisconnect = () => {
+      if (cameraRef.current && !cameraRef.current.viaBridge) {
+        cameraRef.current.client.closeSession().catch(() => {});
+        setCamera(null);
+        showToast("Камера отключена от USB");
+      }
+    };
+    navigator.usb.addEventListener("disconnect", onDisconnect);
+    return () => {
+      navigator.usb.removeEventListener("disconnect", onDisconnect);
+      cameraRef.current?.client.closeSession().catch(() => {});
+    };
+  }, []);
 
   const [qrExportRecipe, setQrExportRecipe] = useState<Recipe | null>(null);
   const [showQrImport, setShowQrImport] = useState(false);
@@ -462,6 +481,9 @@ export const App: React.FC = () => {
 
         {tab === "camera" && (
           <CameraView
+            baseUrl={BASE_URL}
+            camera={camera}
+            onCameraChange={setCamera}
             recipes={allRecipes}
             selectedRecipeToWrite={cameraRecipe}
             onSelectRecipeToWrite={setCameraRecipe}

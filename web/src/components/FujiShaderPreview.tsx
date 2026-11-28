@@ -199,7 +199,7 @@ export const FujiShaderPreview: React.FC<Props> = ({
     img.crossOrigin = "anonymous";
     img.onload = () => {
       if (cancelled || !glRef.current || !canvasRef.current) return;
-      const maxDim = 960;
+      const maxDim = 1400;
       const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
       const w = Math.max(1, Math.round(img.width * scale));
       const h = Math.max(1, Math.round(img.height * scale));

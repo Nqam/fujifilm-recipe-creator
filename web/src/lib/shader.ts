@@ -66,7 +66,11 @@ export const VERTEX_SHADER = `
 `;
 
 export const FRAGMENT_SHADER = `
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
+  precision highp float;
+  #else
   precision mediump float;
+  #endif
   varying vec2 vTexCoord;
   uniform sampler2D uTexture;
   uniform int uBypass;
@@ -148,12 +152,12 @@ export function buildShaderUniforms(simulation: string, s: RecipeSettings) {
 
   const chromeLevel = (v: string) => (v === "STRONG" ? 1.0 : v === "WEAK" ? 0.5 : 0.0);
   let grainAmount = 0;
-  let grainScale = 520;
+  let grainScale = 900;
   switch (s.grain_effect) {
-    case "WEAK_SMALL": grainAmount = 0.055; grainScale = 640; break;
-    case "STRONG_SMALL": grainAmount = 0.11; grainScale = 640; break;
-    case "WEAK_LARGE": grainAmount = 0.065; grainScale = 320; break;
-    case "STRONG_LARGE": grainAmount = 0.13; grainScale = 320; break;
+    case "WEAK_SMALL": grainAmount = 0.028; grainScale = 1100; break;
+    case "STRONG_SMALL": grainAmount = 0.055; grainScale = 1100; break;
+    case "WEAK_LARGE": grainAmount = 0.035; grainScale = 600; break;
+    case "STRONG_LARGE": grainAmount = 0.07; grainScale = 600; break;
   }
 
   let monoShift: [number, number] = [0, 0];

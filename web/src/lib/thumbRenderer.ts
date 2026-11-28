@@ -126,7 +126,7 @@ export function renderRecipeThumbnail(
             scheduleNext();
             return;
           }
-          const maxDim = 360;
+          const maxDim = 540;
           const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
           const w = Math.max(1, Math.round(img.width * scale));
           const h = Math.max(1, Math.round(img.height * scale));
@@ -182,7 +182,7 @@ export function renderRecipeThumbnail(
               scheduleNext();
             },
             "image/jpeg",
-            0.82
+            0.90
           );
         } catch {
           resolve(imageUrl);

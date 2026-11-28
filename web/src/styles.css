@@ -621,6 +621,35 @@ html, body {
   gap: 12px;
 }
 
+.slot-preview-box {
+  aspect-ratio: 3 / 2;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.selected-recipe-preview {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 14px;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.selected-recipe-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (max-width: 520px) {
+  .selected-recipe-preview {
+    grid-template-columns: 1fr;
+  }
+}
+
 .slot-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .slot-badge {
   background: var(--accent);
