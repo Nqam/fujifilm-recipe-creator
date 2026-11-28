@@ -291,6 +291,9 @@ export const RecipeEditorView: React.FC<Props> = ({
           <button className="btn btn-secondary" onClick={() => onExportQr(recipe)}>
             <QrCode size={16} /> QR
           </button>
+          <button className="btn btn-secondary" onClick={() => onChange(createNewRecipe())} title="Сброс">
+            <RotateCcw size={16} />
+          </button>
         </div>
       </div>
     </div>

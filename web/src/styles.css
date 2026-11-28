@@ -741,11 +741,17 @@ html, body {
 }
 
 @media (max-width: 767px) {
+  .app-shell[data-view="desktop"] .topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
   .app-shell[data-view="desktop"] .editor-layout {
     grid-template-columns: 1fr;
     gap: 14px;
   }
   .app-shell[data-view="desktop"] .desktop-nav {
+    order: 3;
+    width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
   }

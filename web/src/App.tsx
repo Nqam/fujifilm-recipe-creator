@@ -101,10 +101,14 @@ export const App: React.FC = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const qrHandledRef = React.useRef(false);
+
   // Check for QR link ?r=... on startup
   useEffect(() => {
+    if (qrHandledRef.current) return;
     const params = new URLSearchParams(window.location.search);
     if (params.has("r")) {
+      qrHandledRef.current = true;
       const decoded = decodeRecipeFromString(window.location.href);
       if (decoded) {
         setUserRecipes((prev) => {

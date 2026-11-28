@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Copy, RefreshCw, Smartphone, Unplug, Usb } from "lucide-react";
 import {
   connectFujiCamera,
@@ -24,9 +24,17 @@ export const CameraView: React.FC<Props> = ({
   onCopySlotToEditor,
 }) => {
   const [camera, setCamera] = useState<ConnectedCamera | null>(null);
+  const cameraRef = useRef<ConnectedCamera | null>(null);
+  cameraRef.current = camera;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      cameraRef.current?.client.closeSession().catch(() => {});
+    };
+  }, []);
 
   const webUsbOk = isWebUsbSupported();
 
