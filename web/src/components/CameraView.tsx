@@ -57,7 +57,16 @@ export const CameraView: React.FC<Props> = ({
       setCamera(conn);
       setStatusMsg(`Подключено: ${conn.model} (${conn.usbModeLabel})`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось подключиться к камере.");
+      const msg = err instanceof Error ? err.message : "Не удалось подключиться к камере.";
+      if (msg.includes("Access denied") || msg.includes("SecurityError") || msg.includes("claim")) {
+        setError(
+          "Windows/macOS заблокировал прямой доступ браузера к USB-порту камеры (Access denied). " +
+          "1) Закройте Fujifilm X RAW Studio, Проводник/Фото и другие программы работы с камерой. " +
+          "2) На Windows стандартный драйвер MTP/WPD не пускает WebUSB: для работы через браузер на ПК нужно один раз назначить камере драйвер WinUSB через утилиту Zadig (Options → List All Devices → FUJIFILM X-M5 → Replace Driver на WinUSB), либо использовать Android-приложение по USB OTG."
+        );
+      } else {
+        setError(msg);
+      }
     } finally {
       setBusy(false);
     }
