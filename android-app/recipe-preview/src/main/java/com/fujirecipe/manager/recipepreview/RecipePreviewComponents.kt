@@ -177,13 +177,12 @@ enum class TestSceneType(
     STREET(
         "street",
         "Уличная фотография",
-        "assets/recipe-previews/street-05.jpg",
+        "assets/recipe-previews/street-01.jpg",
         listOf(
-            "assets/recipe-previews/street-05.jpg",
-            "assets/recipe-previews/tokyo-street.jpg",
-            "assets/recipe-previews/test-street.jpg",
-            "assets/recipe-previews/preset-09.jpg",
-            "assets/recipe-previews/preset-10.jpg"
+            "assets/recipe-previews/street-01.jpg",
+            "assets/recipe-previews/street-02.jpg",
+            "assets/recipe-previews/street-03.jpg",
+            "assets/recipe-previews/street-04.jpg"
         )
     ),
     TRAVEL(
@@ -216,7 +215,7 @@ enum class TestSceneType(
             "assets/recipe-previews/sunset-01.jpg",
             "assets/recipe-previews/sunset-02.jpg",
             "assets/recipe-previews/sunset-03.jpg",
-            "assets/recipe-previews/golden-warm.jpg"
+            "assets/recipe-previews/sunset-04.jpg"
         )
     ),
     NIGHT(
