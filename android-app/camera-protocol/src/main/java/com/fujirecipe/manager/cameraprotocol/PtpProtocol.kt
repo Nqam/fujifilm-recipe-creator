@@ -507,17 +507,7 @@ class FujiXm5CameraSession(val transport: PtpTransport) {
             }
             val parsed = parseDeviceInfoPayload(infoRes.data)
             val modeRaw = readU16Internal(PtpConstants.PROP_USB_MODE)
-            val usbMode = if (modeRaw != null) {
-                FujiUsbMode.fromRaw(modeRaw)
-            } else {
-                // Some firmwares / USB states do not return 0xD170 even in USB RAW CONV. mode.
-                // Probe the custom-bank selector 0xD18C before assuming CARD_READER.
-                if (readU16Internal(BankProp.SELECTOR.code) != null) {
-                    FujiUsbMode.RAW_CONV_BACKUP_RESTORE
-                } else {
-                    FujiUsbMode.CARD_READER
-                }
-            }
+            val usbMode = FujiUsbMode.fromRaw(modeRaw)
             val slots = if (usbMode.canWriteSlots) probeSlotCountInternal() else 4
             FujiDeviceInfo(
                 manufacturer = parsed.first.ifBlank { "FUJIFILM" },
@@ -645,20 +635,15 @@ class FujiXm5CameraSession(val transport: PtpTransport) {
         runCatching {
             require(slotNumber in 1..4) { "Недопустимый номер слота: C$slotNumber (допустимы C1–C4)" }
 
-            val modeRaw = readU16Internal(PtpConstants.PROP_USB_MODE)
-            if (modeRaw != null) {
-                val usbMode = FujiUsbMode.fromRaw(modeRaw)
-                if (!usbMode.canWriteSlots) {
-                    throw IllegalStateException(
-                        "Запись невозможна в режиме ${usbMode.label}. Переключите камеру в USB RAW CONV./BACKUP RESTORE."
-                    )
-                }
+            val usbMode = FujiUsbMode.fromRaw(readU16Internal(PtpConstants.PROP_USB_MODE))
+            if (!usbMode.canWriteSlots) {
+                throw IllegalStateException(
+                    "Запись невозможна в режиме ${usbMode.label}. Переключите камеру в USB RAW CONV./BACKUP RESTORE."
+                )
             }
 
             val savedSelector = readU16Internal(BankProp.SELECTOR.code)
-                ?: throw IllegalStateException(
-                    "Камера не отвечает на чтение селектора 0xD18C. Убедитесь, что камера в режиме USB RAW CONV. / BACKUP RESTORE."
-                )
+                ?: throw IllegalStateException("Камера не отвечает на чтение селектора 0xD18C.")
 
             try {
                 // 1. Select target slot and verify selector moved
