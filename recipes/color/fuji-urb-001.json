@@ -1,17 +1,17 @@
 {
     "id":  "fuji-urb-001",
     "name":  "Cyberpunk Neon Night",
-    "description":  "Ночной городской профиль Eterna с холодным балансом и насыщенным неоном.",
+    "description":  "Рецепт на базе Eterna / Cinema: формирует выразительную прохладную цветопередачу с чистыми синими тонами и плавный переход в светах и объёмные тени. Подходит для ночной съёмки, неона, витрин и вечерних улиц. Сохраняет детали в тёмных участках и красиво выделяет искусственные огни и неон.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "urban",
+    "category":  "night",
     "tags":  [
                  "urban",
                  "eterna"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  1,
+    "version":  2,
     "simulation":  "ETERNA",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -32,7 +32,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-04.jpg",
+    "preview":  "assets/recipe-previews/cinestill-cool.jpg",
     "created_at":  "2026-11-28",
     "updated_at":  "2026-11-28"
 }

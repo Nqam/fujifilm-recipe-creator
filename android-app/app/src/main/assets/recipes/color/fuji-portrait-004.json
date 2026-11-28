@@ -1,7 +1,7 @@
 {
     "id":  "fuji-portrait-004",
     "name":  "Portra 400 Soft Skin",
-    "description":  "Аналоговый Classic Neg. с выразительными цветами: бережные света, тёплый оттенок, лёгкое зерно.",
+    "description":  "Рецепт на базе Classic Neg.: формирует мягкую тёплую цветопередачу с естественными оттенками и мягкий тональный рисунок с бережными светами и открытыми тенями. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для портретной съёмки на улице и в студии. Бережно работает с оттенком кожи и формирует объёмный, живой портрет.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "warm"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  2,
+    "version":  3,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-03.jpg",
+    "preview":  "assets/recipe-previews/portrait-04.jpg",
     "created_at":  "2026-11-27",
-    "updated_at":  "2026-11-27"
+    "updated_at":  "2026-11-28"
 }

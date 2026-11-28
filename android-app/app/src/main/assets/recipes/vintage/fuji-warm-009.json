@@ -1,18 +1,18 @@
 {
     "id":  "fuji-warm-009",
     "name":  "Golden Hour Nostalgic 70s",
-    "description":  "Тёплый янтарный Nostalgic Neg.: бережные света, тёплый оттенок, лёгкое зерно.",
+    "description":  "Рецепт на базе Nostalgic Neg.: формирует тёплую, насыщенную цветопередачу с золотистым сдвигом и плавный переход в светах и объёмные тени. Лёгкое крупное зерно придаёт кадру мягкую винтажную текстуру. Подходит для закатов, рассветов и тёплого золотого часа. Усиливает тёплое свечение горизонта, облаков и мягких силуэтов в контровом свете.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "warm",
+    "category":  "sunsets-sunrises",
     "tags":  [
                  "warm",
                  "golden-hour",
                  "nostalgic-neg"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  2,
+    "version":  3,
     "simulation":  "NOSTALGIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-08.jpg",
+    "preview":  "assets/recipe-previews/sunset-01.jpg",
     "created_at":  "2026-11-27",
-    "updated_at":  "2026-11-27"
+    "updated_at":  "2026-11-28"
 }

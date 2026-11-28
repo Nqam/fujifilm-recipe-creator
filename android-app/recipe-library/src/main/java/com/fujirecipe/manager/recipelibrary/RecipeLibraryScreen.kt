@@ -1060,18 +1060,19 @@ private fun SettingRow(label: String, value: String) {
 }
 
 private fun resolvePrimarySceneForRecipe(recipe: Recipe): TestSceneType {
-    val text = "${recipe.name} ${recipe.description} ${recipe.tags.joinToString(" ")}".lowercase()
-    if (recipe.categoryEnum == RecipeCategory.PORTRAIT ||
-        text.contains("портрет") || text.contains("portrait") || text.contains("кожи") || text.contains("skin")
-    ) {
-        return TestSceneType.PORTRAIT
-    }
     return when (recipe.categoryEnum) {
-        RecipeCategory.LANDSCAPE, RecipeCategory.TRAVEL -> TestSceneType.LANDSCAPE
-        RecipeCategory.URBAN, RecipeCategory.COOL, RecipeCategory.CINEMATIC -> TestSceneType.URBAN
-        RecipeCategory.NATURAL, RecipeCategory.WARM -> TestSceneType.NATURE
-        RecipeCategory.STREET, RecipeCategory.VINTAGE, RecipeCategory.MUTED, RecipeCategory.BLACK_AND_WHITE -> TestSceneType.STREET
+        RecipeCategory.CITY_ARCHITECTURE -> TestSceneType.CITY_ARCHITECTURE
+        RecipeCategory.NATURE_LANDSCAPE -> TestSceneType.NATURE_LANDSCAPE
         RecipeCategory.PORTRAIT -> TestSceneType.PORTRAIT
+        RecipeCategory.STREET -> TestSceneType.STREET
+        RecipeCategory.TRAVEL -> TestSceneType.TRAVEL
+        RecipeCategory.FOOD_DRINKS -> TestSceneType.FOOD_DRINKS
+        RecipeCategory.SUNSETS_SUNRISES -> TestSceneType.SUNSETS_SUNRISES
+        RecipeCategory.NIGHT -> TestSceneType.NIGHT
+        RecipeCategory.INTERIORS -> TestSceneType.INTERIORS
+        RecipeCategory.TRANSPORT_TECH -> TestSceneType.TRANSPORT_TECH
+        RecipeCategory.BLACK_AND_WHITE -> TestSceneType.BLACK_AND_WHITE
+        RecipeCategory.UNIVERSAL -> TestSceneType.UNIVERSAL
     }
 }
 

@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-classic-neg",
     "name":  "Classic Neg",
-    "description":  "Аналоговый Classic Neg. с выразительными цветами: мягкие осветлённые тени, естественный баланс, чистая картинка.",
+    "description":  "Рецепт на базе Classic Neg.: формирует сбалансированную, естественную цветопередачу без резких сдвигов и мягкий тональный рисунок с бережными светами и открытыми тенями. Подходит для уличной фотографии, прохожих и городских будней. Создаёт живую репортажную атмосферу и характерный плёночный нерв улицы.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Patrick La Roque",
-    "version":  4,
+    "version":  5,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "AUTO",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-22.jpg",
+    "preview":  "assets/recipe-previews/test-street.jpg",
     "created_at":  "2026-11-27",
-    "updated_at":  "2026-11-27"
+    "updated_at":  "2026-11-28"
 }

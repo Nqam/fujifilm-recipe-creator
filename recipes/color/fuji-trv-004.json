@@ -1,7 +1,7 @@
 {
     "id":  "fuji-trv-004",
     "name":  "Desert Roadtrip",
-    "description":  "Плёночный профиль для открытых дорог, пустынь и яркого дневного солнца.",
+    "description":  "Рецепт на базе Classic Neg.: формирует мягкую тёплую цветопередачу с естественными оттенками и плавный переход в светах и объёмные тени. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для путешествий, курортов, достопримечательностей и дорог. Придаёт кадрам из поездок солнечную лёгкость и настроение дорожного дневника.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -11,7 +11,7 @@
                  "classic-neg"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  1,
+    "version":  2,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -32,7 +32,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-22.jpg",
+    "preview":  "assets/recipe-previews/travel-02.jpg",
     "created_at":  "2026-11-28",
     "updated_at":  "2026-11-28"
 }

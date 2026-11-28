@@ -1,7 +1,7 @@
 {
     "id":  "fuji-port-004",
     "name":  "Reala Ace Skin Tone",
-    "description":  "Точная естественная цветопередача Reala Ace для уличных и дневных портретов.",
+    "description":  "Рецепт на базе Reala Ace: формирует сбалансированную, естественную цветопередачу без резких сдвигов и ровный, классический контраст и сбалансированные тени. Подходит для портретной съёмки на улице и в студии. Бережно работает с оттенком кожи и формирует объёмный, живой портрет.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "people"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  1,
+    "version":  2,
     "simulation":  "REALA_ACE",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/portrait-04.jpg",
+    "preview":  "assets/recipe-previews/portrait-03.jpg",
     "created_at":  "2026-11-28",
     "updated_at":  "2026-11-28"
 }

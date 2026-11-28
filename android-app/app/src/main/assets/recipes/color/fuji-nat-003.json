@@ -1,17 +1,17 @@
 {
     "id":  "fuji-nat-003",
     "name":  "Clean Documentary",
-    "description":  "Чистый нейтральный профиль PRO Neg. Std с мягкими тенями для повседневной съёмки.",
+    "description":  "Рецепт на базе PRO Neg. Std: формирует сбалансированную, естественную цветопередачу без резких сдвигов и ровный, классический контраст и сбалансированные тени. Подходит для интерьеров, комнат, кафе и мягкого света из окна. Формирует спокойную, гармоничную атмосферу помещений с мягкими переходами света.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "natural",
+    "category":  "interiors",
     "tags":  [
                  "natural",
                  "pro-neg-std"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  1,
+    "version":  2,
     "simulation":  "PRO_NEG_STD",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -32,7 +32,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-15.jpg",
+    "preview":  "assets/recipe-previews/interior-02.jpg",
     "created_at":  "2026-11-28",
     "updated_at":  "2026-11-28"
 }

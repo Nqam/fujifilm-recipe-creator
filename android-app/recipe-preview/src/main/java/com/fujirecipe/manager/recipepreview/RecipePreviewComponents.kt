@@ -137,9 +137,34 @@ enum class TestSceneType(
     val assetFile: String,
     val galleryAssets: List<String>
 ) {
+    CITY_ARCHITECTURE(
+        "city-architecture",
+        "Город и архитектура",
+        "assets/recipe-previews/test-urban.jpg",
+        listOf(
+            "assets/recipe-previews/test-urban.jpg",
+            "assets/recipe-previews/metropolis-urban.jpg",
+            "assets/recipe-previews/preset-06.jpg",
+            "assets/recipe-previews/preset-07.jpg",
+            "assets/recipe-previews/preset-08.jpg"
+        )
+    ),
+    NATURE_LANDSCAPE(
+        "nature-landscape",
+        "Природа и пейзажи",
+        "assets/recipe-previews/landscape-05.jpg",
+        listOf(
+            "assets/recipe-previews/landscape-05.jpg",
+            "assets/recipe-previews/landscape-06.jpg",
+            "assets/recipe-previews/preset-05.jpg",
+            "assets/recipe-previews/nature-05.jpg",
+            "assets/recipe-previews/preset-31.jpg",
+            "assets/recipe-previews/alpine-landscape.jpg"
+        )
+    ),
     PORTRAIT(
         "portrait",
-        "Портрет",
+        "Портреты",
         "assets/recipe-previews/portrait-02.jpg",
         listOf(
             "assets/recipe-previews/portrait-01.jpg",
@@ -149,56 +174,103 @@ enum class TestSceneType(
             "assets/recipe-previews/portrait-05.jpg"
         )
     ),
-    LANDSCAPE(
-        "landscape",
-        "Пейзаж",
-        "assets/recipe-previews/landscape-05.jpg",
-        listOf(
-            "assets/recipe-previews/landscape-05.jpg",
-            "assets/recipe-previews/landscape-06.jpg",
-            "assets/recipe-previews/preset-05.jpg",
-            "assets/recipe-previews/alpine-landscape.jpg",
-            "assets/recipe-previews/preset-00.jpg",
-            "assets/recipe-previews/preset-01.jpg"
-        )
-    ),
     STREET(
         "street",
-        "Улица",
+        "Уличная фотография",
         "assets/recipe-previews/street-05.jpg",
         listOf(
             "assets/recipe-previews/street-05.jpg",
             "assets/recipe-previews/tokyo-street.jpg",
             "assets/recipe-previews/test-street.jpg",
             "assets/recipe-previews/preset-09.jpg",
-            "assets/recipe-previews/preset-10.jpg",
-            "assets/recipe-previews/preset-11.jpg"
+            "assets/recipe-previews/preset-10.jpg"
         )
     ),
-    URBAN(
-        "urban",
-        "Город",
-        "assets/recipe-previews/test-urban.jpg",
+    TRAVEL(
+        "travel",
+        "Путешествия",
+        "assets/recipe-previews/travel-01.jpg",
         listOf(
-            "assets/recipe-previews/test-urban.jpg",
-            "assets/recipe-previews/metropolis-urban.jpg",
-            "assets/recipe-previews/preset-06.jpg",
-            "assets/recipe-previews/preset-07.jpg",
-            "assets/recipe-previews/preset-08.jpg",
-            "assets/recipe-previews/preset-12.jpg"
+            "assets/recipe-previews/travel-01.jpg",
+            "assets/recipe-previews/travel-02.jpg",
+            "assets/recipe-previews/travel-03.jpg",
+            "assets/recipe-previews/preset-19.jpg",
+            "assets/recipe-previews/preset-20.jpg"
         )
     ),
-    NATURE(
-        "nature",
-        "Природа",
-        "assets/recipe-previews/nature-05.jpg",
+    FOOD_DRINKS(
+        "food-drinks",
+        "Еда и напитки",
+        "assets/recipe-previews/food-01.jpg",
         listOf(
-            "assets/recipe-previews/nature-05.jpg",
-            "assets/recipe-previews/preset-31.jpg",
-            "assets/recipe-previews/test-nature.jpg",
+            "assets/recipe-previews/food-01.jpg",
+            "assets/recipe-previews/food-02.jpg",
+            "assets/recipe-previews/food-03.jpg"
+        )
+    ),
+    SUNSETS_SUNRISES(
+        "sunsets-sunrises",
+        "Закаты и рассветы",
+        "assets/recipe-previews/sunset-01.jpg",
+        listOf(
+            "assets/recipe-previews/sunset-01.jpg",
+            "assets/recipe-previews/sunset-02.jpg",
+            "assets/recipe-previews/sunset-03.jpg",
+            "assets/recipe-previews/golden-warm.jpg"
+        )
+    ),
+    NIGHT(
+        "night",
+        "Ночная фотография",
+        "assets/recipe-previews/night-01.jpg",
+        listOf(
+            "assets/recipe-previews/night-01.jpg",
+            "assets/recipe-previews/night-02.jpg",
+            "assets/recipe-previews/night-03.jpg",
+            "assets/recipe-previews/cinestill-cool.jpg"
+        )
+    ),
+    INTERIORS(
+        "interiors",
+        "Интерьеры",
+        "assets/recipe-previews/interior-01.jpg",
+        listOf(
+            "assets/recipe-previews/interior-01.jpg",
+            "assets/recipe-previews/interior-02.jpg",
+            "assets/recipe-previews/interior-03.jpg"
+        )
+    ),
+    TRANSPORT_TECH(
+        "transport-tech",
+        "Транспорт и техника",
+        "assets/recipe-previews/transport-01.jpg",
+        listOf(
+            "assets/recipe-previews/transport-01.jpg",
+            "assets/recipe-previews/transport-02.jpg",
+            "assets/recipe-previews/transport-03.jpg"
+        )
+    ),
+    BLACK_AND_WHITE(
+        "black-and-white",
+        "Чёрно-белая",
+        "assets/recipe-previews/bw-01.jpg",
+        listOf(
+            "assets/recipe-previews/bw-01.jpg",
+            "assets/recipe-previews/bw-02.jpg",
+            "assets/recipe-previews/bw-03.jpg",
+            "assets/recipe-previews/ilford-acros-bw.jpg"
+        )
+    ),
+    UNIVERSAL(
+        "universal",
+        "Универсальные",
+        "assets/recipe-previews/preset-00.jpg",
+        listOf(
+            "assets/recipe-previews/preset-00.jpg",
+            "assets/recipe-previews/preset-01.jpg",
             "assets/recipe-previews/preset-02.jpg",
-            "assets/recipe-previews/preset-13.jpg",
-            "assets/recipe-previews/preset-15.jpg"
+            "assets/recipe-previews/preset-12.jpg",
+            "assets/recipe-previews/preset-13.jpg"
         )
     )
 }
@@ -437,7 +509,7 @@ object PreviewBitmapLoader {
                 paint.shader = RadialGradient(w * 0.48f, h * 0.40f, 115f, 0xFFF3C6A8.toInt(), 0xFFC58A6B.toInt(), Shader.TileMode.CLAMP)
                 canvas.drawOval(RectF(w * 0.37f, h * 0.20f, w * 0.63f, h * 0.65f), paint)
             }
-            TestSceneType.LANDSCAPE -> {
+            TestSceneType.NATURE_LANDSCAPE, TestSceneType.TRAVEL, TestSceneType.SUNSETS_SUNRISES -> {
                 // Golden hour sky + alpine lake + pine mountains
                 paint.shader = LinearGradient(0f, 0f, 0f, h * 0.55f, 0xFF28588E.toInt(), 0xFFE9A86B.toInt(), Shader.TileMode.CLAMP)
                 canvas.drawRect(0f, 0f, w.toFloat(), h * 0.55f, paint)
@@ -451,7 +523,7 @@ object PreviewBitmapLoader {
                 paint.shader = LinearGradient(0f, h * 0.60f, 0f, h.toFloat(), 0xFF2B6056.toInt(), 0xFF16352E.toInt(), Shader.TileMode.CLAMP)
                 canvas.drawRect(0f, h * 0.60f, w.toFloat(), h.toFloat(), paint)
             }
-            TestSceneType.STREET -> {
+            TestSceneType.STREET, TestSceneType.NIGHT, TestSceneType.TRANSPORT_TECH -> {
                 // Dusk street + neon signage + warm shop window + wet asphalt
                 paint.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), 0xFF1E2D3D.toInt(), 0xFF14181F.toInt(), Shader.TileMode.CLAMP)
                 canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint)
@@ -469,7 +541,7 @@ object PreviewBitmapLoader {
                 paint.shader = RadialGradient(w * 0.48f, h * 0.45f, 80f, 0xFF42C5E5.toInt(), 0x0042C5E5, Shader.TileMode.CLAMP)
                 canvas.drawCircle(w * 0.48f, h * 0.45f, 80f, paint)
             }
-            TestSceneType.URBAN -> {
+            TestSceneType.CITY_ARCHITECTURE, TestSceneType.BLACK_AND_WHITE -> {
                 // Concrete / glass modern architecture + sky
                 paint.shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), 0xFF4B6D8B.toInt(), 0xFF8AA7BE.toInt(), Shader.TileMode.CLAMP)
                 canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint)
@@ -489,7 +561,7 @@ object PreviewBitmapLoader {
                     }
                 }
             }
-            TestSceneType.NATURE -> {
+            TestSceneType.FOOD_DRINKS, TestSceneType.INTERIORS, TestSceneType.UNIVERSAL -> {
                 // Forest foliage + sunlit moss + wildflowers
                 paint.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), 0xFF2D5E3C.toInt(), 0xFF152D1C.toInt(), Shader.TileMode.CLAMP)
                 canvas.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint)

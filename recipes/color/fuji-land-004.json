@@ -1,17 +1,17 @@
 {
     "id":  "fuji-land-004",
     "name":  "Kodachrome Horizon",
-    "description":  "Классический плёночный пейзаж в духе Kodachrome 64 с выразительными тенями.",
+    "description":  "Рецепт на базе Classic Chrome: формирует тёплую, насыщенную цветопередачу с золотистым сдвигом и ровный, классический контраст и сбалансированные тени. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для природных ландшафтов, гор, лесов и озёр. Передаёт глубину пространства, чистоту зелени и естественную палитру природы.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "landscape",
+    "category":  "nature-landscape",
     "tags":  [
                  "landscape",
                  "classic-chrome"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  1,
+    "version":  2,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -32,7 +32,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-11.jpg",
+    "preview":  "assets/recipe-previews/preset-31.jpg",
     "created_at":  "2026-11-28",
     "updated_at":  "2026-11-28"
 }

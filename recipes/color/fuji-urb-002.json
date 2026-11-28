@@ -1,17 +1,17 @@
 {
     "id":  "fuji-urb-002",
     "name":  "Concrete \u0026 Steel",
-    "description":  "Архитектурный Bleach Bypass с металлическим оттенком для бетона и стекла.",
+    "description":  "Рецепт на базе Eterna Bleach Bypass: формирует спокойную прохладную цветопередачу с приглушённым цветом и плотные, контрастные тени при контролируемых светах. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для городских пейзажей, фасадов, мостов и архитектурных деталей. Подчёркивает геометрию, фактуру камня, бетона и ритм городской среды.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "urban",
+    "category":  "city-architecture",
     "tags":  [
                  "urban",
                  "eterna-bleach-bypass"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  1,
+    "version":  2,
     "simulation":  "ETERNA_BLEACH_BYPASS",
     "settings":  {
                      "dynamic_range":  "DR200",

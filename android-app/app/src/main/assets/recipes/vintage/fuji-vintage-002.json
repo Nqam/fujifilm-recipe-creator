@@ -1,18 +1,18 @@
 {
     "id":  "fuji-vintage-002",
     "name":  "Kodachrome 64 Vintage",
-    "description":  "Документальный Classic Chrome: глубокие тени, тёплый оттенок, лёгкое зерно.",
+    "description":  "Рецепт на базе Classic Chrome: формирует тёплую, насыщенную цветопередачу с золотистым сдвигом и плотные, контрастные тени при контролируемых светах. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для автомобилей, поездов, трамваев и городской техники. Подчёркивает глянец металла, краски кузова и динамику движения.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "vintage",
+    "category":  "transport-tech",
     "tags":  [
                  "vintage",
                  "kodachrome",
                  "warm"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  2,
+    "version":  3,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-01.jpg",
+    "preview":  "assets/recipe-previews/transport-02.jpg",
     "created_at":  "2026-11-27",
-    "updated_at":  "2026-11-27"
+    "updated_at":  "2026-11-28"
 }

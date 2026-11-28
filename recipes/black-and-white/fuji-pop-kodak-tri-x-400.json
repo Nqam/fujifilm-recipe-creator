@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-kodak-tri-x-400",
     "name":  "Kodak Tri-X 400",
-    "description":  "Фактурный ч/б ACROS: глубокие тени, тёплый оттенок, чистая картинка.",
+    "description":  "Рецепт на базе Acros: формирует чёрно-белую тональную передачу и плотные, контрастные тени при контролируемых светах. Подходит для выразительной чёрно-белой фотографии и графичных силуэтов. Фокусирует внимание на форме, свете, тенях и тональном рисунке без отвлечения на цвет.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  4,
+    "version":  5,
     "simulation":  "ACROS",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-27.jpg",
+    "preview":  "assets/recipe-previews/bw-01.jpg",
     "created_at":  "2026-11-27",
-    "updated_at":  "2026-11-27"
+    "updated_at":  "2026-11-28"
 }

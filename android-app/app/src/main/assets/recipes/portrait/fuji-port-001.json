@@ -1,7 +1,7 @@
 {
     "id":  "fuji-port-001",
     "name":  "Portra Warm Skin",
-    "description":  "Классический портретный профиль с тёплым оттенком кожи и мягкими светами.",
+    "description":  "Рецепт на базе Classic Chrome: формирует мягкую тёплую цветопередачу с естественными оттенками и мягкий тональный рисунок с бережными светами и открытыми тенями. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для портретной съёмки на улице и в студии. Бережно работает с оттенком кожи и формирует объёмный, живой портрет.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "people"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  1,
+    "version":  2,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/portrait-01.jpg",
+    "preview":  "assets/recipe-previews/portrait-05.jpg",
     "created_at":  "2026-11-28",
     "updated_at":  "2026-11-28"
 }

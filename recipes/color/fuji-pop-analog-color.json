@@ -1,18 +1,18 @@
 {
     "id":  "fuji-pop-analog-color",
     "name":  "Analog Color",
-    "description":  "Деликатный нейтральный профиль PRO Neg. Std: сбалансированный контраст, естественный баланс, крупное плёночное зерно.",
+    "description":  "Рецепт на базе PRO Neg. Std: формирует сбалансированную, естественную цветопередачу без резких сдвигов и ровный, классический контраст и сбалансированные тени. Выраженное крупное зерно добавляет аналоговую фактуру. Подходит для природных ландшафтов, гор, лесов и озёр. Передаёт глубину пространства, чистоту зелени и естественную палитру природы.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "natural",
+    "category":  "nature-landscape",
     "tags":  [
                  "natural",
                  "pro-neg-std",
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  4,
+    "version":  5,
     "simulation":  "PRO_NEG_STD",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-14.jpg",
+    "preview":  "assets/recipe-previews/preset-05.jpg",
     "created_at":  "2026-11-27",
-    "updated_at":  "2026-11-27"
+    "updated_at":  "2026-11-28"
 }

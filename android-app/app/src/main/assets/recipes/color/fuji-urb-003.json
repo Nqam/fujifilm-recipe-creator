@@ -1,17 +1,17 @@
 {
     "id":  "fuji-urb-003",
     "name":  "Rainy Asphalt",
-    "description":  "Атмосферный городской пресет для дождливых улиц и отражений в витринах.",
+    "description":  "Рецепт на базе Classic Neg.: формирует спокойную прохладную цветопередачу с приглушённым цветом и ровный, классический контраст и сбалансированные тени. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для ночной съёмки, неона, витрин и вечерних улиц. Сохраняет детали в тёмных участках и красиво выделяет искусственные огни и неон.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "urban",
+    "category":  "night",
     "tags":  [
                  "urban",
                  "classic-neg"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  1,
+    "version":  2,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -32,7 +32,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-07.jpg",
+    "preview":  "assets/recipe-previews/night-02.jpg",
     "created_at":  "2026-11-28",
     "updated_at":  "2026-11-28"
 }

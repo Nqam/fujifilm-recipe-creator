@@ -931,8 +931,8 @@ private fun SlotCard(
             val context = LocalContext.current
             val scene = overrideScene ?: when (slotNumber) {
                 1 -> TestSceneType.STREET
-                2 -> TestSceneType.LANDSCAPE
-                3 -> TestSceneType.URBAN
+                2 -> TestSceneType.NATURE_LANDSCAPE
+                3 -> TestSceneType.CITY_ARCHITECTURE
                 else -> TestSceneType.PORTRAIT
             }
             val assetPath = scene.galleryAssets[previewVariantIndex % scene.galleryAssets.size]

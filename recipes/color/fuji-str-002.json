@@ -1,7 +1,7 @@
 {
     "id":  "fuji-str-002",
     "name":  "Leica M Street Chrome",
-    "description":  "Сдержанный репортажный Classic Chrome для уличной съёмки в стиле дальномерной камеры.",
+    "description":  "Рецепт на базе Classic Chrome: формирует сдержанно-тёплую, благородную цветопередачу и ровный, классический контраст и сбалансированные тени. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для уличной фотографии, прохожих и городских будней. Создаёт живую репортажную атмосферу и характерный плёночный нерв улицы.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -11,7 +11,7 @@
                  "classic-chrome"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  1,
+    "version":  2,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -32,7 +32,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-01.jpg",
+    "preview":  "assets/recipe-previews/street-05.jpg",
     "created_at":  "2026-11-28",
     "updated_at":  "2026-11-28"
 }

@@ -70,26 +70,36 @@ enum class RecipeCategory(
     val purposeGroup: String,
     val styleGroup: String
 ) {
-    CINEMATIC("cinematic", "Кино", "Cinematic", "neutral", "cinema", "cinematic"),
-    VINTAGE("vintage", "Винтаж", "Vintage", "warm", "daily", "vintage"),
-    NATURAL("natural", "Естественные", "Natural", "neutral", "daily", "natural"),
-    PORTRAIT("portrait", "Портрет", "Portrait", "warm", "portrait", "natural"),
-    STREET("street", "Улица", "Street Photography", "neutral", "street", "cinematic"),
-    LANDSCAPE("landscape", "Пейзаж", "Landscape", "neutral", "landscape", "vibrant"),
-    URBAN("urban", "Город", "Urban", "cool", "street", "muted"),
+    CITY_ARCHITECTURE("city-architecture", "Город и архитектура", "City & Architecture", "neutral", "architecture", "urban"),
+    NATURE_LANDSCAPE("nature-landscape", "Природа и пейзажи", "Nature & Landscapes", "neutral", "landscape", "natural"),
+    PORTRAIT("portrait", "Портреты", "Portraits", "warm", "portrait", "natural"),
+    STREET("street", "Уличная фотография", "Street Photography", "neutral", "street", "cinematic"),
     TRAVEL("travel", "Путешествия", "Travel", "warm", "travel", "vibrant"),
-    WARM("warm", "Тёплые", "Warm Colors", "warm", "daily", "vintage"),
-    COOL("cool", "Холодные", "Cool Colors", "cool", "street", "cinematic"),
-    MUTED("muted", "Приглушённые", "Muted Colors", "neutral", "cinema", "muted"),
-    BLACK_AND_WHITE("black-and-white", "Ч/Б", "Black & White", "neutral", "street", "monochrome");
+    FOOD_DRINKS("food-drinks", "Еда и напитки", "Food & Drinks", "warm", "food", "natural"),
+    SUNSETS_SUNRISES("sunsets-sunrises", "Закаты и рассветы", "Sunsets & Sunrises", "warm", "sunset", "vibrant"),
+    NIGHT("night", "Ночная фотография", "Night Photography", "cool", "night", "cinematic"),
+    INTERIORS("interiors", "Интерьеры", "Interiors", "warm", "interior", "natural"),
+    TRANSPORT_TECH("transport-tech", "Транспорт и техника", "Transport & Tech", "neutral", "transport", "cinematic"),
+    BLACK_AND_WHITE("black-and-white", "Чёрно-белая фотография", "Black & White", "neutral", "monochrome", "monochrome"),
+    UNIVERSAL("universal", "Универсальные сюжеты", "Universal", "neutral", "daily", "vintage");
 
     companion object {
-        fun fromId(id: String): RecipeCategory =
+        fun fromId(id: String): RecipeCategory {
+            val norm = id.trim().lowercase()
             entries.firstOrNull {
-                it.id.equals(id.trim(), ignoreCase = true) ||
-                    it.name.equals(id.trim(), ignoreCase = true) ||
-                    it.titleEn.equals(id.trim(), ignoreCase = true)
-            } ?: CINEMATIC
+                it.id.equals(norm, ignoreCase = true) ||
+                    it.name.equals(norm, ignoreCase = true) ||
+                    it.titleEn.equals(norm, ignoreCase = true)
+            }?.let { return it }
+            return when (norm) {
+                "urban" -> CITY_ARCHITECTURE
+                "landscape", "natural" -> NATURE_LANDSCAPE
+                "cool" -> NIGHT
+                "warm" -> SUNSETS_SUNRISES
+                "cinematic", "vintage", "muted" -> UNIVERSAL
+                else -> UNIVERSAL
+            }
+        }
     }
 }
 

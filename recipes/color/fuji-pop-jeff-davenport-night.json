@@ -1,18 +1,18 @@
 {
     "id":  "fuji-pop-jeff-davenport-night",
     "name":  "Jeff Davenport Night",
-    "description":  "Контрастный плёночный профиль PRO Neg. Hi: сбалансированный контраст, прохладный сдвиг, лёгкое зерно.",
+    "description":  "Рецепт на базе PRO Neg. Hi: формирует выразительную прохладную цветопередачу с чистыми синими тонами и ровный, классический контраст и сбалансированные тени. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для ночной съёмки, неона, витрин и вечерних улиц. Сохраняет детали в тёмных участках и красиво выделяет искусственные огни и неон.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "urban",
+    "category":  "night",
     "tags":  [
                  "pro-neg-hi",
                  "popular",
                  "urban"
              ],
     "author":  "Ritchie Roesch",
-    "version":  4,
+    "version":  5,
     "simulation":  "PRO_NEG_HI",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-13.jpg",
+    "preview":  "assets/recipe-previews/night-01.jpg",
     "created_at":  "2026-11-27",
-    "updated_at":  "2026-11-27"
+    "updated_at":  "2026-11-28"
 }

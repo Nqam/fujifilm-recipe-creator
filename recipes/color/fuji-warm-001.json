@@ -1,17 +1,17 @@
 {
     "id":  "fuji-warm-001",
     "name":  "Amber Sunset 400",
-    "description":  "Глубокий янтарный профиль Nostalgic Neg. для закатного и золотого света.",
+    "description":  "Рецепт на базе Nostalgic Neg.: формирует тёплую, насыщенную цветопередачу с золотистым сдвигом и мягкий тональный рисунок с бережными светами и открытыми тенями. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для закатов, рассветов и тёплого золотого часа. Усиливает тёплое свечение горизонта, облаков и мягких силуэтов в контровом свете.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "warm",
+    "category":  "sunsets-sunrises",
     "tags":  [
                  "warm",
                  "nostalgic-neg"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  1,
+    "version":  2,
     "simulation":  "NOSTALGIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -32,7 +32,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-16.jpg",
+    "preview":  "assets/recipe-previews/golden-warm.jpg",
     "created_at":  "2026-11-28",
     "updated_at":  "2026-11-28"
 }

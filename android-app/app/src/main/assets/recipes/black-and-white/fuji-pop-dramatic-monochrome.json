@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-dramatic-monochrome",
     "name":  "Dramatic Monochrome",
-    "description":  "Классический монохром: глубокие тени, естественный баланс, крупное плёночное зерно.",
+    "description":  "Рецепт на базе Monochrome: формирует чёрно-белую тональную передачу и высокий контраст с яркими светами и плотными глубокими тенями. Выраженное крупное зерно добавляет аналоговую фактуру. Подходит для выразительной чёрно-белой фотографии и графичных силуэтов. Фокусирует внимание на форме, свете, тенях и тональном рисунке без отвлечения на цвет.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  4,
+    "version":  5,
     "simulation":  "MONOCHROME",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-01.jpg",
+    "preview":  "assets/recipe-previews/bw-01.jpg",
     "created_at":  "2026-11-27",
-    "updated_at":  "2026-11-27"
+    "updated_at":  "2026-11-28"
 }

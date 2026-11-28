@@ -1,18 +1,18 @@
 {
     "id":  "fuji-pop-classy-chrome",
     "name":  "Classy Chrome",
-    "description":  "Документальный Classic Chrome: мягкие осветлённые тени, естественный баланс, лёгкое зерно.",
+    "description":  "Рецепт на базе Classic Chrome: формирует сбалансированную, естественную цветопередачу без резких сдвигов и мягкий тональный рисунок с бережными светами и открытыми тенями. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для повседневной съёмки и самых разных жизненных сюжетов. Универсально балансирует цвет и контраст для съёмки в любых повседневных условиях.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "vintage",
+    "category":  "universal",
     "tags":  [
                  "vintage",
                  "classic-chrome",
                  "popular"
              ],
     "author":  "Gajan Balan",
-    "version":  4,
+    "version":  5,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-26.jpg",
+    "preview":  "assets/recipe-previews/preset-01.jpg",
     "created_at":  "2026-11-27",
-    "updated_at":  "2026-11-27"
+    "updated_at":  "2026-11-28"
 }

@@ -1,7 +1,7 @@
 {
     "id":  "fuji-str-003",
     "name":  "Tokyo Crosswalk",
-    "description":  "Чистые и живые цвета Reala Ace для динамичной городской улицы.",
+    "description":  "Рецепт на базе Reala Ace: формирует яркую, сочную цветопередачу с богатыми оттенками и ровный, классический контраст и сбалансированные тени. Подходит для уличной фотографии, прохожих и городских будней. Создаёт живую репортажную атмосферу и характерный плёночный нерв улицы.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -11,7 +11,7 @@
                  "reala-ace"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  1,
+    "version":  2,
     "simulation":  "REALA_ACE",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -32,7 +32,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-12.jpg",
+    "preview":  "assets/recipe-previews/tokyo-street.jpg",
     "created_at":  "2026-11-28",
     "updated_at":  "2026-11-28"
 }

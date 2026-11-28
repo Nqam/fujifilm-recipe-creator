@@ -1,17 +1,17 @@
 {
     "id":  "fuji-nat-001",
     "name":  "True Daylight Ace",
-    "description":  "Максимально точная естественная цветопередача Reala Ace без лишних сдвигов.",
+    "description":  "Рецепт на базе Reala Ace: формирует сбалансированную, естественную цветопередачу без резких сдвигов и ровный, классический контраст и сбалансированные тени. Подходит для природных ландшафтов, гор, лесов и озёр. Передаёт глубину пространства, чистоту зелени и естественную палитру природы.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "natural",
+    "category":  "nature-landscape",
     "tags":  [
                  "natural",
                  "reala-ace"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  1,
+    "version":  2,
     "simulation":  "REALA_ACE",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -32,7 +32,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-02.jpg",
+    "preview":  "assets/recipe-previews/alpine-landscape.jpg",
     "created_at":  "2026-11-28",
     "updated_at":  "2026-11-28"
 }

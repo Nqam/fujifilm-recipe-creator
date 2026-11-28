@@ -1,18 +1,18 @@
 {
     "id":  "fuji-pop-fujicolor-superia-1600",
     "name":  "Fujicolor Superia 1600",
-    "description":  "Аналоговый Classic Neg. с выразительными цветами: глубокие тени, приглушённый цвет, чистая картинка.",
+    "description":  "Рецепт на базе Classic Neg.: формирует приглушённую, деликатную палитру с низкой насыщенностью и плотные, контрастные тени при контролируемых светах. Подходит для повседневной съёмки и самых разных жизненных сюжетов. Универсально балансирует цвет и контраст для съёмки в любых повседневных условиях.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "vintage",
+    "category":  "universal",
     "tags":  [
                  "vintage",
                  "classic-neg",
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  4,
+    "version":  5,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-10.jpg",
+    "preview":  "assets/recipe-previews/preset-01.jpg",
     "created_at":  "2026-11-27",
-    "updated_at":  "2026-11-27"
+    "updated_at":  "2026-11-28"
 }

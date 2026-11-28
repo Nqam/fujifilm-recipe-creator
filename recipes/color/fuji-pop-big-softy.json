@@ -1,18 +1,18 @@
 {
     "id":  "fuji-pop-big-softy",
     "name":  "Big Softy",
-    "description":  "Деликатный нейтральный профиль PRO Neg. Std: бережные света, приглушённый цвет, лёгкое зерно.",
+    "description":  "Рецепт на базе PRO Neg. Std: формирует приглушённую, деликатную палитру с низкой насыщенностью и мягкий тональный рисунок с бережными светами и открытыми тенями. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для интерьеров, комнат, кафе и мягкого света из окна. Формирует спокойную, гармоничную атмосферу помещений с мягкими переходами света.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "natural",
+    "category":  "interiors",
     "tags":  [
                  "natural",
                  "pro-neg-std",
                  "popular"
              ],
     "author":  "Gajan Balan",
-    "version":  4,
+    "version":  5,
     "simulation":  "PRO_NEG_STD",
     "settings":  {
                      "dynamic_range":  "DR100",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-15.jpg",
+    "preview":  "assets/recipe-previews/interior-01.jpg",
     "created_at":  "2026-11-27",
-    "updated_at":  "2026-11-27"
+    "updated_at":  "2026-11-28"
 }

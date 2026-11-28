@@ -1,7 +1,7 @@
 {
     "id":  "fuji-trv-003",
     "name":  "Lisbon Tramway",
-    "description":  "Солнечный трэвел-профиль с насыщенной охрой и выразительным цветом.",
+    "description":  "Рецепт на базе Nostalgic Neg.: формирует тёплую, насыщенную цветопередачу с золотистым сдвигом и плавный переход в светах и объёмные тени. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для путешествий, курортов, достопримечательностей и дорог. Придаёт кадрам из поездок солнечную лёгкость и настроение дорожного дневника.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -11,7 +11,7 @@
                  "nostalgic-neg"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  1,
+    "version":  2,
     "simulation":  "NOSTALGIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -32,7 +32,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-21.jpg",
+    "preview":  "assets/recipe-previews/travel-01.jpg",
     "created_at":  "2026-11-28",
     "updated_at":  "2026-11-28"
 }

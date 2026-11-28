@@ -1,18 +1,18 @@
 {
     "id":  "fuji-pop-fujicolor-superia-100",
     "name":  "Fujicolor Superia 100",
-    "description":  "Аналоговый Classic Neg. с выразительными цветами: мягкие осветлённые тени, естественный баланс, лёгкое зерно.",
+    "description":  "Рецепт на базе Classic Neg.: формирует сбалансированную, естественную цветопередачу без резких сдвигов и мягкий тональный рисунок с бережными светами и открытыми тенями. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для повседневной съёмки и самых разных жизненных сюжетов. Универсально балансирует цвет и контраст для съёмки в любых повседневных условиях.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "vintage",
+    "category":  "universal",
     "tags":  [
                  "vintage",
                  "classic-neg",
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  4,
+    "version":  5,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "AUTO",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-09.jpg",
+    "preview":  "assets/recipe-previews/preset-00.jpg",
     "created_at":  "2026-11-27",
-    "updated_at":  "2026-11-27"
+    "updated_at":  "2026-11-28"
 }

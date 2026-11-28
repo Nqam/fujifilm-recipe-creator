@@ -1,18 +1,18 @@
 {
     "id":  "fuji-pop-faded-color",
     "name":  "Faded Color",
-    "description":  "Документальный Classic Chrome: глубокие тени, сочные цвета, крупное плёночное зерно.",
+    "description":  "Рецепт на базе Classic Chrome: формирует яркую, сочную цветопередачу с богатыми оттенками и высокий контраст с яркими светами и плотными глубокими тенями. Выраженное крупное зерно добавляет аналоговую фактуру. Подходит для повседневной съёмки и самых разных жизненных сюжетов. Универсально балансирует цвет и контраст для съёмки в любых повседневных условиях.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "vintage",
+    "category":  "universal",
     "tags":  [
                  "vintage",
                  "classic-chrome",
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  4,
+    "version":  5,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR100",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-03.jpg",
+    "preview":  "assets/recipe-previews/preset-13.jpg",
     "created_at":  "2026-11-27",
-    "updated_at":  "2026-11-27"
+    "updated_at":  "2026-11-28"
 }
