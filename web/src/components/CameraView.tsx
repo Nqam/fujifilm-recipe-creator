@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, Copy, RefreshCw, Smartphone, Unplug, Usb } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Copy, Download, RefreshCw, Smartphone, Unplug, Usb } from "lucide-react";
+import { isBridgeRunning } from "../lib/bridge";
 import {
   connectFujiCamera,
   isWebUsbSupported,
@@ -29,6 +30,14 @@ export const CameraView: React.FC<Props> = ({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [bridgeDetected, setBridgeDetected] = useState(false);
+
+  const webUsbOk = isWebUsbSupported();
+  const isWindows = typeof navigator !== "undefined" && /windows/i.test(navigator.userAgent);
+
+  useEffect(() => {
+    isBridgeRunning().then(setBridgeDetected);
+  }, []);
 
   useEffect(() => {
     if (!isWebUsbSupported()) return;
@@ -45,8 +54,6 @@ export const CameraView: React.FC<Props> = ({
       cameraRef.current?.client.closeSession().catch(() => {});
     };
   }, []);
-
-  const webUsbOk = isWebUsbSupported();
 
   const handleConnect = async () => {
     setError(null);
@@ -159,9 +166,27 @@ export const CameraView: React.FC<Props> = ({
           </div>
         ) : !camera ? (
           <div className="camera-connect-box">
-            <button className="btn btn-primary btn-lg" onClick={handleConnect} disabled={busy}>
-              <Usb size={18} /> {busy ? "Подключение..." : "Подключить Fujifilm по USB"}
-            </button>
+            <div className="row-gap wrap">
+              <button className="btn btn-primary btn-lg" onClick={handleConnect} disabled={busy}>
+                <Usb size={18} /> {busy ? "Подключение..." : bridgeDetected ? "Подключить через FujiBridge" : "Подключить Fujifilm по USB"}
+              </button>
+              {isWindows && !bridgeDetected && (
+                <a
+                  className="btn btn-secondary"
+                  href={`${import.meta.env.BASE_URL}FujiBridge.cmd`}
+                  download="FujiBridge.cmd"
+                >
+                  <Download size={16} /> Скачать FujiBridge для Windows
+                </a>
+              )}
+            </div>
+            {isWindows && (
+              <p className="muted small" style={{ marginTop: 10 }}>
+                {bridgeDetected
+                  ? "FujiBridge запущен — подключение пройдёт через стандартный драйвер Windows без Zadig."
+                  : "Для Windows без установки драйверов (Zadig): скачайте и запустите FujiBridge.cmd, затем нажмите «Подключить»."}
+              </p>
+            )}
           </div>
         ) : (
           <div className="camera-connected-bar">

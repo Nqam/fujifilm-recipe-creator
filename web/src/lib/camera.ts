@@ -9,6 +9,7 @@ import {
   type Recipe,
   type RecipeSettings,
 } from "../types/recipe";
+import { BridgePtpClient, isBridgeRunning, type IPtpClient } from "./bridge";
 import { LatentError } from "./latent/errors";
 import { FujiPtpClient, OP_GET_DEVICE_INFO, RESP_OK } from "./latent/ptp-client";
 import { requestFujiCamera } from "./latent/request-camera";
@@ -66,7 +67,8 @@ export interface ConnectedCamera {
   usbModeLabel: string;
   canWrite: boolean;
   slots: CameraSlotState[];
-  client: FujiPtpClient;
+  client: IPtpClient;
+  viaBridge: boolean;
 }
 
 export function isWebUsbSupported(): boolean {
@@ -142,15 +144,30 @@ function parseDeviceModel(data: Uint8Array): string {
 }
 
 export async function connectFujiCamera(): Promise<ConnectedCamera> {
-  const { device, transport } = await requestFujiCamera();
-  const client = new FujiPtpClient(transport);
-  try {
+  const bridgeActive = await isBridgeRunning();
+  let client: IPtpClient;
+  let fallbackName = "Fujifilm Camera";
+  let viaBridge = false;
+
+  if (bridgeActive) {
+    const bridgeClient = new BridgePtpClient();
+    client = bridgeClient;
+    viaBridge = true;
     await client.openSession();
+    fallbackName = bridgeClient.model;
+  } else {
+    const { device, transport } = await requestFujiCamera();
+    client = new FujiPtpClient(transport);
+    fallbackName = device.productName || "Fujifilm Camera";
+    await client.openSession();
+  }
+
+  try {
     const infoRes = await client.command(OP_GET_DEVICE_INFO);
     const model =
       infoRes.code === RESP_OK && infoRes.data.byteLength > 20
         ? parseDeviceModel(infoRes.data)
-        : device.productName || "Fujifilm Camera";
+        : fallbackName;
 
     let usbModeRaw = await client.getPropU16(PROP_USB_MODE);
     if (usbModeRaw === null) {
@@ -158,7 +175,9 @@ export async function connectFujiCamera(): Promise<ConnectedCamera> {
       usbModeRaw = await client.getPropU16(PROP_USB_MODE);
     }
 
-    let usbModeLabel = "USB RAW CONV. / BACKUP RESTORE";
+    let usbModeLabel = viaBridge
+      ? "Windows WPD Bridge (USB RAW CONV.)"
+      : "USB RAW CONV. / BACKUP RESTORE";
     let canWrite = true;
     if (usbModeRaw === null) {
       // Probe 0xD18C before assuming CARD_READER so transient 0xD16E nulls don't block connection
@@ -182,7 +201,7 @@ export async function connectFujiCamera(): Promise<ConnectedCamera> {
       }
     }
 
-    return { model, usbModeLabel, canWrite, slots, client };
+    return { model, usbModeLabel, canWrite, slots, client, viaBridge };
   } catch (err) {
     await client.closeSession();
     if (err instanceof LatentError) throw err;
@@ -190,7 +209,7 @@ export async function connectFujiCamera(): Promise<ConnectedCamera> {
   }
 }
 
-export async function readSlot(client: FujiPtpClient, slot: number): Promise<CameraSlotState | null> {
+export async function readSlot(client: IPtpClient, slot: number): Promise<CameraSlotState | null> {
   const selCode = await client.setPropU16(BANK_PROP.SELECTOR, slot);
   if (selCode !== RESP_OK) return null;
 
@@ -268,7 +287,7 @@ export interface WriteSlotResult {
 }
 
 export async function writeRecipeToSlot(
-  client: FujiPtpClient,
+  client: IPtpClient,
   slot: number,
   recipe: Recipe
 ): Promise<WriteSlotResult> {
