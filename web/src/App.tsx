@@ -14,6 +14,7 @@ import {
   Trash2,
   Upload,
   Usb,
+  X,
 } from "lucide-react";
 import { CameraView } from "./components/CameraView";
 import { FujiShaderPreview } from "./components/FujiShaderPreview";
@@ -75,6 +76,18 @@ export const App: React.FC = () => {
     document.documentElement.setAttribute("data-theme", theme);
     saveTheme(theme);
   }, [theme]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setDetailRecipe(null);
+        setQrExportRecipe(null);
+        setShowQrImport(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // Check for QR link ?r=... on startup
   useEffect(() => {
@@ -283,6 +296,11 @@ export const App: React.FC = () => {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
+                {search && (
+                  <button className="search-clear" onClick={() => setSearch("")} title="Очистить">
+                    <X size={14} />
+                  </button>
+                )}
               </div>
               <button
                 className={`chip ${onlyFavs ? "active" : ""}`}
@@ -508,7 +526,13 @@ const RecipeCard: React.FC<{
       </div>
       <div className="recipe-card-body">
         <div className="recipe-card-title">{recipe.name}</div>
-        <div className="muted small">{sim.shortName} · {getCategoryTitle(recipe.category)}</div>
+        <div className="card-meta-row">
+          <span className="sim-pill">{sim.shortName}</span>
+          <span className="muted small">{getCategoryTitle(recipe.category)}</span>
+        </div>
+        <div className="card-specs muted">
+          {recipe.settings.dynamic_range} · R{recipe.settings.wb_shift_r >= 0 ? `+${recipe.settings.wb_shift_r}` : recipe.settings.wb_shift_r} B{recipe.settings.wb_shift_b >= 0 ? `+${recipe.settings.wb_shift_b}` : recipe.settings.wb_shift_b} · H{recipe.settings.highlight >= 0 ? `+${recipe.settings.highlight}` : recipe.settings.highlight} S{recipe.settings.shadow >= 0 ? `+${recipe.settings.shadow}` : recipe.settings.shadow}
+        </div>
         {extraActions}
       </div>
     </article>

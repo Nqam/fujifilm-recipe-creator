@@ -1,7 +1,8 @@
-import React, { useState } from "react";
-import { ImagePlus, QrCode, Save, Usb } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { ImagePlus, QrCode, RotateCcw, Save, Usb } from "lucide-react";
 import {
   COLOR_CHROME_OPTIONS,
+  createNewRecipe,
   D_RANGE_PRIORITY_OPTIONS,
   DYNAMIC_RANGE_OPTIONS,
   FILM_SIMULATIONS,
@@ -37,6 +38,16 @@ export const RecipeEditorView: React.FC<Props> = ({
   );
   const [savedNotice, setSavedNotice] = useState(false);
 
+  useEffect(() => {
+    setSceneAsset(recipe.preview || "assets/recipe-previews/universal-01.jpg");
+  }, [recipe.id, recipe.preview]);
+
+  useEffect(() => {
+    return () => {
+      if (customPhoto) URL.revokeObjectURL(customPhoto);
+    };
+  }, [customPhoto]);
+
   const s = recipe.settings;
   const simInfo = getSimInfo(recipe.simulation);
   const previewUrl = customPhoto || `${baseUrl}${sceneAsset}`;
@@ -54,6 +65,7 @@ export const RecipeEditorView: React.FC<Props> = ({
     if (!file) return;
     const url = URL.createObjectURL(file);
     setCustomPhoto(url);
+    e.target.value = "";
   };
 
   const handleSave = () => {
@@ -103,6 +115,9 @@ export const RecipeEditorView: React.FC<Props> = ({
           </button>
           <button className="btn btn-secondary" onClick={() => onSendToCamera(recipe)}>
             <Usb size={16} /> В камеру (ПК)
+          </button>
+          <button className="btn btn-secondary" onClick={() => onChange(createNewRecipe())} title="Сбросить к новому рецепту">
+            <RotateCcw size={16} /> Сброс
           </button>
         </div>
       </div>

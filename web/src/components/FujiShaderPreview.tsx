@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { buildShaderUniforms, FRAGMENT_SHADER, VERTEX_SHADER } from "../lib/shader";
 import type { RecipeSettings } from "../types/recipe";
 
@@ -43,7 +43,39 @@ export const FujiShaderPreview: React.FC<Props> = ({
     loadedSrc: string;
   } | null>(null);
   const [splitPos, setSplitPos] = useState(initialSplit);
-  const [imgSize, setImgSize] = useState<{ w: number; h: number }>({ w: 800, h: 533 });
+  const [textureReady, setTextureReady] = useState(false);
+
+  const drawFrame = useCallback(() => {
+    const ctx = glRef.current;
+    const canvas = canvasRef.current;
+    if (!ctx || !canvas || ctx.gl.isContextLost()) return;
+    const { gl, program, texture } = ctx;
+
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.useProgram(program);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+
+    const u = buildShaderUniforms(simulation, settings);
+    gl.uniform1i(gl.getUniformLocation(program, "uTexture"), 0);
+    gl.uniform1i(gl.getUniformLocation(program, "uBypass"), bypass ? 1 : 0);
+    gl.uniform1i(gl.getUniformLocation(program, "uSplitMode"), splitMode && !bypass ? 1 : 0);
+    gl.uniform1f(gl.getUniformLocation(program, "uSplitPos"), splitPos);
+    gl.uniform1i(gl.getUniformLocation(program, "uIsMono"), u.isMono);
+    gl.uniform1f(gl.getUniformLocation(program, "uSaturation"), u.saturation);
+    gl.uniform1f(gl.getUniformLocation(program, "uContrast"), u.contrast);
+    gl.uniform3fv(gl.getUniformLocation(program, "uWbGain"), u.wbGain);
+    gl.uniform1f(gl.getUniformLocation(program, "uHighlight"), u.highlight);
+    gl.uniform1f(gl.getUniformLocation(program, "uShadow"), u.shadow);
+    gl.uniform1f(gl.getUniformLocation(program, "uClarity"), u.clarity);
+    gl.uniform1f(gl.getUniformLocation(program, "uColorChrome"), u.colorChrome);
+    gl.uniform1f(gl.getUniformLocation(program, "uColorChromeBlue"), u.colorChromeBlue);
+    gl.uniform1f(gl.getUniformLocation(program, "uGrainAmount"), u.grainAmount);
+    gl.uniform1f(gl.getUniformLocation(program, "uGrainScale"), u.grainScale);
+    gl.uniform2fv(gl.getUniformLocation(program, "uMonoShift"), u.monoShift);
+
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }, [simulation, settings, splitMode, splitPos, bypass]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -59,6 +91,8 @@ export const FujiShaderPreview: React.FC<Props> = ({
     gl.attachShader(program, vs);
     gl.attachShader(program, fs);
     gl.linkProgram(program);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
     gl.useProgram(program);
 
     const verts = new Float32Array([
@@ -88,43 +122,12 @@ export const FujiShaderPreview: React.FC<Props> = ({
     glRef.current = { gl, program, texture, loadedSrc: "" };
 
     return () => {
+      gl.deleteBuffer(buf);
       gl.deleteTexture(texture);
       gl.deleteProgram(program);
       glRef.current = null;
     };
   }, []);
-
-  const drawFrame = () => {
-    const ctx = glRef.current;
-    const canvas = canvasRef.current;
-    if (!ctx || !canvas) return;
-    const { gl, program, texture } = ctx;
-
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.useProgram(program);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-
-    const u = buildShaderUniforms(simulation, settings);
-    gl.uniform1i(gl.getUniformLocation(program, "uTexture"), 0);
-    gl.uniform1i(gl.getUniformLocation(program, "uBypass"), bypass ? 1 : 0);
-    gl.uniform1i(gl.getUniformLocation(program, "uSplitMode"), splitMode && !bypass ? 1 : 0);
-    gl.uniform1f(gl.getUniformLocation(program, "uSplitPos"), splitPos);
-    gl.uniform1i(gl.getUniformLocation(program, "uIsMono"), u.isMono);
-    gl.uniform1f(gl.getUniformLocation(program, "uSaturation"), u.saturation);
-    gl.uniform1f(gl.getUniformLocation(program, "uContrast"), u.contrast);
-    gl.uniform3fv(gl.getUniformLocation(program, "uWbGain"), u.wbGain);
-    gl.uniform1f(gl.getUniformLocation(program, "uHighlight"), u.highlight);
-    gl.uniform1f(gl.getUniformLocation(program, "uShadow"), u.shadow);
-    gl.uniform1f(gl.getUniformLocation(program, "uClarity"), u.clarity);
-    gl.uniform1f(gl.getUniformLocation(program, "uColorChrome"), u.colorChrome);
-    gl.uniform1f(gl.getUniformLocation(program, "uColorChromeBlue"), u.colorChromeBlue);
-    gl.uniform1f(gl.getUniformLocation(program, "uGrainAmount"), u.grainAmount);
-    gl.uniform1f(gl.getUniformLocation(program, "uGrainScale"), u.grainScale);
-    gl.uniform2fv(gl.getUniformLocation(program, "uMonoShift"), u.monoShift);
-
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  };
 
   useEffect(() => {
     const ctx = glRef.current;
@@ -136,6 +139,7 @@ export const FujiShaderPreview: React.FC<Props> = ({
     }
 
     let cancelled = false;
+    setTextureReady(false);
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
@@ -146,23 +150,23 @@ export const FujiShaderPreview: React.FC<Props> = ({
       const h = Math.max(1, Math.round(img.height * scale));
       canvasRef.current.width = w;
       canvasRef.current.height = h;
-      setImgSize({ w, h });
 
       const { gl, texture } = glRef.current;
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
       glRef.current.loadedSrc = imageUrl;
+      setTextureReady(true);
       drawFrame();
     };
     img.src = imageUrl;
     return () => {
       cancelled = true;
     };
-  }, [imageUrl]);
+  }, [imageUrl, drawFrame]);
 
   useEffect(() => {
-    drawFrame();
-  }, [simulation, settings, splitMode, splitPos, bypass, imgSize]);
+    if (textureReady) drawFrame();
+  }, [textureReady, drawFrame]);
 
   const handlePointer = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!interactiveSplit || !splitMode || bypass) return;
@@ -184,7 +188,14 @@ export const FujiShaderPreview: React.FC<Props> = ({
         if (interactiveSplit && e.buttons === 1) handlePointer(e);
       }}
     >
-      <canvas ref={canvasRef} className="preview-canvas" />
+      {!textureReady && (
+        <img src={imageUrl} alt="" className="preview-canvas" />
+      )}
+      <canvas
+        ref={canvasRef}
+        className="preview-canvas"
+        style={{ opacity: textureReady ? 1 : 0 }}
+      />
       {splitMode && !bypass && (
         <div className="split-divider" style={{ left: `${splitPos * 100}%` }}>
           {interactiveSplit && <div className="split-handle">↔</div>}

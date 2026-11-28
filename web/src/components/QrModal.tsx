@@ -24,9 +24,13 @@ export const QrExportModal: React.FC<ExportModalProps> = ({ recipe, onClose }) =
   }, [recipe]);
 
   const copyLink = async () => {
-    await navigator.clipboard.writeText(shareLink);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(shareLink);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // ignore clipboard permission errors
+    }
   };
 
   return (
@@ -66,11 +70,16 @@ interface ImportModalProps {
 export const QrImportModal: React.FC<ImportModalProps> = ({ onImport, onClose }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const rafRef = useRef<number>(0);
   const [scanning, setScanning] = useState(false);
   const [manualText, setManualText] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const stopCamera = () => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
@@ -122,9 +131,9 @@ export const QrImportModal: React.FC<ImportModalProps> = ({ onImport, onClose })
               return;
             }
           }
-          requestAnimationFrame(tick);
+          rafRef.current = requestAnimationFrame(tick);
         };
-        requestAnimationFrame(tick);
+        rafRef.current = requestAnimationFrame(tick);
       }, 100);
     } catch {
       setError("Нет доступа к камере. Можно загрузить фото QR-кода или вставить ссылку/JSON ниже.");

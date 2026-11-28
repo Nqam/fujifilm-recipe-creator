@@ -133,6 +133,10 @@ export function renderRecipeThumbnail(
 
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
           const dataUrl = sharedCanvas.toDataURL("image/jpeg", 0.85);
+          if (thumbCache.size >= 200) {
+            const firstKey = thumbCache.keys().next().value;
+            if (firstKey) thumbCache.delete(firstKey);
+          }
           thumbCache.set(key, dataUrl);
           resolve(dataUrl);
         } catch {
