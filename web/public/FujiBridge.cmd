@@ -35,13 +35,13 @@ namespace FujiBridge {
 
     [ComImport, Guid("a1567595-4c2f-4574-a6fa-ecef917b9a40"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     public interface IPortableDeviceManager {
-        void GetDevices([In, Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 1)] string[] pPnPDeviceIDs, ref uint pcPnPDeviceIDs);
+        void GetDevices([In, Out, MarshalAs(UnmanagedType.LPArray)] IntPtr[] pPnPDeviceIDs, ref uint pcPnPDeviceIDs);
         void RefreshDeviceList();
-        void GetDeviceFriendlyName([In, MarshalAs(UnmanagedType.LPWStr)] string pszPnPDeviceID, [Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 2)] char[] pDeviceFriendlyName, ref uint pcchDeviceFriendlyName);
-        void GetDeviceDescription([In, MarshalAs(UnmanagedType.LPWStr)] string pszPnPDeviceID, [Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 2)] char[] pDeviceDescription, ref uint pcchDeviceDescription);
-        void GetDeviceManufacturer([In, MarshalAs(UnmanagedType.LPWStr)] string pszPnPDeviceID, [Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 2)] char[] pDeviceManufacturer, ref uint pcchDeviceManufacturer);
+        void GetDeviceFriendlyName([In, MarshalAs(UnmanagedType.LPWStr)] string pszPnPDeviceID, [Out, MarshalAs(UnmanagedType.LPArray)] char[] pDeviceFriendlyName, ref uint pcchDeviceFriendlyName);
+        void GetDeviceDescription([In, MarshalAs(UnmanagedType.LPWStr)] string pszPnPDeviceID, [Out, MarshalAs(UnmanagedType.LPArray)] char[] pDeviceDescription, ref uint pcchDeviceDescription);
+        void GetDeviceManufacturer([In, MarshalAs(UnmanagedType.LPWStr)] string pszPnPDeviceID, [Out, MarshalAs(UnmanagedType.LPArray)] char[] pDeviceManufacturer, ref uint pcchDeviceManufacturer);
         void GetDeviceProperty([In, MarshalAs(UnmanagedType.LPWStr)] string pszPnPDeviceID, [In, MarshalAs(UnmanagedType.LPWStr)] string pszDevicePropertyName, IntPtr pData, ref uint pcbData, ref uint pdwType);
-        void GetPrivateDevices([In, Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 1)] string[] pPnPDeviceIDs, ref uint pcPnPDeviceIDs);
+        void GetPrivateDevices([In, Out, MarshalAs(UnmanagedType.LPArray)] IntPtr[] pPnPDeviceIDs, ref uint pcPnPDeviceIDs);
     }
 
     [ComImport, Guid("625e2df8-6392-4cf0-9ad1-3cfa5f17775c"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -105,8 +105,8 @@ namespace FujiBridge {
     }
 
     public static class WpdPtp {
-        static readonly Guid CLSID_PortableDeviceManager = new Guid("0af10cec-2ecd-4b92-9581-34f6ae0637af");
-        static readonly Guid CLSID_PortableDevice = new Guid("728a21c5-3d9e-48d7-9810-864848f0f404");
+        static readonly Guid CLSID_PortableDeviceManager = new Guid("0af10cec-2ecd-4b92-9581-34f6ae0637f3");
+        static readonly Guid CLSID_PortableDevice = new Guid("f7c0039a-4762-488a-b4b3-760ef9a1ba9b");
         static readonly Guid CLSID_PortableDeviceValues = new Guid("0c15d503-d017-47ce-9016-7b3f978721cc");
         static readonly Guid CLSID_PropVariantCollection = new Guid("08a99e2f-6d6d-4b80-af5a-baf2bcbe4cb9");
 
@@ -163,8 +163,15 @@ namespace FujiBridge {
                 uint count = 0;
                 mgr.GetDevices(null, ref count);
                 if (count == 0) throw new Exception("No WPD/MTP devices found. Ensure camera is on and connected via USB.");
+                var ptrs = new IntPtr[count];
+                mgr.GetDevices(ptrs, ref count);
                 var ids = new string[count];
-                mgr.GetDevices(ids, ref count);
+                for (int i = 0; i < count; i++) {
+                    if (ptrs[i] != IntPtr.Zero) {
+                        ids[i] = Marshal.PtrToStringUni(ptrs[i]);
+                        Marshal.FreeCoTaskMem(ptrs[i]);
+                    }
+                }
 
                 string targetId = null;
                 foreach (var id in ids) {
@@ -198,6 +205,17 @@ namespace FujiBridge {
                 }
                 _deviceName = "";
             }
+        }
+
+        static string DumpKeys(IPortableDeviceValues v) {
+            uint c = 0; v.GetCount(ref c);
+            var sb = new StringBuilder();
+            for (uint i = 0; i < c; i++) {
+                PROPERTYKEY k; PROPVARIANT pv;
+                v.GetAt(i, out k, out pv);
+                sb.AppendFormat("[{0}] {1} pid={2} vt={3} ul=0x{4:X}; ", i, k.fmtid, k.pid, pv.vt, pv.ulVal);
+            }
+            return sb.ToString();
         }
 
         public static Dictionary<string, object> ExecuteCommand(int opcode, int[] opParams, byte[] writeData, bool expectRead) {
@@ -262,11 +280,17 @@ namespace FujiBridge {
                             rParams.SetUnsignedIntegerValue(ref WPD_PROPERTY_COMMON_COMMAND_ID, CMD_READ_DATA.pid);
                             rParams.SetStringValue(ref PROP_CTX, ctx);
                             rParams.SetUnsignedIntegerValue(ref PROP_BYTES_TO_READ, totalSize);
+                            var preAlloc = new byte[totalSize];
+                            rParams.SetBufferValue(ref PROP_DATA, preAlloc, totalSize);
                             IPortableDeviceValues res2;
                             _device.SendCommand(0, rParams, out res2);
                             IntPtr bufPtr;
                             uint bufLen;
-                            res2.GetBufferValue(ref PROP_DATA, out bufPtr, out bufLen);
+                            try {
+                                res2.GetBufferValue(ref PROP_DATA, out bufPtr, out bufLen);
+                            } catch (Exception ex) {
+                                throw new Exception(ex.Message + " | res1=" + DumpKeys(res1) + " | res2=" + DumpKeys(res2));
+                            }
                             dataBytes = new byte[bufLen];
                             Marshal.Copy(bufPtr, dataBytes, 0, (int)bufLen);
                             Marshal.FreeCoTaskMem(bufPtr);
