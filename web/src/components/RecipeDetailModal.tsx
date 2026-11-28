@@ -1,11 +1,12 @@
-import React, { useState } from "react";
-import { Bookmark, Download, Edit3, Eye, QrCode, Usb, X } from "lucide-react";
+import React, { useMemo, useRef, useState } from "react";
+import { Bookmark, ChevronLeft, ChevronRight, Download, Edit3, Eye, QrCode, Usb, X } from "lucide-react";
 import {
   getCategoryTitle,
   getChromeLabel,
   getGrainLabel,
   getSimInfo,
   getWbLabel,
+  RECIPE_CATEGORIES,
   type Recipe,
 } from "../types/recipe";
 import { FujiShaderPreview } from "./FujiShaderPreview";
@@ -21,6 +22,24 @@ interface Props {
   onClose: () => void;
 }
 
+function buildCarouselImages(recipe: Recipe, baseUrl: string): string[] {
+  const validCat = RECIPE_CATEGORIES.some((c) => c.id === recipe.category)
+    ? recipe.category
+    : "universal";
+  const list: string[] = [];
+  if (recipe.preview) {
+    list.push(`${baseUrl}${recipe.preview}`);
+  }
+  for (let i = 1; i <= 6 && list.length < 5; i++) {
+    const num = String(i).padStart(2, "0");
+    const candidate = `${baseUrl}assets/recipe-previews/${validCat}-${num}.jpg`;
+    if (!list.includes(candidate)) {
+      list.push(candidate);
+    }
+  }
+  return list.slice(0, 5);
+}
+
 export const RecipeDetailModal: React.FC<Props> = ({
   recipe,
   baseUrl,
@@ -33,9 +52,16 @@ export const RecipeDetailModal: React.FC<Props> = ({
 }) => {
   const [bypass, setBypass] = useState(false);
   const [splitMode, setSplitMode] = useState(true);
+  const [slideIdx, setSlideIdx] = useState(0);
+  const touchStartX = useRef<number | null>(null);
+
   const sim = getSimInfo(recipe.simulation);
   const s = recipe.settings;
-  const imgUrl = `${baseUrl}${recipe.preview || "assets/recipe-previews/universal-01.jpg"}`;
+  const images = useMemo(() => buildCarouselImages(recipe, baseUrl), [recipe, baseUrl]);
+  const currentImgUrl = images[slideIdx] || images[0];
+
+  const prevSlide = () => setSlideIdx((i) => (i - 1 + images.length) % images.length);
+  const nextSlide = () => setSlideIdx((i) => (i + 1) % images.length);
 
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(recipe, null, 2)], { type: "application/json" });
@@ -83,15 +109,47 @@ export const RecipeDetailModal: React.FC<Props> = ({
           </div>
         </div>
 
-        <FujiShaderPreview
-          imageUrl={imgUrl}
-          simulation={recipe.simulation}
-          settings={s}
-          splitMode={splitMode}
-          interactiveSplit
-          bypass={bypass}
-          className="detail-preview"
-        />
+        <div
+          className="carousel-wrap"
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0].clientX;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current === null) return;
+            const dx = e.changedTouches[0].clientX - touchStartX.current;
+            touchStartX.current = null;
+            if (dx > 40) prevSlide();
+            else if (dx < -40) nextSlide();
+          }}
+        >
+          <FujiShaderPreview
+            imageUrl={currentImgUrl}
+            simulation={recipe.simulation}
+            settings={s}
+            splitMode={splitMode}
+            initialSplit={0.5}
+            interactiveSplit={false}
+            bypass={bypass}
+            className="detail-preview"
+          />
+          <button type="button" className="carousel-btn prev" onClick={prevSlide} title="Предыдущее фото">
+            <ChevronLeft size={18} />
+          </button>
+          <button type="button" className="carousel-btn next" onClick={nextSlide} title="Следующее фото">
+            <ChevronRight size={18} />
+          </button>
+          <div className="carousel-dots">
+            {images.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                className={`carousel-dot ${idx === slideIdx ? "active" : ""}`}
+                onClick={() => setSlideIdx(idx)}
+                aria-label={`Фото ${idx + 1}`}
+              />
+            ))}
+          </div>
+        </div>
 
         <div className="preview-controls">
           <button className={`chip ${splitMode && !bypass ? "active" : ""}`} onClick={() => { setBypass(false); setSplitMode(!splitMode); }}>
@@ -100,6 +158,9 @@ export const RecipeDetailModal: React.FC<Props> = ({
           <button className={`chip ${bypass ? "active" : ""}`} onClick={() => setBypass(!bypass)}>
             <Eye size={14} /> {bypass ? "Показать эффект" : "Оригинал"}
           </button>
+          <span className="muted small" style={{ marginLeft: "auto", alignSelf: "center" }}>
+            Фото {slideIdx + 1} из {images.length}
+          </span>
         </div>
 
         {recipe.description && <p className="recipe-desc">{recipe.description}</p>}
