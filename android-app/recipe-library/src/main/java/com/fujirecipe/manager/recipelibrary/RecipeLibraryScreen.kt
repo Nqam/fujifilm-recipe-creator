@@ -2,6 +2,7 @@ package com.fujirecipe.manager.recipelibrary
 
 import android.graphics.Bitmap
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -47,6 +48,8 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.QrCode
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Upload
@@ -138,6 +141,8 @@ fun RecipeLibraryScreen(
 
     var recipePendingDelete by remember { mutableStateOf<Recipe?>(null) }
     var showPhotoMenu by remember { mutableStateOf(false) }
+    var qrExportRecipe by remember { mutableStateOf<Recipe?>(null) }
+    var showQrImportDialog by remember { mutableStateOf(false) }
 
     val listContext = LocalContext.current
     var customThumbBitmap by remember(customPhotoUri) { mutableStateOf<Bitmap?>(null) }
@@ -183,8 +188,12 @@ fun RecipeLibraryScreen(
                 uiState.detailedRecipeId = null
                 onTransferToCamera(currentDetailed)
             },
-            onExportJson = onExportJson?.let { fn -> { fn(currentDetailed) } }
+            onExportJson = onExportJson?.let { fn -> { fn(currentDetailed) } },
+            onExportQr = { qrExportRecipe = currentDetailed }
         )
+        qrExportRecipe?.let { qrTarget ->
+            QrExportDialog(recipe = qrTarget, onDismiss = { qrExportRecipe = null })
+        }
         return
     }
 
@@ -281,6 +290,19 @@ fun RecipeLibraryScreen(
                                 modifier = Modifier.size(28.dp)
                             ) {
                                 Icon(Icons.Default.Close, contentDescription = "Очистить", modifier = Modifier.size(16.dp))
+                            }
+                        }
+                        if (onlyUserRecipes) {
+                            IconButton(
+                                onClick = { showQrImportDialog = true },
+                                modifier = Modifier.size(30.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.QrCodeScanner,
+                                    contentDescription = "Импорт QR",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
                             }
                         }
                         if (onlyUserRecipes && onImportJsonClick != null) {
@@ -620,6 +642,19 @@ fun RecipeLibraryScreen(
             }
         )
     }
+
+    qrExportRecipe?.let { qrTarget ->
+        QrExportDialog(recipe = qrTarget, onDismiss = { qrExportRecipe = null })
+    }
+    if (showQrImportDialog) {
+        QrImportDialog(
+            onImport = { imported ->
+                onDuplicateRecipe(imported)
+                Toast.makeText(listContext, "Рецепт «${imported.name}» импортирован из QR", Toast.LENGTH_SHORT).show()
+            },
+            onDismiss = { showQrImportDialog = false }
+        )
+    }
 }
 
 /**
@@ -817,7 +852,8 @@ fun RecipeDetailScreen(
     onToggleFavorite: () -> Unit,
     onOpenInEditor: () -> Unit,
     onTransferToCamera: () -> Unit,
-    onExportJson: (() -> Unit)? = null
+    onExportJson: (() -> Unit)? = null,
+    onExportQr: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     var showOriginalPreview by remember(recipe.id, customPhotoUri) { mutableStateOf(false) }
@@ -1065,7 +1101,12 @@ fun RecipeDetailScreen(
                     }
                     if (onExportJson != null) {
                         OutlinedButton(onClick = onExportJson, modifier = Modifier.weight(1f)) {
-                            Text("Экспорт JSON", maxLines = 1)
+                            Text("JSON", maxLines = 1)
+                        }
+                    }
+                    if (onExportQr != null) {
+                        OutlinedButton(onClick = onExportQr, modifier = Modifier.weight(1f)) {
+                            Text("QR-код", maxLines = 1)
                         }
                     }
                 }

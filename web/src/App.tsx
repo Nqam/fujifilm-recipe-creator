@@ -1,0 +1,503 @@
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Bookmark,
+  Camera,
+  Film,
+  FolderHeart,
+  Moon,
+  Plus,
+  QrCode,
+  RefreshCw,
+  Search,
+  Sliders,
+  Sun,
+  Trash2,
+  Upload,
+  Usb,
+} from "lucide-react";
+import { CameraView } from "./components/CameraView";
+import { FujiShaderPreview } from "./components/FujiShaderPreview";
+import { QrExportModal, QrImportModal } from "./components/QrModal";
+import { RecipeDetailModal } from "./components/RecipeDetailModal";
+import { RecipeEditorView } from "./components/RecipeEditorView";
+import { decodeRecipeFromString } from "./lib/qr";
+import {
+  checkRemoteVersion,
+  loadFavorites,
+  loadTheme,
+  loadUserRecipes,
+  saveFavorites,
+  saveTheme,
+  saveUserRecipes,
+} from "./lib/storage";
+import {
+  createNewRecipe,
+  getCategoryTitle,
+  getSimInfo,
+  RECIPE_CATEGORIES,
+  type Recipe,
+  type RecipeIndex,
+} from "./types/recipe";
+
+declare const __APP_VERSION__: string;
+type TabId = "library" | "my" | "editor" | "camera";
+
+const BASE_URL = import.meta.env.BASE_URL || "/fujifilm-recipe-creator/";
+
+export const App: React.FC = () => {
+  const [tab, setTab] = useState<TabId>("library");
+  const [theme, setTheme] = useState<"dark" | "light">(loadTheme);
+  const [catalogRecipes, setCatalogRecipes] = useState<Recipe[]>([]);
+  const [userRecipes, setUserRecipes] = useState<Recipe[]>(loadUserRecipes);
+  const [favorites, setFavorites] = useState<Set<string>>(loadFavorites);
+  const [loading, setLoading] = useState(true);
+
+  const [search, setSearch] = useState("");
+  const [selectedCat, setSelectedCat] = useState<string>("all");
+  const [onlyFavs, setOnlyFavs] = useState(false);
+
+  const [detailRecipe, setDetailRecipe] = useState<Recipe | null>(null);
+  const [editorRecipe, setEditorRecipe] = useState<Recipe>(() => createNewRecipe());
+  const [cameraRecipe, setCameraRecipe] = useState<Recipe | null>(null);
+
+  const [qrExportRecipe, setQrExportRecipe] = useState<Recipe | null>(null);
+  const [showQrImport, setShowQrImport] = useState(false);
+  const [updateAvailable, setUpdateAvailable] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  };
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    saveTheme(theme);
+  }, [theme]);
+
+  // Check for QR link ?r=... on startup
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("r")) {
+      const decoded = decodeRecipeFromString(window.location.href);
+      if (decoded) {
+        setUserRecipes((prev) => {
+          const next = [decoded, ...prev];
+          saveUserRecipes(next);
+          return next;
+        });
+        setDetailRecipe(decoded);
+        showToast(`Рецепт «${decoded.name}» импортирован из QR/ссылки`);
+        window.history.replaceState({}, "", window.location.pathname);
+      }
+    }
+  }, []);
+
+  // Load recipe catalog from recipes/index.json
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`${BASE_URL}recipes/index.json`);
+        if (!res.ok) throw new Error("index fetch failed");
+        const index = (await res.json()) as RecipeIndex;
+        const loaded = await Promise.all(
+          index.recipes.map(async (entry) => {
+            try {
+              const r = await fetch(`${BASE_URL}${entry.path}`);
+              if (!r.ok) return null;
+              const data = (await r.json()) as Recipe;
+              const recipe: Recipe = { ...data, preview: entry.preview || data.preview };
+              return recipe;
+            } catch {
+              return null;
+            }
+          })
+        );
+        if (!cancelled) {
+          const valid = loaded.filter((x): x is Recipe => x !== null);
+          setCatalogRecipes(valid);
+          if (valid.length > 0 && !cameraRecipe) setCameraRecipe(valid[0]);
+        }
+      } catch {
+        // offline fallback
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Check remote version.json for GitHub Pages updates
+  useEffect(() => {
+    if (__APP_VERSION__ === "dev") return;
+    const check = async () => {
+      const remote = await checkRemoteVersion(BASE_URL);
+      if (remote && remote.version && remote.version !== __APP_VERSION__) {
+        setUpdateAvailable(true);
+      }
+    };
+    check();
+    const timer = setInterval(check, 5 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const allRecipes = useMemo(
+    () => [...userRecipes, ...catalogRecipes],
+    [userRecipes, catalogRecipes]
+  );
+
+  const filteredCatalog = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return catalogRecipes.filter((r) => {
+      if (selectedCat !== "all" && r.category !== selectedCat) return false;
+      if (onlyFavs && !favorites.has(r.id)) return false;
+      if (q) {
+        const sim = getSimInfo(r.simulation).displayName.toLowerCase();
+        return (
+          r.name.toLowerCase().includes(q) ||
+          sim.includes(q) ||
+          (r.description || "").toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [catalogRecipes, search, selectedCat, onlyFavs, favorites]);
+
+  const toggleFavorite = (id: string) => {
+    setFavorites((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      saveFavorites(next);
+      return next;
+    });
+  };
+
+  const handleSaveUserRecipe = (recipe: Recipe) => {
+    setUserRecipes((prev) => {
+      const exists = prev.some((r) => r.id === recipe.id);
+      const next = exists
+        ? prev.map((r) => (r.id === recipe.id ? recipe : r))
+        : [{ ...recipe, isUserCreated: true }, ...prev];
+      saveUserRecipes(next);
+      return next;
+    });
+    showToast(`Рецепт «${recipe.name}» сохранён`);
+  };
+
+  const handleDeleteUserRecipe = (id: string) => {
+    setUserRecipes((prev) => {
+      const next = prev.filter((r) => r.id !== id);
+      saveUserRecipes(next);
+      return next;
+    });
+    showToast("Рецепт удалён");
+  };
+
+  const handleImportJsonFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = decodeRecipeFromString(text);
+      if (!parsed) {
+        showToast("Некорректный JSON-файл рецепта");
+        return;
+      }
+      handleSaveUserRecipe(parsed);
+    } catch {
+      showToast("Ошибка чтения файла");
+    }
+    e.target.value = "";
+  };
+
+  const openInEditor = (r: Recipe) => {
+    setEditorRecipe({
+      ...r,
+      id: r.isUserCreated ? r.id : `user-${Date.now().toString(36)}`,
+      name: r.isUserCreated ? r.name : `${r.name} (копия)`,
+      isUserCreated: true,
+    });
+    setDetailRecipe(null);
+    setTab("editor");
+  };
+
+  const openInCamera = (r: Recipe) => {
+    setCameraRecipe(r);
+    setDetailRecipe(null);
+    setTab("camera");
+  };
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <div className="brand">
+          <Film size={22} className="brand-icon" />
+          <div>
+            <strong>FujiRecipe</strong>
+            <span className="brand-sub">X-M5 Web</span>
+          </div>
+        </div>
+
+        <nav className="desktop-nav">
+          <NavButton active={tab === "library"} onClick={() => setTab("library")} icon={<Camera size={17} />} label="Библиотека" />
+          <NavButton active={tab === "my"} onClick={() => setTab("my")} icon={<FolderHeart size={17} />} label="Мои рецепты" />
+          <NavButton active={tab === "editor"} onClick={() => setTab("editor")} icon={<Sliders size={17} />} label="Конструктор" />
+          <NavButton active={tab === "camera"} onClick={() => setTab("camera")} icon={<Usb size={17} />} label="Камера" />
+        </nav>
+
+        <div className="row-gap">
+          <button
+            className="icon-btn"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            title="Сменить тему"
+          >
+            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+        </div>
+      </header>
+
+      {updateAvailable && (
+        <div className="update-banner">
+          <span>Доступна новая версия приложения на GitHub Pages.</span>
+          <button className="btn btn-primary btn-sm" onClick={() => window.location.reload()}>
+            <RefreshCw size={14} /> Обновить
+          </button>
+        </div>
+      )}
+
+      {toast && <div className="toast">{toast}</div>}
+
+      <main className="main-content">
+        {tab === "library" && (
+          <section>
+            <div className="toolbar-row">
+              <div className="search-box">
+                <Search size={16} />
+                <input
+                  placeholder="Поиск рецепта или симуляции..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
+              <button
+                className={`chip ${onlyFavs ? "active" : ""}`}
+                onClick={() => setOnlyFavs(!onlyFavs)}
+              >
+                <Bookmark size={14} /> Избранное
+              </button>
+            </div>
+
+            <div className="chips-scroll">
+              <button
+                className={`chip ${selectedCat === "all" ? "active" : ""}`}
+                onClick={() => setSelectedCat("all")}
+              >
+                Все ({catalogRecipes.length})
+              </button>
+              {RECIPE_CATEGORIES.map((c) => (
+                <button
+                  key={c.id}
+                  className={`chip ${selectedCat === c.id ? "active" : ""}`}
+                  onClick={() => setSelectedCat(c.id)}
+                >
+                  {c.titleRu}
+                </button>
+              ))}
+            </div>
+
+            {loading ? (
+              <div className="empty-state">Загрузка библиотеки рецептов…</div>
+            ) : filteredCatalog.length === 0 ? (
+              <div className="empty-state">Рецепты не найдены</div>
+            ) : (
+              <div className="recipes-grid">
+                {filteredCatalog.map((r) => (
+                  <RecipeCard
+                    key={r.id}
+                    recipe={r}
+                    baseUrl={BASE_URL}
+                    isFavorite={favorites.has(r.id)}
+                    onToggleFavorite={() => toggleFavorite(r.id)}
+                    onClick={() => setDetailRecipe(r)}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {tab === "my" && (
+          <section>
+            <div className="my-header">
+              <div>
+                <h2>Мои рецепты</h2>
+                <p className="muted small">Хранятся локально в браузере. Используйте QR-код для переноса между iPhone и ПК.</p>
+              </div>
+              <div className="row-gap wrap">
+                <button
+                  className="btn btn-primary btn-sm"
+                  onClick={() => {
+                    setEditorRecipe(createNewRecipe());
+                    setTab("editor");
+                  }}
+                >
+                  <Plus size={16} /> Создать
+                </button>
+                <button className="btn btn-secondary btn-sm" onClick={() => setShowQrImport(true)}>
+                  <QrCode size={16} /> Импорт QR
+                </button>
+                <label className="btn btn-secondary btn-sm" style={{ cursor: "pointer" }}>
+                  <Upload size={16} /> Импорт JSON
+                  <input type="file" accept=".json,application/json" hidden onChange={handleImportJsonFile} />
+                </label>
+              </div>
+            </div>
+
+            {userRecipes.length === 0 ? (
+              <div className="empty-state card">
+                <p>У вас пока нет сохранённых рецептов.</p>
+                <p className="muted small">Создайте рецепт в Конструкторе, скопируйте из Библиотеки или отсканируйте QR-код.</p>
+              </div>
+            ) : (
+              <div className="recipes-grid">
+                {userRecipes.map((r) => (
+                  <RecipeCard
+                    key={r.id}
+                    recipe={r}
+                    baseUrl={BASE_URL}
+                    isFavorite={favorites.has(r.id)}
+                    onToggleFavorite={() => toggleFavorite(r.id)}
+                    onClick={() => setDetailRecipe(r)}
+                    extraActions={
+                      <div className="card-footer-actions" onClick={(e) => e.stopPropagation()}>
+                        <button className="btn btn-secondary btn-xs" onClick={() => setQrExportRecipe(r)}>
+                          <QrCode size={13} /> QR-код
+                        </button>
+                        <button className="btn btn-secondary btn-xs" onClick={() => openInEditor(r)}>
+                          Изменить
+                        </button>
+                        <button
+                          className="icon-btn danger"
+                          onClick={() => handleDeleteUserRecipe(r.id)}
+                          title="Удалить"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    }
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {tab === "editor" && (
+          <RecipeEditorView
+            recipe={editorRecipe}
+            baseUrl={BASE_URL}
+            onChange={setEditorRecipe}
+            onSave={handleSaveUserRecipe}
+            onExportQr={(r) => setQrExportRecipe(r)}
+            onSendToCamera={openInCamera}
+          />
+        )}
+
+        {tab === "camera" && (
+          <CameraView
+            recipes={allRecipes}
+            selectedRecipeToWrite={cameraRecipe}
+            onSelectRecipeToWrite={setCameraRecipe}
+            onCopySlotToEditor={openInEditor}
+          />
+        )}
+      </main>
+
+      <nav className="mobile-tabbar">
+        <NavButton active={tab === "library"} onClick={() => setTab("library")} icon={<Camera size={20} />} label="Библиотека" />
+        <NavButton active={tab === "my"} onClick={() => setTab("my")} icon={<FolderHeart size={20} />} label="Мои" />
+        <NavButton active={tab === "editor"} onClick={() => setTab("editor")} icon={<Sliders size={20} />} label="Конструктор" />
+        <NavButton active={tab === "camera"} onClick={() => setTab("camera")} icon={<Usb size={20} />} label="Камера" />
+      </nav>
+
+      {detailRecipe && (
+        <RecipeDetailModal
+          recipe={detailRecipe}
+          baseUrl={BASE_URL}
+          isFavorite={favorites.has(detailRecipe.id)}
+          onToggleFavorite={() => toggleFavorite(detailRecipe.id)}
+          onEdit={() => openInEditor(detailRecipe)}
+          onShowQr={() => setQrExportRecipe(detailRecipe)}
+          onSendToCamera={() => openInCamera(detailRecipe)}
+          onClose={() => setDetailRecipe(null)}
+        />
+      )}
+
+      {qrExportRecipe && (
+        <QrExportModal recipe={qrExportRecipe} onClose={() => setQrExportRecipe(null)} />
+      )}
+
+      {showQrImport && (
+        <QrImportModal
+          onImport={(r) => handleSaveUserRecipe(r)}
+          onClose={() => setShowQrImport(false)}
+        />
+      )}
+    </div>
+  );
+};
+
+const NavButton: React.FC<{
+  active: boolean;
+  onClick: () => void;
+  icon: React.ReactNode;
+  label: string;
+}> = ({ active, onClick, icon, label }) => (
+  <button className={`nav-btn ${active ? "active" : ""}`} onClick={onClick}>
+    {icon}
+    <span>{label}</span>
+  </button>
+);
+
+const RecipeCard: React.FC<{
+  recipe: Recipe;
+  baseUrl: string;
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
+  onClick: () => void;
+  extraActions?: React.ReactNode;
+}> = ({ recipe, baseUrl, isFavorite, onToggleFavorite, onClick, extraActions }) => {
+  const sim = getSimInfo(recipe.simulation);
+  const imgUrl = `${baseUrl}${recipe.preview || "assets/recipe-previews/universal-01.jpg"}`;
+  return (
+    <article className="recipe-card" onClick={onClick}>
+      <div className="recipe-card-media">
+        <FujiShaderPreview
+          imageUrl={imgUrl}
+          simulation={recipe.simulation}
+          settings={recipe.settings}
+          splitMode
+          className="card-preview"
+        />
+        <button
+          className={`fav-pill ${isFavorite ? "active" : ""}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleFavorite();
+          }}
+        >
+          <Bookmark size={14} fill={isFavorite ? "currentColor" : "none"} />
+        </button>
+      </div>
+      <div className="recipe-card-body">
+        <div className="recipe-card-title">{recipe.name}</div>
+        <div className="muted small">{sim.shortName} · {getCategoryTitle(recipe.category)}</div>
+        {extraActions}
+      </div>
+    </article>
+  );
+};

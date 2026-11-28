@@ -1,0 +1,225 @@
+import React, { useState } from "react";
+import { AlertTriangle, CheckCircle2, Copy, RefreshCw, Smartphone, Unplug, Usb } from "lucide-react";
+import {
+  connectFujiCamera,
+  isWebUsbSupported,
+  readSlot,
+  writeRecipeToSlot,
+  type CameraSlotState,
+  type ConnectedCamera,
+} from "../lib/camera";
+import { createNewRecipe, getSimInfo, type Recipe } from "../types/recipe";
+
+interface Props {
+  recipes: Recipe[];
+  selectedRecipeToWrite: Recipe | null;
+  onSelectRecipeToWrite: (r: Recipe) => void;
+  onCopySlotToEditor: (r: Recipe) => void;
+}
+
+export const CameraView: React.FC<Props> = ({
+  recipes,
+  selectedRecipeToWrite,
+  onSelectRecipeToWrite,
+  onCopySlotToEditor,
+}) => {
+  const [camera, setCamera] = useState<ConnectedCamera | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const webUsbOk = isWebUsbSupported();
+
+  const handleConnect = async () => {
+    setError(null);
+    setStatusMsg(null);
+    setBusy(true);
+    try {
+      const conn = await connectFujiCamera();
+      setCamera(conn);
+      setStatusMsg(`Подключено: ${conn.model} (${conn.usbModeLabel})`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Не удалось подключиться к камере.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDisconnect = async () => {
+    if (camera) {
+      await camera.client.closeSession();
+      setCamera(null);
+      setStatusMsg(null);
+    }
+  };
+
+  const handleRefreshSlots = async () => {
+    if (!camera) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const slots: CameraSlotState[] = [];
+      for (let i = 1; i <= 4; i++) {
+        const s = await readSlot(camera.client, i);
+        if (s) slots.push(s);
+      }
+      setCamera({ ...camera, slots });
+      setStatusMsg("Слоты C1–C4 обновлены.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Ошибка чтения слотов.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleWriteSlot = async (slot: number) => {
+    if (!camera || !selectedRecipeToWrite) return;
+    setBusy(true);
+    setError(null);
+    setStatusMsg(null);
+    try {
+      const updated = await writeRecipeToSlot(camera.client, slot, selectedRecipeToWrite);
+      if (updated) {
+        setCamera({
+          ...camera,
+          slots: camera.slots.map((s) => (s.slot === slot ? updated : s)),
+        });
+      }
+      setStatusMsg(`Рецепт «${selectedRecipeToWrite.name}» успешно записан в слот C${slot}!`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Ошибка записи в камеру.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const copyToEditor = (slot: CameraSlotState) => {
+    const r = createNewRecipe({
+      name: slot.name || `Из камеры C${slot.slot}`,
+      simulation: slot.simulation,
+      settings: { ...slot.settings },
+      description: `Скопировано из слота C${slot.slot} камеры`,
+    });
+    onCopySlotToEditor(r);
+  };
+
+  return (
+    <div className="camera-page">
+      <div className="card">
+        <div className="card-header-row">
+          <div>
+            <h2>Подключение камеры (WebUSB · formray/latent)</h2>
+            <p className="muted">
+              На камере Fujifilm X-M5 выберите: Настройки → Настройка подключения → Режим USB → <strong>USB RAW CONV. / BACKUP RESTORE</strong>.
+            </p>
+          </div>
+        </div>
+
+        {!webUsbOk ? (
+          <div className="alert warning">
+            <Smartphone size={20} />
+            <div>
+              <strong>Прямой USB-перенос недоступен на iPhone / Safari</strong>
+              <p>
+                Браузеры на iOS (Safari и др.) блокируют WebUSB на уровне системы. Чтобы записать рецепт в камеру:
+                создайте или отредактируйте его на iPhone, откройте <strong>«Мои рецепты → QR-код»</strong>, отсканируйте QR на ПК в Chrome/Edge и запишите в камеру там.
+              </p>
+            </div>
+          </div>
+        ) : !camera ? (
+          <div className="camera-connect-box">
+            <button className="btn btn-primary btn-lg" onClick={handleConnect} disabled={busy}>
+              <Usb size={18} /> {busy ? "Подключение..." : "Подключить Fujifilm по USB"}
+            </button>
+          </div>
+        ) : (
+          <div className="camera-connected-bar">
+            <div className="row-gap">
+              <CheckCircle2 size={20} className="text-success" />
+              <div>
+                <strong>{camera.model}</strong>
+                <div className="muted small">{camera.usbModeLabel}</div>
+              </div>
+            </div>
+            <div className="row-gap">
+              <button className="btn btn-secondary btn-sm" onClick={handleRefreshSlots} disabled={busy}>
+                <RefreshCw size={15} /> Обновить
+              </button>
+              <button className="btn btn-secondary btn-sm" onClick={handleDisconnect}>
+                <Unplug size={15} /> Отключить
+              </button>
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <div className="alert error" style={{ marginTop: 12 }}>
+            <AlertTriangle size={18} /> <span>{error}</span>
+          </div>
+        )}
+        {statusMsg && (
+          <div className="alert success" style={{ marginTop: 12 }}>
+            <CheckCircle2 size={18} /> <span>{statusMsg}</span>
+          </div>
+        )}
+      </div>
+
+      {camera && !camera.canWrite && (
+        <div className="alert warning">
+          <AlertTriangle size={18} />
+          <span>Камера подключена в режиме «{camera.usbModeLabel}». Переключите режим USB в меню камеры на «USB RAW CONV. / BACKUP RESTORE» и переподключитесь.</span>
+        </div>
+      )}
+
+      {camera && camera.canWrite && (
+        <>
+          <div className="card">
+            <h3>Рецепт для записи в камеру</h3>
+            <select
+              className="input"
+              value={selectedRecipeToWrite?.id || ""}
+              onChange={(e) => {
+                const found = recipes.find((r) => r.id === e.target.value);
+                if (found) onSelectRecipeToWrite(found);
+              }}
+            >
+              <option value="" disabled>Выберите рецепт...</option>
+              {recipes.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name} ({getSimInfo(r.simulation).shortName})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="slots-grid">
+            {camera.slots.map((slot) => (
+              <div key={slot.slot} className="card slot-card">
+                <div className="slot-header">
+                  <span className="slot-badge">C{slot.slot}</span>
+                  <strong>{slot.name}</strong>
+                </div>
+                <div className="muted small">{getSimInfo(slot.simulation).displayName}</div>
+                <div className="muted small">
+                  DR: {slot.settings.dynamic_range} · ББ: R{slot.settings.wb_shift_r} B{slot.settings.wb_shift_b} · H:{slot.settings.highlight} S:{slot.settings.shadow}
+                </div>
+                <div className="slot-actions">
+                  <button className="btn btn-secondary btn-sm" onClick={() => copyToEditor(slot)}>
+                    <Copy size={14} /> В конструктор
+                  </button>
+                  <button
+                    className="btn btn-primary btn-sm"
+                    disabled={busy || !selectedRecipeToWrite}
+                    onClick={() => handleWriteSlot(slot.slot)}
+                  >
+                    <Usb size={14} /> Записать в C{slot.slot}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+};

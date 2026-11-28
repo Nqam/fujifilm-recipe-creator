@@ -1,0 +1,19 @@
+{
+  "name": "FujiRecipe Studio",
+  "short_name": "FujiRecipe",
+  "description": "Рецепты плёночных симуляций Fujifilm X-M5: библиотека, конструктор, превью и перенос в камеру",
+  "start_url": "/fujifilm-recipe-creator/",
+  "scope": "/fujifilm-recipe-creator/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#121417",
+  "theme_color": "#121417",
+  "icons": [
+    {
+      "src": "/fujifilm-recipe-creator/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

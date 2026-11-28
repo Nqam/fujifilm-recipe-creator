@@ -9,3 +9,6 @@ local.properties
 !releases/*.json
 
 dist/*.apk
+web/node_modules/
+web/dist/
+

@@ -1,0 +1,60 @@
+import type { Recipe } from "../types/recipe";
+
+const USER_RECIPES_KEY = "fujirecipe_user_recipes_v1";
+const FAVORITES_KEY = "fujirecipe_favorites_v1";
+const THEME_KEY = "fujirecipe_theme_v1";
+
+export function loadUserRecipes(): Recipe[] {
+  try {
+    const raw = localStorage.getItem(USER_RECIPES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveUserRecipes(recipes: Recipe[]): void {
+  localStorage.setItem(USER_RECIPES_KEY, JSON.stringify(recipes));
+}
+
+export function loadFavorites(): Set<string> {
+  try {
+    const raw = localStorage.getItem(FAVORITES_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? new Set(parsed) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+export function saveFavorites(favs: Set<string>): void {
+  localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favs]));
+}
+
+export function loadTheme(): "dark" | "light" {
+  const saved = localStorage.getItem(THEME_KEY);
+  if (saved === "light" || saved === "dark") return saved;
+  return "dark";
+}
+
+export function saveTheme(theme: "dark" | "light"): void {
+  localStorage.setItem(THEME_KEY, theme);
+}
+
+export interface RemoteVersionInfo {
+  version: string;
+  builtAt: string;
+}
+
+export async function checkRemoteVersion(baseUrl: string): Promise<RemoteVersionInfo | null> {
+  try {
+    const res = await fetch(`${baseUrl}version.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    return (await res.json()) as RemoteVersionInfo;
+  } catch {
+    return null;
+  }
+}
