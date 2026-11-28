@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fujirecipe.manager.localstorage.model.Recipe
+import com.fujirecipe.manager.localstorage.model.RecipeCategory
 import com.fujirecipe.manager.localstorage.model.RecipeSettings
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
@@ -157,7 +158,8 @@ object QrRecipeCodec {
     private fun parseCompactOrFull(obj: JsonObject): Recipe? {
         val name = obj["n"]?.jsonPrimitive?.content ?: obj["name"]?.jsonPrimitive?.content ?: return null
         val sim = obj["s"]?.jsonPrimitive?.content ?: obj["simulation"]?.jsonPrimitive?.content ?: return null
-        val cat = obj["c"]?.jsonPrimitive?.content ?: obj["category"]?.jsonPrimitive?.content ?: "universal"
+        val rawCat = obj["c"]?.jsonPrimitive?.content ?: obj["category"]?.jsonPrimitive?.content ?: "universal"
+        val cat = RecipeCategory.fromId(rawCat).id
         val desc = obj["d"]?.jsonPrimitive?.content ?: obj["description"]?.jsonPrimitive?.content ?: ""
         val pObj = (obj["p"] ?: obj["settings"])?.jsonObject ?: return null
 

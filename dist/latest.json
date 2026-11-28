@@ -1,9 +1,9 @@
 ﻿{
-    "published_at":  "2026-11-28T19:55:40Z",
-    "version":  "1.3.14",
-    "release_notes":  "Исправлен импорт QR-кодов (без дублирующегося уведомления и суффикса «(Копия)»), компактная генерация QR и автоподбор превью по категории.",
-    "sha256":  "cc39d405091f7b2792c64e7e2b6fe04dd9761aaccc21078d97da4af3ba3b96e1",
-    "size_bytes":  105999044,
-    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.14/FujiRecipeManager-latest.apk",
-    "version_code":  48
+    "published_at":  "2026-11-28T20:46:33Z",
+    "version":  "1.3.15",
+    "release_notes":  "v1.3.15: исправлена нормализация категории при импорте QR и синхронизирована веб-версия (PTP BankCodec, сброс карусели).",
+    "sha256":  "4786115db4e4ead2ef1b67bfbc6dc4783061f9c7c1fb7dbb545bc885c3bd5a97",
+    "size_bytes":  105999040,
+    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.15/FujiRecipeManager-latest.apk",
+    "version_code":  49
 }

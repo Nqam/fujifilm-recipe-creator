@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, ChevronLeft, ChevronRight, Download, Edit3, Eye, QrCode, Usb, X } from "lucide-react";
 import {
   getCategoryTitle,
@@ -54,6 +54,10 @@ export const RecipeDetailModal: React.FC<Props> = ({
   const [splitMode, setSplitMode] = useState(true);
   const [slideIdx, setSlideIdx] = useState(0);
   const touchStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    setSlideIdx(0);
+  }, [recipe.id]);
 
   const sim = getSimInfo(recipe.simulation);
   const s = recipe.settings;

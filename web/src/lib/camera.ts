@@ -3,6 +3,7 @@ import {
   D_RANGE_PRIORITY_OPTIONS,
   DYNAMIC_RANGE_OPTIONS,
   FILM_SIMULATIONS,
+  getSimInfo,
   GRAIN_EFFECT_OPTIONS,
   WHITE_BALANCE_MODES,
   type Recipe,
@@ -11,6 +12,22 @@ import {
 import { LatentError } from "./latent/errors";
 import { FujiPtpClient, OP_GET_DEVICE_INFO, RESP_OK } from "./latent/ptp-client";
 import { requestFujiCamera } from "./latent/request-camera";
+
+const NR_ENCODE: Record<number, number> = {
+  [-4]: 0x8000,
+  [-3]: 0x7000,
+  [-2]: 0x4000,
+  [-1]: 0x3000,
+  [0]: 0x2000,
+  [1]: 0x1000,
+  [2]: 0x0000,
+  [3]: 0x6000,
+  [4]: 0x5000,
+};
+
+const NR_DECODE: Record<number, number> = Object.fromEntries(
+  Object.entries(NR_ENCODE).map(([k, v]) => [v, Number(k)])
+);
 
 export const PROP_USB_MODE = 0xd16e;
 
@@ -192,10 +209,11 @@ export async function readSlot(client: FujiPtpClient, slot: number): Promise<Cam
   const highlight = Math.round((hiRaw / 10) * 2) / 2;
   const shadow = Math.round((shRaw / 10) * 2) / 2;
 
-  const color = toSigned16((await client.getPropU16(BANK_PROP.COLOR)) ?? 0);
-  const sharpness = toSigned16((await client.getPropU16(BANK_PROP.SHARPNESS)) ?? 0);
-  const high_iso_nr = toSigned16((await client.getPropU16(BANK_PROP.HIGH_ISO_NR)) ?? 0);
-  const clarity = toSigned16((await client.getPropU16(BANK_PROP.CLARITY)) ?? 0);
+  const color = Math.round(toSigned16((await client.getPropU16(BANK_PROP.COLOR)) ?? 0) / 10);
+  const sharpness = Math.round(toSigned16((await client.getPropU16(BANK_PROP.SHARPNESS)) ?? 0) / 10);
+  const nrWire = (await client.getPropU16(BANK_PROP.HIGH_ISO_NR)) ?? 0x2000;
+  const high_iso_nr = NR_DECODE[nrWire] ?? 0;
+  const clarity = Math.round(toSigned16((await client.getPropU16(BANK_PROP.CLARITY)) ?? 0) / 10);
 
   const grainRaw = (await client.getPropU16(BANK_PROP.GRAIN_EFFECT)) ?? 1;
   const grain_effect = GRAIN_EFFECT_OPTIONS.find((g) => g.ptpWrite === grainRaw)?.id ?? "OFF";
@@ -206,8 +224,8 @@ export async function readSlot(client: FujiPtpClient, slot: number): Promise<Cam
   const ccbRaw = (await client.getPropU16(BANK_PROP.COLOR_CHROME_FX_BLUE)) ?? 1;
   const color_chrome_fx_blue = COLOR_CHROME_OPTIONS.find((c) => c.ptpWire === ccbRaw)?.id ?? "OFF";
 
-  const mono_wc = toSigned16((await client.getPropU16(BANK_PROP.MONO_WARM_COOL)) ?? 0);
-  const mono_mg = toSigned16((await client.getPropU16(BANK_PROP.MONO_MAGENTA_GREEN)) ?? 0);
+  const mono_wc = Math.round(toSigned16((await client.getPropU16(BANK_PROP.MONO_WARM_COOL)) ?? 0) / 10);
+  const mono_mg = Math.round(toSigned16((await client.getPropU16(BANK_PROP.MONO_MAGENTA_GREEN)) ?? 0) / 10);
 
   return {
     slot,
@@ -246,7 +264,8 @@ export async function writeRecipeToSlot(
   }
 
   const s = recipe.settings;
-  const simCode = FILM_SIMULATIONS.find((f) => f.id === recipe.simulation)?.ptpCode ?? 11;
+  const simInfo = getSimInfo(recipe.simulation);
+  const simCode = simInfo.ptpCode;
   const drWire = DYNAMIC_RANGE_OPTIONS.find((d) => d.id === s.dynamic_range)?.ptpWire ?? 100;
   const drpWire = D_RANGE_PRIORITY_OPTIONS.find((d) => d.id === s.d_range_priority)?.ptpWire ?? 0;
   const wbWire = WHITE_BALANCE_MODES.find((w) => w.id === s.white_balance)?.ptpWire ?? 0x0002;
@@ -257,24 +276,38 @@ export async function writeRecipeToSlot(
   // D-Range Priority OFF must be written before DR/Highlight/Shadow
   const writes: Array<[number, number]> = [
     [BANK_PROP.D_RANGE_PRIORITY, drpWire],
-    [BANK_PROP.DYNAMIC_RANGE, drWire],
     [BANK_PROP.FILM_SIMULATION, simCode],
-    [BANK_PROP.MONO_WARM_COOL, toU16(s.mono_wc)],
-    [BANK_PROP.MONO_MAGENTA_GREEN, toU16(s.mono_mg)],
     [BANK_PROP.GRAIN_EFFECT, grainWire],
     [BANK_PROP.COLOR_CHROME, ccWire],
     [BANK_PROP.COLOR_CHROME_FX_BLUE, ccbWire],
     [BANK_PROP.WHITE_BALANCE, wbWire],
-    [BANK_PROP.COLOR_TEMP_KELVIN, s.wb_color_temp],
     [BANK_PROP.WB_SHIFT_R, toU16(s.wb_shift_r)],
     [BANK_PROP.WB_SHIFT_B, toU16(s.wb_shift_b)],
-    [BANK_PROP.HIGHLIGHT_TONE, toU16(Math.round(s.highlight * 10))],
-    [BANK_PROP.SHADOW_TONE, toU16(Math.round(s.shadow * 10))],
-    [BANK_PROP.COLOR, toU16(s.color)],
-    [BANK_PROP.SHARPNESS, toU16(s.sharpness)],
-    [BANK_PROP.HIGH_ISO_NR, toU16(s.high_iso_nr)],
-    [BANK_PROP.CLARITY, toU16(s.clarity)],
+    [BANK_PROP.SHARPNESS, toU16(s.sharpness * 10)],
+    [BANK_PROP.HIGH_ISO_NR, NR_ENCODE[s.high_iso_nr] ?? 0x2000],
+    [BANK_PROP.CLARITY, toU16(s.clarity * 10)],
   ];
+
+  if (s.white_balance === "COLOR_TEMP") {
+    writes.push([BANK_PROP.COLOR_TEMP_KELVIN, Math.max(2500, Math.min(10000, s.wb_color_temp))]);
+  }
+  if (s.d_range_priority === "OFF") {
+    writes.push(
+      [BANK_PROP.DYNAMIC_RANGE, drWire],
+      [BANK_PROP.HIGHLIGHT_TONE, toU16(Math.round(s.highlight * 10))],
+      [BANK_PROP.SHADOW_TONE, toU16(Math.round(s.shadow * 10))]
+    );
+  }
+  if (simInfo.isMonochrome) {
+    if (simInfo.supportsMonoToning) {
+      writes.push(
+        [BANK_PROP.MONO_WARM_COOL, toU16(s.mono_wc * 10)],
+        [BANK_PROP.MONO_MAGENTA_GREEN, toU16(s.mono_mg * 10)]
+      );
+    }
+  } else {
+    writes.push([BANK_PROP.COLOR, toU16(s.color * 10)]);
+  }
 
   for (const [prop, val] of writes) {
     await client.setPropU16(prop, val);
