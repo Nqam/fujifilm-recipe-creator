@@ -24,7 +24,7 @@ import { QrExportModal, QrImportModal } from "./components/QrModal";
 import { RecipeDetailModal } from "./components/RecipeDetailModal";
 import { RecipeEditorView } from "./components/RecipeEditorView";
 import { decodeRecipeFromString } from "./lib/qr";
-import { renderRecipeThumbnail } from "./lib/thumbRenderer";
+import { getCachedThumbnail, renderRecipeThumbnail } from "./lib/thumbRenderer";
 import {
   checkRemoteVersion,
   loadFavorites,
@@ -568,21 +568,43 @@ const RecipeCard: React.FC<{
 }> = React.memo(({ recipe, baseUrl, isFavorite, onToggleFavorite, onClick, extraActions }) => {
   const sim = getSimInfo(recipe.simulation);
   const imgUrl = `${baseUrl}${recipe.preview || "assets/recipe-previews/universal-01.jpg"}`;
-  const [thumbSrc, setThumbSrc] = useState<string>(imgUrl);
+  const cardRef = React.useRef<HTMLElement | null>(null);
+  const [thumbSrc, setThumbSrc] = useState<string>(
+    () => getCachedThumbnail(imgUrl, recipe.simulation, recipe.settings, true) || imgUrl
+  );
 
   useEffect(() => {
-    let cancelled = false;
+    const cached = getCachedThumbnail(imgUrl, recipe.simulation, recipe.settings, true);
+    if (cached) {
+      setThumbSrc(cached);
+      return;
+    }
     setThumbSrc(imgUrl);
-    renderRecipeThumbnail(imgUrl, recipe.simulation, recipe.settings, true).then((url) => {
-      if (!cancelled) setThumbSrc(url);
-    });
+    const el = cardRef.current;
+    if (!el) return;
+
+    let cancelled = false;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          observer.disconnect();
+          renderRecipeThumbnail(imgUrl, recipe.simulation, recipe.settings, true).then((url) => {
+            if (!cancelled) setThumbSrc(url);
+          });
+        }
+      },
+      { rootMargin: "320px 0px" }
+    );
+    observer.observe(el);
+
     return () => {
       cancelled = true;
+      observer.disconnect();
     };
   }, [imgUrl, recipe.simulation, recipe.settings]);
 
   return (
-    <article className="recipe-card" onClick={onClick}>
+    <article ref={cardRef} className="recipe-card" onClick={onClick}>
       <div className="recipe-card-media">
         <div className="preview-stage card-preview">
           <img src={thumbSrc} alt={recipe.name} className="preview-canvas" loading="lazy" />

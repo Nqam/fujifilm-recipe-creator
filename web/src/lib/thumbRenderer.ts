@@ -35,6 +35,8 @@ function ensureGl(): boolean {
   gl.attachShader(program, vs);
   gl.attachShader(program, fs);
   gl.linkProgram(program);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
   gl.useProgram(program);
 
   const verts = new Float32Array([
@@ -70,12 +72,37 @@ function ensureGl(): boolean {
 const queue: Array<() => void> = [];
 let running = false;
 
+function scheduleNext() {
+  if (queue.length === 0) {
+    running = false;
+    return;
+  }
+  setTimeout(() => {
+    const next = queue.shift();
+    if (!next) {
+      running = false;
+      return;
+    }
+    next();
+  }, 4);
+}
+
 function pumpQueue() {
   if (running) return;
   const next = queue.shift();
   if (!next) return;
   running = true;
   next();
+}
+
+export function getCachedThumbnail(
+  imageUrl: string,
+  simulation: string,
+  settings: RecipeSettings,
+  splitMode = true
+): string | undefined {
+  const key = `${imageUrl}|${simulation}|${JSON.stringify(settings)}|${splitMode}`;
+  return thumbCache.get(key);
 }
 
 export function renderRecipeThumbnail(
@@ -96,9 +123,10 @@ export function renderRecipeThumbnail(
         try {
           if (!ensureGl() || !sharedCanvas || !sharedGl || !sharedProgram || !sharedTexture) {
             resolve(imageUrl);
+            scheduleNext();
             return;
           }
-          const maxDim = 480;
+          const maxDim = 360;
           const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
           const w = Math.max(1, Math.round(img.width * scale));
           const h = Math.max(1, Math.round(img.height * scale));
@@ -132,18 +160,33 @@ export function renderRecipeThumbnail(
           gl.uniform2fv(gl.getUniformLocation(program, "uMonoShift"), u.monoShift);
 
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-          const dataUrl = sharedCanvas.toDataURL("image/jpeg", 0.85);
-          if (thumbCache.size >= 200) {
-            const firstKey = thumbCache.keys().next().value;
-            if (firstKey) thumbCache.delete(firstKey);
-          }
-          thumbCache.set(key, dataUrl);
-          resolve(dataUrl);
+
+          sharedCanvas.toBlob(
+            (blob) => {
+              if (!blob) {
+                resolve(imageUrl);
+                scheduleNext();
+                return;
+              }
+              const objUrl = URL.createObjectURL(blob);
+              if (thumbCache.size >= 250) {
+                const firstKey = thumbCache.keys().next().value;
+                if (firstKey) {
+                  const oldUrl = thumbCache.get(firstKey);
+                  if (oldUrl && oldUrl.startsWith("blob:")) URL.revokeObjectURL(oldUrl);
+                  thumbCache.delete(firstKey);
+                }
+              }
+              thumbCache.set(key, objUrl);
+              resolve(objUrl);
+              scheduleNext();
+            },
+            "image/jpeg",
+            0.82
+          );
         } catch {
           resolve(imageUrl);
-        } finally {
-          running = false;
-          pumpQueue();
+          scheduleNext();
         }
       });
       pumpQueue();
