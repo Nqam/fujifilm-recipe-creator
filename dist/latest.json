@@ -1,9 +1,9 @@
 {
-    "version":  "1.3.9",
-    "version_code":  43,
-    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.9/FujiRecipeManager-latest.apk",
-    "sha256":  "4450c7f31c9d0d7c5182a982446a213cf1e4281435e2e81e9aa131c5a6079dca",
-    "size_bytes":  267349694,
-    "release_notes":  "Исправлено ложное определение режима чтения карты при записи рецепта в камеру в режиме USB RAW CONV. / BACKUP RESTORE.",
-    "published_at":  "2026-11-28T10:55:49Z"
+    "version":  "1.3.10",
+    "version_code":  44,
+    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.10/FujiRecipeManager-latest.apk",
+    "sha256":  "4ba7f866b1f01fb4c83d9cea1b253fd50652d573a22dfb564875528fc2d39298",
+    "size_bytes":  105372166,
+    "release_notes":  "Оптимизирован размер APK (~100.49 МБ) для быстрой и надёжной установки, исправлена запись рецептов в режиме USB RAW CONV.",
+    "published_at":  "2026-11-28T11:00:02Z"
 }
