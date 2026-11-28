@@ -44,6 +44,9 @@ import androidx.compose.ui.unit.dp
 import com.fujirecipe.manager.localstorage.model.Recipe
 import com.fujirecipe.manager.localstorage.model.RecipeCategory
 import com.fujirecipe.manager.localstorage.model.RecipeSettings
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.MultiFormatReader
@@ -274,6 +277,33 @@ fun QrImportDialog(
         title = { Text("Импорт из QR-кода", fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(
+                    onClick = {
+                        errorMsg = null
+                        val opts = GmsBarcodeScannerOptions.Builder()
+                            .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+                            .enableAutoZoom()
+                            .build()
+                        GmsBarcodeScanning.getClient(context, opts)
+                            .startScan()
+                            .addOnSuccessListener { barcode ->
+                                val raw = barcode.rawValue
+                                val recipe = raw?.let { QrRecipeCodec.decodeRecipe(it) }
+                                if (recipe != null) {
+                                    onImport(recipe)
+                                    onDismiss()
+                                } else {
+                                    errorMsg = "QR-код не содержит корректный рецепт FujiRecipe."
+                                }
+                            }
+                            .addOnFailureListener {
+                                errorMsg = "Не удалось запустить сканер камеры. Выберите фото QR из галереи ниже."
+                            }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Сканировать камерой")
+                }
                 OutlinedButton(
                     onClick = {
                         errorMsg = null

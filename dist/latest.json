@@ -1,9 +1,9 @@
 ﻿{
-    "published_at":  "2026-11-28T20:49:53Z",
-    "version":  "1.3.16",
-    "release_notes":  "v1.3.16: усилена стабильность USB PTP-подключения к камере (игнорирование асинхронных PTP-событий при передаче рецептов) и синхронизирована веб-версия.",
-    "sha256":  "f6b629d9a8ffe1e02d58a7eb8be1c687ae8647779b7fda0315fadd9a9e50645a",
-    "size_bytes":  105999044,
-    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.16/FujiRecipeManager-latest.apk",
-    "version_code":  50
+    "published_at":  "2026-11-28T21:50:10Z",
+    "version":  "1.3.17",
+    "release_notes":  "v1.3.17: добавлено живое сканирование QR-кода камерой (Google Code Scanner) в разделе «Мои рецепты».",
+    "sha256":  "11a06371641ab3ee1735d1716ab781f879e2d21d83fa8cfd223db7f6b777b6c4",
+    "size_bytes":  108456324,
+    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.17/FujiRecipeManager-latest.apk",
+    "version_code":  51
 }
