@@ -399,7 +399,7 @@ html, body {
 
 .editor-layout {
   display: grid;
-  grid-template-columns: 1fr 1.1fr;
+  grid-template-columns: minmax(300px, 420px) 1fr;
   gap: 20px;
   align-items: start;
 }
@@ -412,7 +412,10 @@ html, body {
 }
 
 .editor-preview {
+  width: 100%;
+  max-width: 420px;
   aspect-ratio: 3 / 2;
+  margin: 0 auto;
   border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid var(--border);
@@ -673,6 +676,7 @@ html, body {
     border-bottom: 1px solid var(--border);
   }
   .editor-preview {
+    max-width: 270px;
     aspect-ratio: 3 / 2;
   }
   .sliders-grid, .form-row-3 { grid-template-columns: 1fr; }
