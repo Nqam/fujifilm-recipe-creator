@@ -565,7 +565,7 @@ const RecipeCard: React.FC<{
   onToggleFavorite: () => void;
   onClick: () => void;
   extraActions?: React.ReactNode;
-}> = ({ recipe, baseUrl, isFavorite, onToggleFavorite, onClick, extraActions }) => {
+}> = React.memo(({ recipe, baseUrl, isFavorite, onToggleFavorite, onClick, extraActions }) => {
   const sim = getSimInfo(recipe.simulation);
   const imgUrl = `${baseUrl}${recipe.preview || "assets/recipe-previews/universal-01.jpg"}`;
   const [thumbSrc, setThumbSrc] = useState<string>(imgUrl);
@@ -613,4 +613,4 @@ const RecipeCard: React.FC<{
       </div>
     </article>
   );
-};
+});
