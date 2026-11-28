@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { AlertTriangle, CheckCircle2, Copy, Download, RefreshCw, Smartphone, Unplug, Usb } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Copy, Download, ImagePlus, RefreshCw, Smartphone, Unplug, Usb } from "lucide-react";
 import { isBridgeRunning } from "../lib/bridge";
 import {
   connectFujiCamera,
@@ -10,7 +10,7 @@ import {
   type ConnectedCamera,
 } from "../lib/camera";
 import { getCachedThumbnail, renderRecipeThumbnail } from "../lib/thumbRenderer";
-import { createNewRecipe, getSimInfo, type Recipe, type RecipeSettings } from "../types/recipe";
+import { createNewRecipe, getSimInfo, RECIPE_CATEGORIES, type Recipe, type RecipeSettings } from "../types/recipe";
 
 interface Props {
   baseUrl: string;
@@ -50,11 +50,13 @@ const StaticSplitThumb: React.FC<{
   }, [imageUrl, simulation, settings]);
 
   return (
-    <div className={`preview-stage ${className}`}>
-      <img src={src} alt={alt} className="preview-canvas" />
-      <div className="split-divider" style={{ left: "50%" }} />
-      <span className="preview-badge left">До</span>
-      <span className="preview-badge right">После</span>
+    <div className={`slot-preview-wrap ${className}`}>
+      <div className="preview-stage">
+        <img src={src} alt={alt} className="preview-canvas" />
+        <div className="split-divider" style={{ left: "50%" }} />
+        <span className="preview-badge left">До</span>
+        <span className="preview-badge right">После</span>
+      </div>
     </div>
   );
 };
@@ -72,6 +74,8 @@ export const CameraView: React.FC<Props> = ({
   const [error, setError] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [bridgeDetected, setBridgeDetected] = useState(false);
+  const [sceneAsset, setSceneAsset] = useState("assets/recipe-previews/universal-01.jpg");
+  const [customPhotoUrl, setCustomPhotoUrl] = useState<string | null>(null);
 
   const webUsbOk = isWebUsbSupported();
   const isWindows = typeof navigator !== "undefined" && /windows/i.test(navigator.userAgent);
@@ -79,6 +83,19 @@ export const CameraView: React.FC<Props> = ({
   useEffect(() => {
     isBridgeRunning().then(setBridgeDetected);
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (customPhotoUrl) URL.revokeObjectURL(customPhotoUrl);
+    };
+  }, [customPhotoUrl]);
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCustomPhotoUrl(URL.createObjectURL(file));
+    e.target.value = "";
+  };
 
   const handleConnect = async () => {
     setError(null);
@@ -167,7 +184,7 @@ export const CameraView: React.FC<Props> = ({
     onCopySlotToEditor(r);
   };
 
-  const defaultSceneUrl = `${baseUrl}assets/recipe-previews/universal-01.jpg`;
+  const activeSceneUrl = customPhotoUrl || `${baseUrl}${sceneAsset}`;
 
   return (
     <div className="camera-page">
@@ -258,7 +275,30 @@ export const CameraView: React.FC<Props> = ({
       {camera && camera.canWrite && (
         <>
           <div className="card">
-            <h3>Рецепт для записи в камеру</h3>
+            <div className="card-header-row" style={{ marginBottom: 10 }}>
+              <h3 style={{ margin: 0 }}>Рецепт для записи в камеру</h3>
+              <div className="row-gap wrap">
+                <select
+                  className="input select-sm"
+                  style={{ width: "auto" }}
+                  value={sceneAsset}
+                  onChange={(e) => {
+                    setCustomPhotoUrl(null);
+                    setSceneAsset(e.target.value);
+                  }}
+                >
+                  {RECIPE_CATEGORIES.map((c) => (
+                    <option key={c.id} value={c.previewAsset}>
+                      Фото: {c.titleRu}
+                    </option>
+                  ))}
+                </select>
+                <label className="btn btn-secondary btn-sm" style={{ cursor: "pointer" }}>
+                  <ImagePlus size={15} /> Своё фото
+                  <input type="file" accept="image/*" hidden onChange={handlePhotoUpload} />
+                </label>
+              </div>
+            </div>
             <select
               className="input"
               value={selectedRecipeToWrite?.id || ""}
@@ -278,11 +318,11 @@ export const CameraView: React.FC<Props> = ({
             {selectedRecipeToWrite && (
               <div className="selected-recipe-preview">
                 <StaticSplitThumb
-                  imageUrl={`${baseUrl}${selectedRecipeToWrite.preview || "assets/recipe-previews/universal-01.jpg"}`}
+                  imageUrl={customPhotoUrl || `${baseUrl}${selectedRecipeToWrite.preview || sceneAsset}`}
                   simulation={selectedRecipeToWrite.simulation}
                   settings={selectedRecipeToWrite.settings}
                   alt={selectedRecipeToWrite.name}
-                  className="slot-preview-box"
+                  className="selected-thumb-box"
                 />
                 <div className="selected-recipe-meta">
                   <strong>{selectedRecipeToWrite.name}</strong>
@@ -299,11 +339,10 @@ export const CameraView: React.FC<Props> = ({
             {camera.slots.map((slot) => (
               <div key={slot.slot} className="card slot-card">
                 <StaticSplitThumb
-                  imageUrl={defaultSceneUrl}
+                  imageUrl={activeSceneUrl}
                   simulation={slot.simulation}
                   settings={slot.settings}
                   alt={`Слот C${slot.slot}`}
-                  className="slot-preview-box"
                 />
                 <div className="slot-header" style={{ marginTop: 10 }}>
                   <span className="slot-badge">C{slot.slot}</span>
