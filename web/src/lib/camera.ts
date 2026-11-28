@@ -94,8 +94,8 @@ function decodePtpString(data: Uint8Array | null): string {
   return out.trim();
 }
 
-function encodePtpString(text: string): Uint8Array {
-  const clean = text.replace(/[^\x20-\x7eА-Яа-яЁё]/g, "").slice(0, 15);
+function encodePtpString(text: string, fallback = "Recipe"): Uint8Array {
+  const clean = (text.replace(/[^\x20-\x7eА-Яа-яЁё]/g, "").trim() || fallback).slice(0, 15);
   const len = clean.length + 1;
   const buf = new Uint8Array(1 + len * 2);
   buf[0] = len;
@@ -152,12 +152,21 @@ export async function connectFujiCamera(): Promise<ConnectedCamera> {
         ? parseDeviceModel(infoRes.data)
         : device.productName || "Fujifilm Camera";
 
-    const usbModeRaw = await client.getPropU16(PROP_USB_MODE);
+    let usbModeRaw = await client.getPropU16(PROP_USB_MODE);
+    if (usbModeRaw === null) {
+      await new Promise((r) => setTimeout(r, 60));
+      usbModeRaw = await client.getPropU16(PROP_USB_MODE);
+    }
+
     let usbModeLabel = "USB RAW CONV. / BACKUP RESTORE";
     let canWrite = true;
     if (usbModeRaw === null) {
-      usbModeLabel = "USB CARD READER (режим чтения карты)";
-      canWrite = false;
+      // Probe 0xD18C before assuming CARD_READER so transient 0xD16E nulls don't block connection
+      const selectorProbe = await client.getPropU16(BANK_PROP.SELECTOR);
+      if (selectorProbe === null) {
+        usbModeLabel = "USB CARD READER (режим чтения карты)";
+        canWrite = false;
+      }
     } else if (usbModeRaw === 5) {
       usbModeLabel = "USB TETHER SHOOTING";
     } else if (usbModeRaw === 8) {
@@ -253,68 +262,90 @@ export async function readSlot(client: FujiPtpClient, slot: number): Promise<Cam
   };
 }
 
+export interface WriteSlotResult {
+  slotState: CameraSlotState | null;
+  warnings: string[];
+}
+
 export async function writeRecipeToSlot(
   client: FujiPtpClient,
   slot: number,
   recipe: Recipe
-): Promise<CameraSlotState | null> {
+): Promise<WriteSlotResult> {
+  const savedSelector = await client.getPropU16(BANK_PROP.SELECTOR);
   const selCode = await client.setPropU16(BANK_PROP.SELECTOR, slot);
   if (selCode !== RESP_OK) {
     throw new Error(`Не удалось выбрать слот C${slot} (PTP 0x${selCode.toString(16)})`);
   }
 
-  const s = recipe.settings;
-  const simInfo = getSimInfo(recipe.simulation);
-  const simCode = simInfo.ptpCode;
-  const drWire = DYNAMIC_RANGE_OPTIONS.find((d) => d.id === s.dynamic_range)?.ptpWire ?? 100;
-  const drpWire = D_RANGE_PRIORITY_OPTIONS.find((d) => d.id === s.d_range_priority)?.ptpWire ?? 0;
-  const wbWire = WHITE_BALANCE_MODES.find((w) => w.id === s.white_balance)?.ptpWire ?? 0x0002;
-  const grainWire = GRAIN_EFFECT_OPTIONS.find((g) => g.id === s.grain_effect)?.ptpWrite ?? 1;
-  const ccWire = COLOR_CHROME_OPTIONS.find((c) => c.id === s.color_chrome_effect)?.ptpWire ?? 1;
-  const ccbWire = COLOR_CHROME_OPTIONS.find((c) => c.id === s.color_chrome_fx_blue)?.ptpWire ?? 1;
+  try {
+    const s = recipe.settings;
+    const simInfo = getSimInfo(recipe.simulation);
+    const simCode = simInfo.ptpCode;
+    const drWire = DYNAMIC_RANGE_OPTIONS.find((d) => d.id === s.dynamic_range)?.ptpWire ?? 100;
+    const drpWire = D_RANGE_PRIORITY_OPTIONS.find((d) => d.id === s.d_range_priority)?.ptpWire ?? 0;
+    const wbWire = WHITE_BALANCE_MODES.find((w) => w.id === s.white_balance)?.ptpWire ?? 0x0002;
+    const grainWire = GRAIN_EFFECT_OPTIONS.find((g) => g.id === s.grain_effect)?.ptpWrite ?? 1;
+    const ccWire = COLOR_CHROME_OPTIONS.find((c) => c.id === s.color_chrome_effect)?.ptpWire ?? 1;
+    const ccbWire = COLOR_CHROME_OPTIONS.find((c) => c.id === s.color_chrome_fx_blue)?.ptpWire ?? 1;
 
-  // D-Range Priority OFF must be written before DR/Highlight/Shadow
-  const writes: Array<[number, number]> = [
-    [BANK_PROP.D_RANGE_PRIORITY, drpWire],
-    [BANK_PROP.FILM_SIMULATION, simCode],
-    [BANK_PROP.GRAIN_EFFECT, grainWire],
-    [BANK_PROP.COLOR_CHROME, ccWire],
-    [BANK_PROP.COLOR_CHROME_FX_BLUE, ccbWire],
-    [BANK_PROP.WHITE_BALANCE, wbWire],
-    [BANK_PROP.WB_SHIFT_R, toU16(s.wb_shift_r)],
-    [BANK_PROP.WB_SHIFT_B, toU16(s.wb_shift_b)],
-    [BANK_PROP.SHARPNESS, toU16(s.sharpness * 10)],
-    [BANK_PROP.HIGH_ISO_NR, NR_ENCODE[s.high_iso_nr] ?? 0x2000],
-    [BANK_PROP.CLARITY, toU16(s.clarity * 10)],
-  ];
+    const writes: Array<[number, number, string]> = [
+      [BANK_PROP.D_RANGE_PRIORITY, drpWire, "D-Range Priority"],
+      [BANK_PROP.FILM_SIMULATION, simCode, "Симуляция плёнки"],
+      [BANK_PROP.GRAIN_EFFECT, grainWire, "Зерно"],
+      [BANK_PROP.COLOR_CHROME, ccWire, "Color Chrome"],
+      [BANK_PROP.COLOR_CHROME_FX_BLUE, ccbWire, "Color Chrome FX Blue"],
+      [BANK_PROP.WHITE_BALANCE, wbWire, "Баланс белого"],
+      [BANK_PROP.WB_SHIFT_R, toU16(s.wb_shift_r), "Сдвиг ББ R"],
+      [BANK_PROP.WB_SHIFT_B, toU16(s.wb_shift_b), "Сдвиг ББ B"],
+      [BANK_PROP.SHARPNESS, toU16(s.sharpness * 10), "Резкость"],
+      [BANK_PROP.HIGH_ISO_NR, NR_ENCODE[s.high_iso_nr] ?? 0x2000, "Шумоподавление"],
+      [BANK_PROP.CLARITY, toU16(s.clarity * 10), "Чёткость"],
+    ];
 
-  if (s.white_balance === "COLOR_TEMP") {
-    writes.push([BANK_PROP.COLOR_TEMP_KELVIN, Math.max(2500, Math.min(10000, s.wb_color_temp))]);
-  }
-  if (s.d_range_priority === "OFF") {
-    writes.push(
-      [BANK_PROP.DYNAMIC_RANGE, drWire],
-      [BANK_PROP.HIGHLIGHT_TONE, toU16(Math.round(s.highlight * 10))],
-      [BANK_PROP.SHADOW_TONE, toU16(Math.round(s.shadow * 10))]
-    );
-  }
-  if (simInfo.isMonochrome) {
-    if (simInfo.supportsMonoToning) {
+    if (s.white_balance === "COLOR_TEMP") {
+      writes.push([BANK_PROP.COLOR_TEMP_KELVIN, Math.max(2500, Math.min(10000, s.wb_color_temp)), "Кельвин"]);
+    }
+    if (s.d_range_priority === "OFF") {
       writes.push(
-        [BANK_PROP.MONO_WARM_COOL, toU16(s.mono_wc * 10)],
-        [BANK_PROP.MONO_MAGENTA_GREEN, toU16(s.mono_mg * 10)]
+        [BANK_PROP.DYNAMIC_RANGE, drWire, "Dynamic Range"],
+        [BANK_PROP.HIGHLIGHT_TONE, toU16(Math.round(s.highlight * 10)), "Света"],
+        [BANK_PROP.SHADOW_TONE, toU16(Math.round(s.shadow * 10)), "Тени"]
       );
     }
-  } else {
-    writes.push([BANK_PROP.COLOR, toU16(s.color * 10)]);
+    if (simInfo.isMonochrome) {
+      if (simInfo.supportsMonoToning) {
+        writes.push(
+          [BANK_PROP.MONO_WARM_COOL, toU16(s.mono_wc * 10), "Монохром WC"],
+          [BANK_PROP.MONO_MAGENTA_GREEN, toU16(s.mono_mg * 10), "Монохром MG"]
+        );
+      }
+    } else {
+      writes.push([BANK_PROP.COLOR, toU16(s.color * 10), "Цвет"]);
+    }
+
+    const warnings: string[] = [];
+    for (const [prop, val, label] of writes) {
+      let resp = await client.setPropU16(prop, val);
+      if (
+        resp === 0x201c &&
+        (prop === BANK_PROP.MONO_WARM_COOL || prop === BANK_PROP.MONO_MAGENTA_GREEN)
+      ) {
+        await new Promise((r) => setTimeout(r, 200));
+        resp = await client.setPropU16(prop, val);
+      }
+      if (resp !== RESP_OK) {
+        warnings.push(`${label} (PTP 0x${resp.toString(16)})`);
+      }
+    }
+
+    await client.command(0x1016, [BANK_PROP.NAME], encodePtpString(recipe.name, `Recipe C${slot}`));
+
+    const slotState = await readSlot(client, slot);
+    return { slotState, warnings };
+  } finally {
+    if (savedSelector !== null) {
+      await client.setPropU16(BANK_PROP.SELECTOR, savedSelector).catch(() => {});
+    }
   }
-
-  for (const [prop, val] of writes) {
-    await client.setPropU16(prop, val);
-  }
-
-  // Write custom slot name
-  await client.command(0x1016, [BANK_PROP.NAME], encodePtpString(recipe.name));
-
-  return readSlot(client, slot);
 }

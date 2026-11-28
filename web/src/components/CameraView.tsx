@@ -31,7 +31,17 @@ export const CameraView: React.FC<Props> = ({
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!isWebUsbSupported()) return;
+    const onDisconnect = () => {
+      if (cameraRef.current) {
+        cameraRef.current.client.closeSession().catch(() => {});
+        setCamera(null);
+        setError("Камера отключена от USB.");
+      }
+    };
+    navigator.usb.addEventListener("disconnect", onDisconnect);
     return () => {
+      navigator.usb.removeEventListener("disconnect", onDisconnect);
       cameraRef.current?.client.closeSession().catch(() => {});
     };
   }, []);
@@ -86,14 +96,18 @@ export const CameraView: React.FC<Props> = ({
     setError(null);
     setStatusMsg(null);
     try {
-      const updated = await writeRecipeToSlot(camera.client, slot, selectedRecipeToWrite);
-      if (updated) {
+      const { slotState, warnings } = await writeRecipeToSlot(camera.client, slot, selectedRecipeToWrite);
+      if (slotState) {
         setCamera({
           ...camera,
-          slots: camera.slots.map((s) => (s.slot === slot ? updated : s)),
+          slots: camera.slots.map((s) => (s.slot === slot ? slotState : s)),
         });
       }
-      setStatusMsg(`Рецепт «${selectedRecipeToWrite.name}» успешно записан в слот C${slot}!`);
+      if (warnings.length > 0) {
+        setStatusMsg(`Рецепт «${selectedRecipeToWrite.name}» записан в C${slot}. Пропущено камерой: ${warnings.join(", ")}.`);
+      } else {
+        setStatusMsg(`Рецепт «${selectedRecipeToWrite.name}» успешно записан в слот C${slot}!`);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ошибка записи в камеру.");
     } finally {

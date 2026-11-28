@@ -89,38 +89,45 @@ export class FujiPtpClient {
   }
 
   async command(opcode: number, params: number[] = [], dataPayload?: Uint8Array): Promise<PtpResponse> {
-    const tid = ++this.txId;
-    const cmd = buildContainer(CONTAINER_COMMAND, opcode, tid, params);
-    await this.transport.send(cmd);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const tid = ++this.txId;
+      const cmd = buildContainer(CONTAINER_COMMAND, opcode, tid, params);
+      await this.transport.send(cmd);
 
-    if (dataPayload) {
-      const dataFrame = buildContainer(CONTAINER_DATA, opcode, tid, [], dataPayload);
-      await this.transport.send(dataFrame);
-    }
-
-    let data = new Uint8Array(0);
-    while (true) {
-      const raw = await this.readFullContainer();
-      const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
-      const type = view.getUint16(4, true);
-      const code = view.getUint16(6, true);
-
-      if (type === CONTAINER_EVENT) {
-        continue;
+      if (dataPayload) {
+        const dataFrame = buildContainer(CONTAINER_DATA, opcode, tid, [], dataPayload);
+        await this.transport.send(dataFrame);
       }
-      if (type === CONTAINER_DATA) {
-        data = raw.slice(12);
-        continue;
-      }
-      if (type === CONTAINER_RESPONSE) {
-        const respParams: number[] = [];
-        for (let off = 12; off + 4 <= raw.byteLength; off += 4) {
-          respParams.push(view.getUint32(off, true));
+
+      let data = new Uint8Array(0);
+      while (true) {
+        const raw = await this.readFullContainer();
+        const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+        const type = view.getUint16(4, true);
+        const code = view.getUint16(6, true);
+
+        if (type === CONTAINER_EVENT) {
+          continue;
         }
-        return { code, params: respParams, data };
+        if (type === CONTAINER_DATA) {
+          data = raw.slice(12);
+          continue;
+        }
+        if (type === CONTAINER_RESPONSE) {
+          const respParams: number[] = [];
+          for (let off = 12; off + 4 <= raw.byteLength; off += 4) {
+            respParams.push(view.getUint32(off, true));
+          }
+          if (code === RESP_DEVICE_BUSY && attempt === 0) {
+            await new Promise((r) => setTimeout(r, 150));
+            break;
+          }
+          return { code, params: respParams, data };
+        }
+        throw new LatentError("PtpStall", `Unexpected PTP container type: 0x${type.toString(16)}`);
       }
-      throw new LatentError("PtpStall", `Unexpected PTP container type: 0x${type.toString(16)}`);
     }
+    throw new LatentError("PtpStall", "Camera busy (0x2019)");
   }
 
   private async readFullContainer(): Promise<Uint8Array> {

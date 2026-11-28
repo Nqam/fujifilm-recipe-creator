@@ -174,19 +174,26 @@ class AndroidUsbPtpTransport(
             }
         }
 
-        val firstPacket = readContainerPacket() ?: return PtpCommandResult(PtpConstants.RESP_GENERAL_ERROR)
         var incomingData = ByteArray(0)
-        val responseContainer = if (firstPacket.type == PtpConstants.CONTAINER_DATA) {
-            incomingData = firstPacket.payload
-            readContainerPacket() ?: return PtpCommandResult(PtpConstants.RESP_GENERAL_ERROR)
-        } else {
-            firstPacket
+        var responseContainer: PtpContainer? = null
+        while (true) {
+            val pkt = readContainerPacket() ?: return PtpCommandResult(PtpConstants.RESP_GENERAL_ERROR)
+            when (pkt.type) {
+                PtpConstants.CONTAINER_EVENT -> continue
+                PtpConstants.CONTAINER_DATA -> incomingData = pkt.payload
+                PtpConstants.CONTAINER_RESPONSE -> {
+                    responseContainer = pkt
+                    break
+                }
+                else -> return PtpCommandResult(PtpConstants.RESP_GENERAL_ERROR)
+            }
         }
+        val finalResp = responseContainer ?: return PtpCommandResult(PtpConstants.RESP_GENERAL_ERROR)
 
         return PtpCommandResult(
-            responseCode = responseContainer.code,
+            responseCode = finalResp.code,
             data = incomingData,
-            responseParams = responseContainer.params
+            responseParams = finalResp.params
         )
     }
 
