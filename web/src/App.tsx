@@ -6,12 +6,14 @@ import {
   ChevronRight,
   Film,
   FolderHeart,
+  Monitor,
   Moon,
   Plus,
   QrCode,
   RefreshCw,
   Search,
   Sliders,
+  Smartphone,
   Sun,
   Trash2,
   Upload,
@@ -30,9 +32,12 @@ import {
   loadFavorites,
   loadTheme,
   loadUserRecipes,
+  loadViewMode,
   saveFavorites,
   saveTheme,
   saveUserRecipes,
+  saveViewMode,
+  type ViewMode,
 } from "./lib/storage";
 import {
   createNewRecipe,
@@ -51,6 +56,7 @@ const BASE_URL = import.meta.env.BASE_URL || "/fujifilm-recipe-creator/";
 export const App: React.FC = () => {
   const [tab, setTab] = useState<TabId>("library");
   const [theme, setTheme] = useState<"dark" | "light">(loadTheme);
+  const [viewMode, setViewMode] = useState<ViewMode>(loadViewMode);
   const [catalogRecipes, setCatalogRecipes] = useState<Recipe[]>([]);
   const [userRecipes, setUserRecipes] = useState<Recipe[]>(loadUserRecipes);
   const [favorites, setFavorites] = useState<Set<string>>(loadFavorites);
@@ -78,6 +84,10 @@ export const App: React.FC = () => {
     document.documentElement.setAttribute("data-theme", theme);
     saveTheme(theme);
   }, [theme]);
+
+  useEffect(() => {
+    saveViewMode(viewMode);
+  }, [viewMode]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -248,7 +258,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-view={viewMode}>
       <header className="topbar">
         <div className="brand">
           <Film size={22} className="brand-icon" />
@@ -266,6 +276,24 @@ export const App: React.FC = () => {
         </nav>
 
         <div className="row-gap">
+          <div className="view-switch" role="group" aria-label="Режим отображения">
+            <button
+              className={`view-switch-btn ${viewMode === "desktop" ? "active" : ""}`}
+              onClick={() => setViewMode("desktop")}
+              title="Режим ПК"
+            >
+              <Monitor size={15} />
+              <span>ПК</span>
+            </button>
+            <button
+              className={`view-switch-btn ${viewMode === "mobile" ? "active" : ""}`}
+              onClick={() => setViewMode("mobile")}
+              title="Мобильный режим"
+            >
+              <Smartphone size={15} />
+              <span>Моб.</span>
+            </button>
+          </div>
           <button
             className="icon-btn"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}

@@ -1,4 +1,4 @@
-const CACHE_NAME = "fujirecipe-web-v12";
+const CACHE_NAME = "fujirecipe-web-v13";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

@@ -3,6 +3,19 @@ import type { Recipe } from "../types/recipe";
 const USER_RECIPES_KEY = "fujirecipe_user_recipes_v1";
 const FAVORITES_KEY = "fujirecipe_favorites_v1";
 const THEME_KEY = "fujirecipe_theme_v1";
+const VIEW_MODE_KEY = "fujirecipe_view_mode_v1";
+
+export type ViewMode = "desktop" | "mobile";
+
+export function loadViewMode(): ViewMode {
+  const saved = localStorage.getItem(VIEW_MODE_KEY);
+  if (saved === "desktop" || saved === "mobile") return saved;
+  return typeof window !== "undefined" && window.innerWidth < 768 ? "mobile" : "desktop";
+}
+
+export function saveViewMode(mode: ViewMode): void {
+  localStorage.setItem(VIEW_MODE_KEY, mode);
+}
 
 export function loadUserRecipes(): Recipe[] {
   try {

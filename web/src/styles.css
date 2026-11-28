@@ -399,8 +399,8 @@ html, body {
 
 .editor-layout {
   display: grid;
-  grid-template-columns: minmax(300px, 420px) 1fr;
-  gap: 20px;
+  grid-template-columns: minmax(380px, 520px) 1fr;
+  gap: 24px;
   align-items: start;
 }
 
@@ -413,7 +413,7 @@ html, body {
 
 .editor-preview {
   width: 100%;
-  max-width: 420px;
+  max-width: 520px;
   aspect-ratio: 3 / 2;
   margin: 0 auto;
   border-radius: var(--radius);
@@ -647,38 +647,106 @@ html, body {
 
 .mobile-only { display: none; }
 
+.view-switch {
+  display: inline-flex;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.view-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.view-switch-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.app-shell[data-view="mobile"] {
+  max-width: 430px;
+  margin: 0 auto;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+.app-shell[data-view="mobile"] .desktop-nav,
+.app-shell[data-view="mobile"] .desktop-only {
+  display: none;
+}
+
+.app-shell[data-view="mobile"] .mobile-only {
+  display: flex;
+}
+
+.app-shell[data-view="mobile"] .mobile-tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: 430px;
+  margin: 0 auto;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+
+.app-shell[data-view="mobile"] .mobile-tabbar .nav-btn {
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 4px;
+  font-size: 11px;
+}
+
+.app-shell[data-view="mobile"] .editor-layout {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.app-shell[data-view="mobile"] .editor-preview-col {
+  top: calc(54px + env(safe-area-inset-top));
+  padding: 6px 0 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.app-shell[data-view="mobile"] .editor-preview {
+  max-width: 100%;
+  aspect-ratio: 3 / 2;
+}
+
+.app-shell[data-view="mobile"] .sliders-grid,
+.app-shell[data-view="mobile"] .form-row-3 {
+  grid-template-columns: 1fr;
+}
+
+.app-shell[data-view="mobile"] .recipes-grid {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
 @media (max-width: 767px) {
-  .desktop-nav, .desktop-only { display: none; }
-  .mobile-only { display: flex; }
-  .mobile-tabbar {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 40;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
-    backdrop-filter: blur(14px);
-    border-top: 1px solid var(--border);
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  .app-shell[data-view="desktop"] .editor-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
-  .mobile-tabbar .nav-btn {
-    flex-direction: column;
-    gap: 3px;
-    padding: 6px 4px;
-    font-size: 11px;
+  .app-shell[data-view="desktop"] .desktop-nav {
+    overflow-x: auto;
+    scrollbar-width: none;
   }
-  .editor-layout { grid-template-columns: 1fr; gap: 12px; }
-  .editor-preview-col {
-    top: calc(54px + env(safe-area-inset-top));
-    padding: 6px 0 8px;
-    border-bottom: 1px solid var(--border);
-  }
-  .editor-preview {
-    max-width: 270px;
-    aspect-ratio: 3 / 2;
-  }
-  .sliders-grid, .form-row-3 { grid-template-columns: 1fr; }
-  .recipes-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
 }
