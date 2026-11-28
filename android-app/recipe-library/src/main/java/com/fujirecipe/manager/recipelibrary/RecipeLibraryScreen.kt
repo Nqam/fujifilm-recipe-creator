@@ -1096,17 +1096,29 @@ fun RecipeDetailScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedButton(onClick = onOpenInEditor, modifier = Modifier.weight(1f)) {
-                        Text("В конструктор", maxLines = 1)
+                    OutlinedButton(
+                        onClick = onOpenInEditor,
+                        modifier = Modifier.weight(1.2f),
+                        contentPadding = PaddingValues(horizontal = 8.dp)
+                    ) {
+                        Text("В конструктор", maxLines = 1, fontSize = 13.sp)
                     }
                     if (onExportJson != null) {
-                        OutlinedButton(onClick = onExportJson, modifier = Modifier.weight(1f)) {
-                            Text("JSON", maxLines = 1)
+                        OutlinedButton(
+                            onClick = onExportJson,
+                            modifier = Modifier.weight(0.9f),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        ) {
+                            Text("JSON", maxLines = 1, fontSize = 13.sp)
                         }
                     }
                     if (onExportQr != null) {
-                        OutlinedButton(onClick = onExportQr, modifier = Modifier.weight(1f)) {
-                            Text("QR-код", maxLines = 1)
+                        OutlinedButton(
+                            onClick = onExportQr,
+                            modifier = Modifier.weight(0.9f),
+                            contentPadding = PaddingValues(horizontal = 8.dp)
+                        ) {
+                            Text("QR-код", maxLines = 1, fontSize = 13.sp)
                         }
                     }
                 }

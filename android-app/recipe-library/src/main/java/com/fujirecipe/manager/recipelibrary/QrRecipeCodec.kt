@@ -112,8 +112,13 @@ object QrRecipeCodec {
 
     fun decodeFromBitmap(context: Context, uri: Uri): String? {
         return try {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+            val maxDim = maxOf(bounds.outWidth, bounds.outHeight).coerceAtLeast(1)
+            val sampleSize = (maxDim / 1024).coerceAtLeast(1)
+            val opts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
             context.contentResolver.openInputStream(uri)?.use { stream ->
-                val bmp = BitmapFactory.decodeStream(stream) ?: return null
+                val bmp = BitmapFactory.decodeStream(stream, null, opts) ?: return null
                 val w = bmp.width
                 val h = bmp.height
                 val pixels = IntArray(w * h)
@@ -133,11 +138,8 @@ object QrRecipeCodec {
         return try {
             val jsonStr = when {
                 trimmed.startsWith("http://") || trimmed.startsWith("https://") -> {
-                    val idx = trimmed.indexOf("r=")
-                    if (idx < 0) return null
-                    val rawParam = trimmed.substring(idx + 2).substringBefore("&")
-                    val decoded = URLDecoder.decode(rawParam, "UTF-8")
-                    String(Base64.decode(decoded, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING), Charsets.UTF_8)
+                    val rParam = Uri.parse(trimmed).getQueryParameter("r") ?: return null
+                    String(Base64.decode(rParam, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING), Charsets.UTF_8)
                 }
                 trimmed.startsWith("FR1:") -> {
                     String(Base64.decode(trimmed.removePrefix("FR1:"), Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING), Charsets.UTF_8)

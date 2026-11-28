@@ -112,7 +112,7 @@ export const QrImportModal: React.FC<ImportModalProps> = ({ onImport, onClose })
       setTimeout(() => {
         if (!videoRef.current) return;
         videoRef.current.srcObject = stream;
-        videoRef.current.play();
+        videoRef.current.play().catch(() => {});
 
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
@@ -164,7 +164,7 @@ export const QrImportModal: React.FC<ImportModalProps> = ({ onImport, onClose })
 
         {scanning ? (
           <div className="qr-scanner-box">
-            <video ref={videoRef} playsInline muted className="qr-video" />
+            <video ref={videoRef} autoPlay playsInline muted className="qr-video" />
             <button className="btn btn-secondary" onClick={stopCamera}>Остановить камеру</button>
           </div>
         ) : (
