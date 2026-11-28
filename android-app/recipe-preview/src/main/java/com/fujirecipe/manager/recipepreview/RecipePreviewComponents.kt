@@ -240,77 +240,120 @@ object PreviewBitmapLoader {
         cacheKeyPrefix: String,
         splitBeforeAfter: Boolean = false
     ): Bitmap {
-        val key = "thumb:$cacheKeyPrefix:${source.generationId}:${simulation.name}:${settings.hashCode()}:split:$splitBeforeAfter"
+        val key = "thumb_v2:$cacheKeyPrefix:${source.generationId}:${simulation.name}:${settings.hashCode()}:split:$splitBeforeAfter"
         cache.get(key)?.let { if (!it.isRecycled) return it }
 
         val w = source.width.coerceAtLeast(1)
         val h = source.height.coerceAtLeast(1)
+        val pixels = IntArray(w * h)
+        source.getPixels(pixels, 0, w, 0, 0, w, h)
+
+        val simParams = computeFilmSimParameters(simulation)
+        val baseSat = simParams[0]
+        val baseContrast = simParams[1]
+        val warmTint = simParams[2]
+        val magTint = simParams[3]
+        val colorFactor = if (simulation.isMonochrome) 0f else (baseSat * (1f + settings.color * 0.08f)).coerceAtLeast(0f)
+
+        val wbGains = computeWbGains(settings, warmTint, magTint)
+        val gainR = wbGains[0]
+        val gainG = wbGains[1]
+        val gainB = wbGains[2]
+
+        val ccLevel = when (ColorChromeLevel.fromId(settings.colorChromeEffect)) {
+            ColorChromeLevel.STRONG -> 0.24f
+            ColorChromeLevel.WEAK -> 0.12f
+            ColorChromeLevel.OFF -> 0f
+        }
+        val ccBlueLevel = when (ColorChromeLevel.fromId(settings.colorChromeFxBlue)) {
+            ColorChromeLevel.STRONG -> 0.28f
+            ColorChromeLevel.WEAK -> 0.14f
+            ColorChromeLevel.OFF -> 0f
+        }
+        val clarity = settings.clarity + settings.sharpness * 0.35f
+        val highlight = settings.highlight
+        val shadow = settings.shadow
+        val isMono = simulation.isMonochrome
+        val monoShiftX = (if (simulation == FilmSimulation.SEPIA) 8f else settings.monoWc.toFloat()) * 0.008f
+        val monoShiftY = (if (simulation == FilmSimulation.SEPIA) 2f else settings.monoMg.toFloat()) * 0.008f
+        val midX = w / 2
+
+        for (y in 0 until h) {
+            val rowOffset = y * w
+            val startX = if (splitBeforeAfter) midX else 0
+            for (x in startX until w) {
+                val idx = rowOffset + x
+                val px = pixels[idx]
+                val a = (px ushr 24) and 0xFF
+                var r = ((px ushr 16) and 0xFF) / 255f * gainR
+                var g = ((px ushr 8) and 0xFF) / 255f * gainG
+                var b = (px and 0xFF) / 255f * gainB
+
+                val luma = 0.2126f * r + 0.7152f * g + 0.0722f * b
+                val cr = r - luma
+                val cg = g - luma
+                val cb = b - luma
+                r = luma + cr * colorFactor
+                g = luma + cg * colorFactor
+                b = luma + cb * colorFactor
+
+                if (ccLevel > 0f) {
+                    val satMeasure = kotlin.math.sqrt(cr * cr + cg * cg + cb * cb)
+                    val ccFactor = 1f - ccLevel * satMeasure * 0.45f
+                    r *= ccFactor
+                    g *= ccFactor
+                    b *= ccFactor
+                }
+                if (ccBlueLevel > 0f) {
+                    val blueDominance = (b - maxOf(r, g)).coerceIn(0f, 1f)
+                    val blueFactor = 1f - ccBlueLevel * blueDominance * 0.55f
+                    r *= blueFactor
+                    g *= blueFactor
+                    b *= blueFactor
+                }
+
+                r = applyToneChannel(r, baseContrast, highlight, shadow, clarity)
+                g = applyToneChannel(g, baseContrast, highlight, shadow, clarity)
+                b = applyToneChannel(b, baseContrast, highlight, shadow, clarity)
+
+                if (isMono) {
+                    val m = 0.2126f * r + 0.7152f * g + 0.0722f * b
+                    r = (m + monoShiftX + monoShiftY * 0.6f).coerceIn(0f, 1f)
+                    g = (m - monoShiftY).coerceIn(0f, 1f)
+                    b = (m - monoShiftX + monoShiftY * 0.6f).coerceIn(0f, 1f)
+                }
+
+                val ri = (r * 255f + 0.5f).toInt().coerceIn(0, 255)
+                val gi = (g * 255f + 0.5f).toInt().coerceIn(0, 255)
+                val bi = (b * 255f + 0.5f).toInt().coerceIn(0, 255)
+                pixels[idx] = (a shl 24) or (ri shl 16) or (gi shl 8) or bi
+            }
+        }
+
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(out)
-
-        val baseSat = when (simulation) {
-            FilmSimulation.VELVIA -> 1.35f
-            FilmSimulation.CLASSIC_CHROME -> 0.72f
-            FilmSimulation.ETERNA -> 0.62f
-            FilmSimulation.ETERNA_BLEACH_BYPASS -> 0.38f
-            FilmSimulation.CLASSIC_NEG -> 0.88f
-            FilmSimulation.PRO_NEG_STD -> 0.80f
-            else -> if (simulation.isMonochrome) 0f else 1.0f
-        }
-        val sat = if (simulation.isMonochrome) 0f else (baseSat * (1f + settings.color * 0.08f)).coerceIn(0f, 2f)
-        val contrast = when (simulation) {
-            FilmSimulation.VELVIA, FilmSimulation.CLASSIC_NEG, FilmSimulation.ACROS,
-            FilmSimulation.ACROS_YE, FilmSimulation.ACROS_R, FilmSimulation.ACROS_G -> 1.15f
-            FilmSimulation.ETERNA_BLEACH_BYPASS -> 1.26f
-            FilmSimulation.ETERNA -> 0.84f
-            else -> 1.04f
-        } + (settings.shadow - settings.highlight) * 0.04f
-
-        val cm = ColorMatrix()
-        cm.setSaturation(sat)
-
-        val wbMode = WhiteBalanceMode.fromId(settings.whiteBalance)
-        val kDelta = when (wbMode) {
-            WhiteBalanceMode.COLOR_TEMP -> (settings.wbColorTemp - 5500) / 4500f
-            WhiteBalanceMode.SHADE -> 0.14f
-            WhiteBalanceMode.INCANDESCENT -> -0.20f
-            else -> 0f
-        }
-        val rGain = (1f + settings.wbShiftR * 0.025f + kDelta * 0.16f).coerceIn(0.6f, 1.5f)
-        val bGain = (1f + settings.wbShiftB * 0.028f - kDelta * 0.16f).coerceIn(0.6f, 1.5f)
-        val c = contrast.coerceIn(0.7f, 1.5f)
-        val t = 128f * (1f - c) + (settings.highlight - settings.shadow) * 4f
-        val toneMat = ColorMatrix(
-            floatArrayOf(
-                c * rGain, 0f, 0f, 0f, t,
-                0f, c, 0f, 0f, t,
-                0f, 0f, c * bGain, 0f, t,
-                0f, 0f, 0f, 1f, 0f
-            )
-        )
-        cm.postConcat(toneMat)
-
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-            colorFilter = ColorMatrixColorFilter(cm)
-        }
+        out.setPixels(pixels, 0, w, 0, 0, w, h)
         if (splitBeforeAfter) {
-            val midX = w / 2
-            val leftRect = android.graphics.Rect(0, 0, midX, h)
-            val rightRect = android.graphics.Rect(midX, 0, w, h)
-            val rawPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-            canvas.drawBitmap(source, leftRect, leftRect, rawPaint)
-            canvas.drawBitmap(source, rightRect, rightRect, paint)
+            val canvas = Canvas(out)
             val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = 0xE6FF9124.toInt()
                 strokeWidth = (w * 0.015f).coerceAtLeast(2f)
             }
             val splitX = w / 2f
             canvas.drawLine(splitX, 0f, splitX, h.toFloat(), linePaint)
-        } else {
-            canvas.drawBitmap(source, 0f, 0f, paint)
         }
         cache.put(key, out)
         return out
+    }
+
+    private fun applyToneChannel(c: Float, contrast: Float, hi: Float, sh: Float, clarity: Float): Float {
+        var res = 0.5f + (c - 0.5f) * contrast
+        val hiMask = ((res - 0.45f) / 0.55f).coerceIn(0f, 1f)
+        res += hi * 0.045f * hiMask
+        val shMask = ((0.55f - res) / 0.55f).coerceIn(0f, 1f)
+        res -= sh * 0.045f * shMask
+        val midMask = 1f - kotlin.math.abs(res - 0.5f) * 2f
+        res += (res - 0.5f) * clarity * 0.04f * midMask
+        return res.coerceIn(0f, 1f)
     }
 
     fun loadBitmap(
@@ -714,22 +757,13 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
         val s = settings
 
         // Compute Film Simulation look parameters (saturation, contrast, warmTint, magentaTint)
-        val (baseSat, baseContrast, warmTint, magTint) = filmSimParameters(sim)
+        val (baseSat, baseContrast, warmTint, magTint) = computeFilmSimParameters(sim)
         val colorFactor = if (sim.isMonochrome) 0f else (baseSat * (1f + s.color * 0.08f)).coerceAtLeast(0f)
 
-        // White balance shift + Kelvin offset
-        val wbMode = WhiteBalanceMode.fromId(s.whiteBalance)
-        val kelvinDelta = when (wbMode) {
-            WhiteBalanceMode.COLOR_TEMP -> (s.wbColorTemp - 5500) / 4500f
-            WhiteBalanceMode.SHADE -> 0.16f
-            WhiteBalanceMode.INCANDESCENT -> -0.22f
-            WhiteBalanceMode.AUTO_AMBIENCE_PRIORITY -> 0.08f
-            WhiteBalanceMode.AUTO_WHITE_PRIORITY -> -0.05f
-            else -> 0f
-        }
-        val gainR = 1f + s.wbShiftR * 0.025f + warmTint + kelvinDelta * 0.18f
-        val gainB = 1f + s.wbShiftB * 0.028f - warmTint - kelvinDelta * 0.18f
-        val gainG = 1f - magTint * 0.5f
+        val wbGains = computeWbGains(s, warmTint, magTint)
+        val gainR = wbGains[0]
+        val gainG = wbGains[1]
+        val gainB = wbGains[2]
 
         val ccLevel = when (ColorChromeLevel.fromId(s.colorChromeEffect)) {
             ColorChromeLevel.STRONG -> 0.24f
@@ -770,25 +804,6 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
         GLES20.glDisableVertexAttribArray(aPosLoc)
         GLES20.glDisableVertexAttribArray(aTexLoc)
-    }
-
-    private fun filmSimParameters(sim: FilmSimulation): FloatArray = when (sim) {
-        FilmSimulation.PROVIA -> floatArrayOf(1.0f, 1.0f, 0.0f, 0.0f)
-        FilmSimulation.VELVIA -> floatArrayOf(1.38f, 1.15f, 0.02f, 0.02f)
-        FilmSimulation.ASTIA -> floatArrayOf(1.05f, 0.94f, 0.02f, 0.01f)
-        FilmSimulation.PRO_NEG_HI -> floatArrayOf(0.90f, 1.06f, 0.0f, 0.0f)
-        FilmSimulation.PRO_NEG_STD -> floatArrayOf(0.80f, 0.88f, 0.0f, 0.0f)
-        FilmSimulation.CLASSIC_CHROME -> floatArrayOf(0.72f, 1.12f, 0.03f, -0.02f)
-        FilmSimulation.REALA_ACE -> floatArrayOf(0.98f, 1.06f, 0.01f, 0.0f)
-        FilmSimulation.CLASSIC_NEG -> floatArrayOf(0.88f, 1.18f, 0.05f, -0.03f)
-        FilmSimulation.NOSTALGIC_NEG -> floatArrayOf(0.95f, 0.96f, 0.08f, 0.03f)
-        FilmSimulation.ETERNA -> floatArrayOf(0.62f, 0.82f, -0.01f, 0.0f)
-        FilmSimulation.ETERNA_BLEACH_BYPASS -> floatArrayOf(0.36f, 1.28f, -0.02f, 0.0f)
-        FilmSimulation.ACROS, FilmSimulation.ACROS_YE, FilmSimulation.ACROS_R, FilmSimulation.ACROS_G ->
-            floatArrayOf(0.0f, 1.16f, 0.0f, 0.0f)
-        FilmSimulation.MONOCHROME, FilmSimulation.MONOCHROME_YE, FilmSimulation.MONOCHROME_R, FilmSimulation.MONOCHROME_G ->
-            floatArrayOf(0.0f, 1.04f, 0.0f, 0.0f)
-        FilmSimulation.SEPIA -> floatArrayOf(0.0f, 1.02f, 0.08f, 0.02f)
     }
 
     private fun createProgram(vertexSource: String, fragmentSource: String): Int {
@@ -897,6 +912,41 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
             }
         """
     }
+}
+
+internal fun computeFilmSimParameters(sim: FilmSimulation): FloatArray = when (sim) {
+    FilmSimulation.PROVIA -> floatArrayOf(1.0f, 1.0f, 0.0f, 0.0f)
+    FilmSimulation.VELVIA -> floatArrayOf(1.38f, 1.15f, 0.02f, 0.02f)
+    FilmSimulation.ASTIA -> floatArrayOf(1.05f, 0.94f, 0.02f, 0.01f)
+    FilmSimulation.PRO_NEG_HI -> floatArrayOf(0.90f, 1.06f, 0.0f, 0.0f)
+    FilmSimulation.PRO_NEG_STD -> floatArrayOf(0.80f, 0.88f, 0.0f, 0.0f)
+    FilmSimulation.CLASSIC_CHROME -> floatArrayOf(0.72f, 1.12f, 0.03f, -0.02f)
+    FilmSimulation.REALA_ACE -> floatArrayOf(0.98f, 1.06f, 0.01f, 0.0f)
+    FilmSimulation.CLASSIC_NEG -> floatArrayOf(0.88f, 1.18f, 0.05f, -0.03f)
+    FilmSimulation.NOSTALGIC_NEG -> floatArrayOf(0.95f, 0.96f, 0.08f, 0.03f)
+    FilmSimulation.ETERNA -> floatArrayOf(0.62f, 0.82f, -0.01f, 0.0f)
+    FilmSimulation.ETERNA_BLEACH_BYPASS -> floatArrayOf(0.36f, 1.28f, -0.02f, 0.0f)
+    FilmSimulation.ACROS, FilmSimulation.ACROS_YE, FilmSimulation.ACROS_R, FilmSimulation.ACROS_G ->
+        floatArrayOf(0.0f, 1.16f, 0.0f, 0.0f)
+    FilmSimulation.MONOCHROME, FilmSimulation.MONOCHROME_YE, FilmSimulation.MONOCHROME_R, FilmSimulation.MONOCHROME_G ->
+        floatArrayOf(0.0f, 1.04f, 0.0f, 0.0f)
+    FilmSimulation.SEPIA -> floatArrayOf(0.0f, 1.02f, 0.08f, 0.02f)
+}
+
+internal fun computeWbGains(s: RecipeSettings, warmTint: Float, magTint: Float): FloatArray {
+    val wbMode = WhiteBalanceMode.fromId(s.whiteBalance)
+    val kelvinDelta = when (wbMode) {
+        WhiteBalanceMode.COLOR_TEMP -> (s.wbColorTemp - 5500) / 4500f
+        WhiteBalanceMode.SHADE -> 0.16f
+        WhiteBalanceMode.INCANDESCENT -> -0.22f
+        WhiteBalanceMode.AUTO_AMBIENCE_PRIORITY -> 0.08f
+        WhiteBalanceMode.AUTO_WHITE_PRIORITY -> -0.05f
+        else -> 0f
+    }
+    val gainR = 1f + s.wbShiftR * 0.025f + warmTint + kelvinDelta * 0.18f
+    val gainB = 1f + s.wbShiftB * 0.028f - warmTint - kelvinDelta * 0.18f
+    val gainG = 1f - magTint * 0.5f
+    return floatArrayOf(gainR, gainG, gainB)
 }
 
 /**

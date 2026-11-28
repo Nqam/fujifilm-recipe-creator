@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -116,6 +117,7 @@ fun CameraTransferScreen(
     onToggleSimulatedXm5: (Boolean) -> Unit,
     onConfirmWriteToSlot: (slotNumber: Int, customSlotName: String, recipe: Recipe) -> Unit,
     onRestoreBackup: (SlotBackupEntity) -> Unit,
+    onCopySlotToEditor: ((CameraSlotState) -> Unit)? = null,
     onDismissReport: () -> Unit
 ) {
     var activeRecipe by remember(selectedRecipeForTransfer, allRecipes) {
@@ -235,7 +237,10 @@ fun CameraTransferScreen(
                         customPhotoUri = if (useCustomSlotPreview) customPhotoUri else null,
                         overrideScene = slotPreviewScene,
                         previewVariantIndex = slotPreviewVariant,
-                        onClick = { targetSlot = slotNum }
+                        onClick = { targetSlot = slotNum },
+                        onCopyToEditor = if (slotState != null && onCopySlotToEditor != null) {
+                            { onCopySlotToEditor(slotState) }
+                        } else null
                     )
                 }
             }
@@ -941,7 +946,8 @@ private fun SlotCard(
     customPhotoUri: Uri? = null,
     overrideScene: TestSceneType? = null,
     previewVariantIndex: Int = 0,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onCopyToEditor: (() -> Unit)? = null
 ) {
     val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
     Card(
@@ -1056,11 +1062,26 @@ private fun SlotCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = onClick,
-                        label = { Text(if (isSelected) "Выбран C$slotNumber" else "Выбрать C$slotNumber", fontSize = 11.sp) }
-                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = onClick,
+                            label = { Text(if (isSelected) "Выбран C$slotNumber" else "Выбрать C$slotNumber", fontSize = 11.sp) }
+                        )
+                        if (onCopyToEditor != null) {
+                            OutlinedButton(
+                                onClick = onCopyToEditor,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                modifier = Modifier.height(32.dp),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text("В конструктор", fontSize = 11.sp)
+                            }
+                        }
+                    }
                 }
             }
         } else {
@@ -1117,11 +1138,25 @@ private fun SlotCard(
                     )
                 }
             }
-            FilterChip(
-                selected = isSelected,
-                onClick = onClick,
-                label = { Text(if (isSelected) "Выбран" else "Выбрать") }
-            )
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                FilterChip(
+                    selected = isSelected,
+                    onClick = onClick,
+                    label = { Text(if (isSelected) "Выбран" else "Выбрать") }
+                )
+                if (onCopyToEditor != null) {
+                    TextButton(
+                        onClick = onCopyToEditor,
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                        modifier = Modifier.height(28.dp)
+                    ) {
+                        Text("В конструктор", fontSize = 11.sp)
+                    }
+                }
+            }
         }
         }
     }

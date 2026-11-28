@@ -506,8 +506,21 @@ class FujiXm5CameraSession(val transport: PtpTransport) {
                 throw IllegalStateException("Ошибка GetDeviceInfo: ${PtpConstants.describeResponse(infoRes.responseCode)}")
             }
             val parsed = parseDeviceInfoPayload(infoRes.data)
-            val modeRaw = readU16Internal(PtpConstants.PROP_USB_MODE)
-            val usbMode = FujiUsbMode.fromRaw(modeRaw)
+            var modeRaw = readU16Internal(PtpConstants.PROP_USB_MODE)
+            if (modeRaw == null) {
+                kotlinx.coroutines.delay(60)
+                modeRaw = readU16Internal(PtpConstants.PROP_USB_MODE)
+            }
+            val usbMode = if (modeRaw != null) {
+                FujiUsbMode.fromRaw(modeRaw)
+            } else {
+                // Probe 0xD18C before assuming CARD_READER so transient 0xD170 nulls don't block connection
+                if (readU16Internal(BankProp.SELECTOR.code) != null) {
+                    FujiUsbMode.RAW_CONV_BACKUP_RESTORE
+                } else {
+                    FujiUsbMode.CARD_READER
+                }
+            }
             val slots = if (usbMode.canWriteSlots) probeSlotCountInternal() else 4
             FujiDeviceInfo(
                 manufacturer = parsed.first.ifBlank { "FUJIFILM" },
@@ -635,11 +648,18 @@ class FujiXm5CameraSession(val transport: PtpTransport) {
         runCatching {
             require(slotNumber in 1..4) { "Недопустимый номер слота: C$slotNumber (допустимы C1–C4)" }
 
-            val usbMode = FujiUsbMode.fromRaw(readU16Internal(PtpConstants.PROP_USB_MODE))
-            if (!usbMode.canWriteSlots) {
-                throw IllegalStateException(
-                    "Запись невозможна в режиме ${usbMode.label}. Переключите камеру в USB RAW CONV./BACKUP RESTORE."
-                )
+            var modeRaw = readU16Internal(PtpConstants.PROP_USB_MODE)
+            if (modeRaw == null) {
+                kotlinx.coroutines.delay(60)
+                modeRaw = readU16Internal(PtpConstants.PROP_USB_MODE)
+            }
+            if (modeRaw != null) {
+                val usbMode = FujiUsbMode.fromRaw(modeRaw)
+                if (!usbMode.canWriteSlots) {
+                    throw IllegalStateException(
+                        "Запись невозможна в режиме ${usbMode.label}. Переключите камеру в USB RAW CONV./BACKUP RESTORE."
+                    )
+                }
             }
 
             val savedSelector = readU16Internal(BankProp.SELECTOR.code)

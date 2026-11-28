@@ -110,16 +110,19 @@ class AndroidUsbPtpTransport(
             sessionOpened = true
             return@withContext true
         }
+        // Recover from stale PTP session or transient USB pipe stall without requiring phone reboot
         if (res.responseCode == PtpConstants.RESP_SESSION_ALREADY_OPEN) {
-            // Stale PTP session recovery (verified in FilmKit & zgrimz 01-transport)
             runCatching { sendCommandInternal(PtpConstants.OP_CLOSE_SESSION, emptyList(), null) }
-            resetUsbConnectionInternal()
-            if (!ensureUsbOpen()) return@withContext false
-            val retry = sendCommandInternal(PtpConstants.OP_OPEN_SESSION, listOf(1), null)
-            sessionOpened = retry.isOk
-            return@withContext sessionOpened
+            kotlinx.coroutines.delay(100)
+        } else {
+            kotlinx.coroutines.delay(150)
         }
-        false
+        resetUsbConnectionInternal()
+        kotlinx.coroutines.delay(120)
+        if (!ensureUsbOpen()) return@withContext false
+        val retry = sendCommandInternal(PtpConstants.OP_OPEN_SESSION, listOf(1), null)
+        sessionOpened = retry.isOk
+        sessionOpened
     }
 
     override suspend fun closeSession() = withContext(Dispatchers.IO) {

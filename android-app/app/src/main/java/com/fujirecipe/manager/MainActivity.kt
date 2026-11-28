@@ -693,6 +693,22 @@ fun FujiRecipeManagerApp(
                                 isTransferring = false
                             }
                         },
+                        onCopySlotToEditor = { slotState ->
+                            val slotTitle = slotState.customName.ifBlank { "Слот C${slotState.slotNumber}" }
+                            editorRecipe = Recipe(
+                                id = "user-cam-c${slotState.slotNumber}-${System.currentTimeMillis().toString(36)}",
+                                name = slotTitle,
+                                description = "Скопировано из слота C${slotState.slotNumber} камеры Fujifilm",
+                                category = "universal",
+                                simulation = slotState.simulation.name,
+                                settings = slotState.settings,
+                                preview = "assets/recipe-previews/universal-01.jpg",
+                                isUserCreated = true
+                            )
+                            editorVersionHistory = emptyList()
+                            currentTab = MainTab.EDITOR
+                            Toast.makeText(context, "Рецепт из C${slotState.slotNumber} открыт в Конструкторе", Toast.LENGTH_SHORT).show()
+                        },
                         onDismissReport = {
                             lastWriteReport = null
                             transferError = null
