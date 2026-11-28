@@ -37,12 +37,15 @@ object PtpConstants {
     const val CONTAINER_EVENT = 0x0004
     const val HEADER_SIZE = 12
 
-    // Standard PTP operation codes used ONLY for device info & C1-C4 slot properties
+    // Standard PTP operation codes used ONLY for device info, read-only object header probing, & C1-C4 slot properties
     const val OP_GET_DEVICE_INFO = 0x1001
     const val OP_OPEN_SESSION = 0x1002
     const val OP_CLOSE_SESSION = 0x1003
+    const val OP_GET_STORAGE_IDS = 0x1004
+    const val OP_GET_OBJECT_HANDLES = 0x1007
     const val OP_GET_DEVICE_PROP_VALUE = 0x1015
     const val OP_SET_DEVICE_PROP_VALUE = 0x1016
+    const val OP_GET_PARTIAL_OBJECT = 0x101B
 
     // PTP response codes
     const val RESP_OK = 0x2001
@@ -514,6 +517,45 @@ class FujiXm5CameraSession(val transport: PtpTransport) {
                 slotCount = slots
             )
         }
+    }
+
+    /**
+     * Read-only attempt to obtain shutter count over USB PTP storage if the camera exposes
+     * storage handles and partial object reads. Returns null in RAW CONV. mode if unsupported.
+     */
+    suspend fun queryShutterCountOverUsb(): Int? = operationMutex.withLock {
+        if (transport.isSimulated) return@withLock null
+        runCatching {
+            val storagesRes = transport.sendCommand(PtpConstants.OP_GET_STORAGE_IDS)
+            if (!storagesRes.isOk || storagesRes.data.size < 8) return@runCatching null
+            val storageCount = ByteBuffer.wrap(storagesRes.data, 0, 4).order(ByteOrder.LITTLE_ENDIAN).int
+            if (storageCount <= 0) return@runCatching null
+            val storageId = ByteBuffer.wrap(storagesRes.data, 4, 4).order(ByteOrder.LITTLE_ENDIAN).int
+
+            val handlesRes = transport.sendCommand(
+                PtpConstants.OP_GET_OBJECT_HANDLES,
+                listOf(storageId, 0, 0)
+            )
+            if (!handlesRes.isOk || handlesRes.data.size < 8) return@runCatching null
+            val handleCount = ByteBuffer.wrap(handlesRes.data, 0, 4).order(ByteOrder.LITTLE_ENDIAN).int
+            if (handleCount <= 0) return@runCatching null
+
+            val startIdx = maxOf(0, handleCount - 5)
+            for (i in (handleCount - 1) downTo startIdx) {
+                val byteOffset = 4 + i * 4
+                if (byteOffset + 4 > handlesRes.data.size) continue
+                val handle = ByteBuffer.wrap(handlesRes.data, byteOffset, 4).order(ByteOrder.LITTLE_ENDIAN).int
+                val partialRes = transport.sendCommand(
+                    PtpConstants.OP_GET_PARTIAL_OBJECT,
+                    listOf(handle, 0, 131072)
+                )
+                if (partialRes.isOk && partialRes.data.isNotEmpty()) {
+                    val parsed = FujiMakerNotesParser.parseImageCountFromBytes(partialRes.data)
+                    if (parsed != null && parsed > 0) return@runCatching parsed
+                }
+            }
+            null
+        }.getOrNull()
     }
 
     suspend fun readAllSlots(): Result<List<CameraSlotState>> = operationMutex.withLock {

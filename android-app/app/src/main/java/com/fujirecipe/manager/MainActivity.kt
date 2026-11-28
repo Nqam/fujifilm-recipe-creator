@@ -306,6 +306,50 @@ fun FujiRecipeManagerApp(
         editorVersionHistory = if (id != null) repository.getVersionHistory(id) else emptyList()
     }
 
+    val shutterFileLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val count = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)?.use { stream ->
+                            com.fujirecipe.manager.cameraprotocol.FujiMakerNotesParser
+                                .parseImageCountFromStream(stream)
+                        }
+                    }.getOrNull()
+                }
+                if (count != null && count > 0) {
+                    preferences.updateShutterCount(count, System.currentTimeMillis())
+                    Toast.makeText(context, "Количество снимков: $count", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(
+                        context,
+                        "Не найден параметр ImageCount (выберите оригинальный JPEG или RAF с камеры Fujifilm)",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(connectionState) {
+        val isRealCameraConnected = when (connectionState) {
+            is CameraConnectionState.ConnectedReady -> !connectionState.isSimulated
+            is CameraConnectionState.WrongUsbMode -> true
+            else -> false
+        }
+        if (isRealCameraConnected) {
+            val usbCount = cameraManager.queryShutterCountOverUsb()
+            val resolvedCount = usbCount ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                findLatestFujiImageCountFromMediaStore(context)
+            }
+            if (resolvedCount != null && resolvedCount > 0) {
+                preferences.updateShutterCount(resolvedCount, System.currentTimeMillis())
+            }
+        }
+    }
+
     Scaffold(
         topBar = {
             // Section 3.1: Main Screen Header with X-M5 indicator, library updates indicator, and quick jumps
@@ -516,6 +560,11 @@ fun FujiRecipeManagerApp(
                         useSimulatedXm5 = userPrefs.useSimulatedXm5WhenNoUsb,
                         detailedSlotsMode = userPrefs.detailedCameraSlotsPreview,
                         customPhotoUri = sessionCustomPhotoUri,
+                        shutterCount = userPrefs.lastShutterCount,
+                        shutterCountUpdatedAt = userPrefs.lastShutterCountUpdatedAt,
+                        onPickOriginalFileForShutterCount = {
+                            shutterFileLauncher.launch(arrayOf("image/jpeg", "application/octet-stream", "*/*"))
+                        },
                         isTransferring = isTransferring,
                         lastWriteReport = lastWriteReport,
                         transferErrorMessage = transferError,
@@ -1506,4 +1555,37 @@ private fun SettingsSectionRow(
             )
         }
     }
+}
+
+private fun findLatestFujiImageCountFromMediaStore(context: android.content.Context): Int? {
+    return runCatching {
+        val projection = arrayOf(
+            android.provider.MediaStore.Images.Media._ID,
+            android.provider.MediaStore.Images.Media.DISPLAY_NAME
+        )
+        val sortOrder = "${android.provider.MediaStore.Images.Media.DATE_MODIFIED} DESC"
+        context.contentResolver.query(
+            android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            projection,
+            null,
+            null,
+            sortOrder
+        )?.use { cursor ->
+            val idCol = cursor.getColumnIndexOrThrow(android.provider.MediaStore.Images.Media._ID)
+            var checked = 0
+            while (cursor.moveToNext() && checked < 15) {
+                checked++
+                val id = cursor.getLong(idCol)
+                val uri = android.content.ContentUris.withAppendedId(
+                    android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                    id
+                )
+                val count = context.contentResolver.openInputStream(uri)?.use { stream ->
+                    com.fujirecipe.manager.cameraprotocol.FujiMakerNotesParser.parseImageCountFromStream(stream)
+                }
+                if (count != null && count > 0) return@runCatching count
+            }
+        }
+        null
+    }.getOrNull()
 }

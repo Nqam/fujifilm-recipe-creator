@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -22,7 +23,9 @@ data class UserSettingsState(
     val allowNonZeroClarityOnTransfer: Boolean = true,
     val autoBackupSlotBeforeWrite: Boolean = true,
     val useSimulatedXm5WhenNoUsb: Boolean = false,
-    val detailedCameraSlotsPreview: Boolean = false
+    val detailedCameraSlotsPreview: Boolean = false,
+    val lastShutterCount: Int? = null,
+    val lastShutterCountUpdatedAt: Long = 0L
 )
 
 class AppPreferences(private val context: Context) {
@@ -38,6 +41,8 @@ class AppPreferences(private val context: Context) {
         val AUTO_BACKUP_SLOT = booleanPreferencesKey("auto_backup_slot")
         val SIMULATED_XM5 = booleanPreferencesKey("simulated_xm5")
         val DETAILED_CAMERA_SLOTS = booleanPreferencesKey("detailed_camera_slots")
+        val LAST_SHUTTER_COUNT = intPreferencesKey("last_shutter_count")
+        val LAST_SHUTTER_UPDATED_AT = longPreferencesKey("last_shutter_updated_at")
     }
 
     val settingsFlow: Flow<UserSettingsState> = context.dataStore.data.map { prefs ->
@@ -58,7 +63,9 @@ class AppPreferences(private val context: Context) {
             allowNonZeroClarityOnTransfer = prefs[Keys.ALLOW_CLARITY] ?: true,
             autoBackupSlotBeforeWrite = prefs[Keys.AUTO_BACKUP_SLOT] ?: true,
             useSimulatedXm5WhenNoUsb = prefs[Keys.SIMULATED_XM5] ?: false,
-            detailedCameraSlotsPreview = prefs[Keys.DETAILED_CAMERA_SLOTS] ?: false
+            detailedCameraSlotsPreview = prefs[Keys.DETAILED_CAMERA_SLOTS] ?: false,
+            lastShutterCount = prefs[Keys.LAST_SHUTTER_COUNT],
+            lastShutterCountUpdatedAt = prefs[Keys.LAST_SHUTTER_UPDATED_AT] ?: 0L
         )
     }
 
@@ -100,5 +107,12 @@ class AppPreferences(private val context: Context) {
 
     suspend fun setDetailedCameraSlotsPreview(enabled: Boolean) {
         context.dataStore.edit { it[Keys.DETAILED_CAMERA_SLOTS] = enabled }
+    }
+
+    suspend fun updateShutterCount(count: Int, updatedAtMillis: Long) {
+        context.dataStore.edit {
+            it[Keys.LAST_SHUTTER_COUNT] = count
+            it[Keys.LAST_SHUTTER_UPDATED_AT] = updatedAtMillis
+        }
     }
 }

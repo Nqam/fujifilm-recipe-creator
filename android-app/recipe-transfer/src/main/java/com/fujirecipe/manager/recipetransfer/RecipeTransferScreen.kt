@@ -101,6 +101,9 @@ fun CameraTransferScreen(
     useSimulatedXm5: Boolean,
     detailedSlotsMode: Boolean = false,
     customPhotoUri: Uri? = null,
+    shutterCount: Int? = null,
+    shutterCountUpdatedAt: Long = 0L,
+    onPickOriginalFileForShutterCount: (() -> Unit)? = null,
     isTransferring: Boolean,
     lastWriteReport: SlotWriteReport?,
     transferErrorMessage: String?,
@@ -139,6 +142,9 @@ fun CameraTransferScreen(
             ConnectionStatusCard(
                 state = connectionState,
                 useSimulatedXm5 = useSimulatedXm5,
+                shutterCount = shutterCount,
+                shutterCountUpdatedAt = shutterCountUpdatedAt,
+                onPickOriginalFileForShutterCount = onPickOriginalFileForShutterCount,
                 onScanUsb = onScanUsb,
                 onRequestPermission = onRequestPermission,
                 onRefreshSlots = onRefreshSlots,
@@ -685,6 +691,9 @@ fun CameraTransferScreen(
 private fun ConnectionStatusCard(
     state: CameraConnectionState,
     useSimulatedXm5: Boolean,
+    shutterCount: Int? = null,
+    shutterCountUpdatedAt: Long = 0L,
+    onPickOriginalFileForShutterCount: (() -> Unit)? = null,
     onScanUsb: () -> Unit,
     onRequestPermission: () -> Unit,
     onRefreshSlots: () -> Unit,
@@ -837,6 +846,51 @@ private fun ConnectionStatusCard(
                         Icon(Icons.Default.Usb, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text("Найти камеру по USB Type-C")
+                    }
+                }
+            }
+
+            Divider()
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Количество снимков",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    if (shutterCount != null && shutterCountUpdatedAt > 0L) {
+                        val formattedTime = remember(shutterCountUpdatedAt) {
+                            SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault())
+                                .format(Date(shutterCountUpdatedAt))
+                        }
+                        Text(
+                            text = "Обновлено: $formattedTime",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = shutterCount?.toString() ?: "Нет данных",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = if (shutterCount != null) FontFamily.Monospace else FontFamily.Default,
+                        color = if (shutterCount != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (onPickOriginalFileForShutterCount != null) {
+                        TextButton(
+                            onClick = onPickOriginalFileForShutterCount
+                        ) {
+                            Text("Из JPEG/RAF", fontSize = 11.sp)
+                        }
                     }
                 }
             }

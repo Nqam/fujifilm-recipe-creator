@@ -416,6 +416,11 @@ class CameraConnectionManager(
         }
     }
 
+    suspend fun queryShutterCountOverUsb(): Int? {
+        val session = activeSession ?: return null
+        return session.queryShutterCountOverUsb()
+    }
+
     suspend fun transferRecipeToSlot(
         slotNumber: Int,
         recipe: Recipe,
