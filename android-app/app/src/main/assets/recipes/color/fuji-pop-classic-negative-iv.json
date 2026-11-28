@@ -12,7 +12,7 @@
                  "street"
              ],
     "author":  "Ritchie Roesch",
-    "version":  7,
+    "version":  8,
     "simulation":  "PRO_NEG_HI",
     "settings":  {
                      "dynamic_range":  "DR400",

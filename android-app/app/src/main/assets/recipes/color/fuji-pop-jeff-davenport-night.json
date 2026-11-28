@@ -12,7 +12,7 @@
                  "urban"
              ],
     "author":  "Ritchie Roesch",
-    "version":  6,
+    "version":  7,
     "simulation":  "PRO_NEG_HI",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/night-01.jpg",
+    "preview":  "assets/recipe-previews/night-02.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-28"
 }

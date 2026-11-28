@@ -11,7 +11,7 @@
                  "nostalgic-neg"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  3,
+    "version":  4,
     "simulation":  "NOSTALGIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -32,7 +32,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/travel-03.jpg",
+    "preview":  "assets/recipe-previews/travel-07.jpg",
     "created_at":  "2026-11-28",
     "updated_at":  "2026-11-28"
 }

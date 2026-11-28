@@ -11,7 +11,7 @@
                  "reala-ace"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  4,
+    "version":  5,
     "simulation":  "REALA_ACE",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -32,7 +32,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/street-04.jpg",
+    "preview":  "assets/recipe-previews/street-08.jpg",
     "created_at":  "2026-11-28",
     "updated_at":  "2026-11-28"
 }

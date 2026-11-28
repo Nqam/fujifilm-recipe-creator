@@ -11,7 +11,7 @@
                  "nostalgic-neg"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  4,
+    "version":  5,
     "simulation":  "NOSTALGIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -32,7 +32,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/sunset-03.jpg",
+    "preview":  "assets/recipe-previews/sunsets-sunrises-03.jpg",
     "created_at":  "2026-11-28",
     "updated_at":  "2026-11-28"
 }

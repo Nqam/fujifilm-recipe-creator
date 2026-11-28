@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Patrick La Roque",
-    "version":  7,
+    "version":  8,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "AUTO",

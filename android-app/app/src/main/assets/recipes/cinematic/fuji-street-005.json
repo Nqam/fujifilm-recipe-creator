@@ -12,7 +12,7 @@
                  "tokyo"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  5,
+    "version":  6,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR200",

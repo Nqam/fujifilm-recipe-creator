@@ -140,131 +140,74 @@ enum class TestSceneType(
     CITY_ARCHITECTURE(
         "city-architecture",
         "Город и архитектура",
-        "assets/recipe-previews/city-01.jpg",
-        listOf(
-            "assets/recipe-previews/city-01.jpg",
-            "assets/recipe-previews/city-02.jpg",
-            "assets/recipe-previews/city-03.jpg"
-        )
+        "assets/recipe-previews/city-architecture-01.jpg",
+        (1..10).map { "assets/recipe-previews/city-architecture-%02d.jpg".format(it) }
     ),
     NATURE_LANDSCAPE(
         "nature-landscape",
         "Природа и пейзажи",
-        "assets/recipe-previews/landscape-05.jpg",
-        listOf(
-            "assets/recipe-previews/landscape-05.jpg",
-            "assets/recipe-previews/landscape-06.jpg",
-            "assets/recipe-previews/preset-05.jpg",
-            "assets/recipe-previews/nature-05.jpg",
-            "assets/recipe-previews/preset-31.jpg"
-        )
+        "assets/recipe-previews/nature-landscape-01.jpg",
+        (1..10).map { "assets/recipe-previews/nature-landscape-%02d.jpg".format(it) }
     ),
     PORTRAIT(
         "portrait",
         "Портреты",
-        "assets/recipe-previews/portrait-02.jpg",
-        listOf(
-            "assets/recipe-previews/portrait-01.jpg",
-            "assets/recipe-previews/portrait-02.jpg",
-            "assets/recipe-previews/portrait-03.jpg",
-            "assets/recipe-previews/portrait-04.jpg"
-        )
+        "assets/recipe-previews/portrait-01.jpg",
+        (1..12).map { "assets/recipe-previews/portrait-%02d.jpg".format(it) }
     ),
     STREET(
         "street",
         "Уличная фотография",
         "assets/recipe-previews/street-01.jpg",
-        listOf(
-            "assets/recipe-previews/street-01.jpg",
-            "assets/recipe-previews/street-02.jpg",
-            "assets/recipe-previews/street-03.jpg",
-            "assets/recipe-previews/street-04.jpg"
-        )
+        (1..11).map { "assets/recipe-previews/street-%02d.jpg".format(it) }
     ),
     TRAVEL(
         "travel",
         "Путешествия",
         "assets/recipe-previews/travel-01.jpg",
-        listOf(
-            "assets/recipe-previews/travel-01.jpg",
-            "assets/recipe-previews/travel-02.jpg",
-            "assets/recipe-previews/travel-03.jpg",
-            "assets/recipe-previews/travel-04.jpg"
-        )
+        (1..10).map { "assets/recipe-previews/travel-%02d.jpg".format(it) }
     ),
     FOOD_DRINKS(
         "food-drinks",
         "Еда и напитки",
-        "assets/recipe-previews/food-01.jpg",
-        listOf(
-            "assets/recipe-previews/food-01.jpg",
-            "assets/recipe-previews/food-02.jpg",
-            "assets/recipe-previews/food-03.jpg"
-        )
+        "assets/recipe-previews/food-drinks-01.jpg",
+        (1..12).map { "assets/recipe-previews/food-drinks-%02d.jpg".format(it) }
     ),
     SUNSETS_SUNRISES(
         "sunsets-sunrises",
         "Закаты и рассветы",
-        "assets/recipe-previews/sunset-01.jpg",
-        listOf(
-            "assets/recipe-previews/sunset-01.jpg",
-            "assets/recipe-previews/sunset-02.jpg",
-            "assets/recipe-previews/sunset-03.jpg",
-            "assets/recipe-previews/sunset-04.jpg"
-        )
+        "assets/recipe-previews/sunsets-sunrises-01.jpg",
+        (1..11).map { "assets/recipe-previews/sunsets-sunrises-%02d.jpg".format(it) }
     ),
     NIGHT(
         "night",
         "Ночная фотография",
         "assets/recipe-previews/night-01.jpg",
-        listOf(
-            "assets/recipe-previews/night-01.jpg",
-            "assets/recipe-previews/night-02.jpg",
-            "assets/recipe-previews/night-03.jpg",
-            "assets/recipe-previews/cinestill-cool.jpg"
-        )
+        (1..10).map { "assets/recipe-previews/night-%02d.jpg".format(it) }
     ),
     INTERIORS(
         "interiors",
         "Интерьеры",
-        "assets/recipe-previews/interior-01.jpg",
-        listOf(
-            "assets/recipe-previews/interior-01.jpg",
-            "assets/recipe-previews/interior-02.jpg",
-            "assets/recipe-previews/interior-03.jpg"
-        )
+        "assets/recipe-previews/interiors-01.jpg",
+        (1..11).map { "assets/recipe-previews/interiors-%02d.jpg".format(it) }
     ),
     TRANSPORT_TECH(
         "transport-tech",
         "Транспорт и техника",
-        "assets/recipe-previews/transport-01.jpg",
-        listOf(
-            "assets/recipe-previews/transport-01.jpg",
-            "assets/recipe-previews/transport-02.jpg",
-            "assets/recipe-previews/transport-03.jpg"
-        )
+        "assets/recipe-previews/transport-tech-01.jpg",
+        (1..11).map { "assets/recipe-previews/transport-tech-%02d.jpg".format(it) }
     ),
     BLACK_AND_WHITE(
         "black-and-white",
         "Чёрно-белая",
-        "assets/recipe-previews/bw-01.jpg",
-        listOf(
-            "assets/recipe-previews/bw-01.jpg",
-            "assets/recipe-previews/bw-02.jpg",
-            "assets/recipe-previews/bw-03.jpg",
-            "assets/recipe-previews/ilford-acros-bw.jpg"
-        )
+        "assets/recipe-previews/black-and-white-01.jpg",
+        (1..10).map { "assets/recipe-previews/black-and-white-%02d.jpg".format(it) }
     ),
     UNIVERSAL(
         "universal",
         "Универсальные",
-        "assets/recipe-previews/univ-01.jpg",
-        listOf(
-            "assets/recipe-previews/univ-01.jpg",
-            "assets/recipe-previews/univ-02.jpg",
-            "assets/recipe-previews/univ-03.jpg",
-            "assets/recipe-previews/univ-04.jpg"
-        )
+        "assets/recipe-previews/universal-01.jpg",
+        (1..11).map { "assets/recipe-previews/universal-%02d.jpg".format(it) }
     )
 }
 
