@@ -1,17 +1,37 @@
 <div align="center">
 
 # 🎞️ Fujifilm Recipe Creator
-### Android-приложение для создания, хранения и прямой записи Film Simulation Recipes на камеру **Fujifilm X-M5**
+### Веб-приложение (GitHub Pages) и Android-приложение для создания, хранения и прямой записи Film Simulation Recipes на камеру **Fujifilm X-M5**
 
-[![Download Latest APK](https://img.shields.io/badge/Скачать_APK-v1.0.0_(Latest)-E59849?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Nqam/fujifilm-recipe-creator/raw/main/releases/FujiRecipeManager-latest.apk)
-[![GitHub Release](https://img.shields.io/badge/GitHub_Releases-v1.0.0-2B6348?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Nqam/fujifilm-recipe-creator/releases/latest)
+[![Open Web App](https://img.shields.io/badge/Открыть_Веб--версию-GitHub_Pages-E25822?style=for-the-badge&logo=googlechrome&logoColor=white)](https://nqam.github.io/fujifilm-recipe-creator/)
+[![Download Latest APK](https://img.shields.io/badge/Скачать_APK-v1.3.16_(Latest)-E59849?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Nqam/fujifilm-recipe-creator/releases/latest/download/FujiRecipeManager-latest.apk)
+[![GitHub Release](https://img.shields.io/badge/GitHub_Releases-v1.3.16-2B6348?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Nqam/fujifilm-recipe-creator/releases/latest)
 
-[![Target Device](https://img.shields.io/badge/Смартфон-Samsung_Galaxy_S26_Ultra-181A1E?style=flat-square&logo=samsung)](https://github.com/Nqam/fujifilm-recipe-creator)
+[![Target Device](https://img.shields.io/badge/Смартфон-Android-181A1E?style=flat-square&logo=android)](https://github.com/Nqam/fujifilm-recipe-creator)
 [![Target Camera](https://img.shields.io/badge/Камера-Fujifilm_X--M5_(fw_1.30)-181A1E?style=flat-square)](https://github.com/Nqam/fujifilm-recipe-creator)
 [![Protocol](https://img.shields.io/badge/USB_Type--C-PTP_0xD18C..0xD1A4-E59849?style=flat-square)](documentation/FUJIFILM_XM5_PTP_PROTOCOL.md)
 [![Stack](https://img.shields.io/badge/Kotlin_2.0-Jetpack_Compose_•_OpenGL_ES_2.0-7F52FF?style=flat-square&logo=kotlin)](documentation/ARCHITECTURE.md)
 
 </div>
+
+---
+
+## 🌐 Веб-версия (iPhone, Android, ПК)
+
+👉 **[Открыть веб-приложение: https://nqam.github.io/fujifilm-recipe-creator/](https://nqam.github.io/fujifilm-recipe-creator/)**
+
+* Работает на **iPhone (Safari / PWA «На экран Домой»)**, **Android** и **ПК** (переключатель режима **«ПК / Моб.»** в верхней панели).
+* Содержит библиотеку рецептов с WebGL-превью «До / После», конструктор рецептов, импорт/экспорт **QR-кодами** и подключение камеры к ПК по USB.
+
+### 💻 Как подключить камеру к ПК (в веб-версии)
+
+1. На камере **Fujifilm X-M5** установите:  
+   **`MENU/OK` → `Network/USB Setting` → `CONNECTION MODE` → `USB RAW CONV./BACKUP RESTORE`**.
+2. Подключите камеру к ПК кабелем **USB Type-C (Data)** и включите её.
+3. Выберите способ в зависимости от системы:
+   * **Windows (без установки драйверов):** на вкладке **«Камера»** нажмите **«Скачать FujiBridge для Windows»** (`FujiBridge.cmd`), запустите скачанный файл (оставьте окно открытым на время работы) и нажмите **«Подключить через FujiBridge»**.
+   * **macOS / Linux / Android (Chrome, Edge):** закройте *Фото / Захват изображений / Fujifilm X RAW Studio* и нажмите **«Подключить Fujifilm по USB»** (WebUSB).
+   * **iPhone (Safari):** iOS не поддерживает WebUSB, поэтому созданные на iPhone рецепты удобно передавать на ПК через **QR-код** («Мои рецепты → QR-код») и записывать в камеру с ПК.
 
 ---
 
@@ -45,7 +65,7 @@
 2. **🎛️ Конструктор собственных рецептов (`:recipe-editor`)**
    * Все 14 групп параметров **Fujifilm X-M5** со сверкой допустимых диапазонов:
      * *Film Simulation* (20 режимов), *Dynamic Range* (`AUTO`, `DR100`, `DR200`, `DR400`), *D-Range Priority*, *White Balance* + *Kelvin* (`2500K–10000K`, шаг `10K`), *WB Shift Red / Blue* (`-9..+9`), *Highlight Tone* и *Shadow Tone* (`-2.0..+4.0`, шаг `0.5`), *Color* (`-4..+4`), *Sharpness* (`-4..+4`), *High ISO NR* (`-4..+4`), *Clarity* (`-5..+5`), *Grain Effect* (*Roughness + Size*), *Color Chrome Effect*, *Color Chrome FX Blue*, *Monochromatic Color (WC / MG)*.
-   * Крупные ползунки для управления одной рукой на **Samsung Galaxy S26 Ultra**, кнопки `+` / `−`, сброс отдельных параметров, стек отмены (`Undo`), сравнение изменённых параметров с исходными, история версий, импорт и экспорт JSON.
+   * Крупные ползунки для удобного управления одной рукой на **Android-смартфоне**, кнопки `+` / `−`, сброс отдельных параметров, стек отмены (`Undo`), сравнение изменённых параметров с исходными, история версий, импорт и экспорт JSON и QR-кодов.
 3. **🖥️ GPU-предпросмотр в реальном времени (`:recipe-preview`)**
    * Аппаратный шейдер **OpenGL ES 2.0** (`GLSurfaceView`), эмулирующий профиль плёнки, баланс белого, сдвиги WB, тональную кривую, Color Chrome и зерно.
    * 5 встроенных тестовых сцен (*Портрет, Пейзаж, Улица, Город, Природа*), режим **«До / После»**, сравнение двух рецептов бок о бок и полноэкранный режим.
@@ -76,7 +96,7 @@
 2. В том же разделе установите:  
    **`USB POWER SUPPLY/COMM SETTING` → `AUTO`**.
 3. Установите верхний физический диск **Film Simulation** на камере в положение **`C`** (чтобы камера использовала симуляцию плёнки из выбранного слота C1–C4).
-4. Подключите камеру к **Samsung Galaxy S26 Ultra** кабелем **USB Type-C (Data)**, включите камеру и подтвердите доступ к USB-устройству в приложении.
+4. Подключите камеру к **Android-смартфону** кабелем **USB Type-C (Data)**, включите камеру и подтвердите доступ к USB-устройству в приложении.
 
 ---
 
