@@ -136,7 +136,8 @@ fun RecipeLibraryScreen(
     onRestoreDeletedRecipe: ((Recipe) -> Unit)? = null,
     onPermanentlyDeleteRecipe: ((Recipe) -> Unit)? = null,
     onExportJson: ((Recipe) -> Unit)? = null,
-    onImportJsonClick: (() -> Unit)? = null
+    onImportJsonClick: (() -> Unit)? = null,
+    onImportQrRecipe: ((Recipe) -> Unit)? = null
 ) {
 
     var recipePendingDelete by remember { mutableStateOf<Recipe?>(null) }
@@ -649,8 +650,12 @@ fun RecipeLibraryScreen(
     if (showQrImportDialog) {
         QrImportDialog(
             onImport = { imported ->
-                onDuplicateRecipe(imported)
-                Toast.makeText(listContext, "Рецепт «${imported.name}» импортирован из QR", Toast.LENGTH_SHORT).show()
+                if (onImportQrRecipe != null) {
+                    onImportQrRecipe(imported)
+                } else {
+                    onDuplicateRecipe(imported)
+                    Toast.makeText(listContext, "Рецепт «${imported.name}» импортирован из QR", Toast.LENGTH_SHORT).show()
+                }
             },
             onDismiss = { showQrImportDialog = false }
         )

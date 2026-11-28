@@ -550,6 +550,12 @@ fun FujiRecipeManagerApp(
                         onImportJsonClick = {
                             importJsonInput = ""
                             showImportJsonDialog = true
+                        },
+                        onImportQrRecipe = { recipe ->
+                            scope.launch {
+                                val saved = repository.saveUserRecipe(recipe, "Импорт из QR")
+                                Toast.makeText(context, "Рецепт «${saved.name}» импортирован из QR", Toast.LENGTH_SHORT).show()
+                            }
                         }
                     )
                 }

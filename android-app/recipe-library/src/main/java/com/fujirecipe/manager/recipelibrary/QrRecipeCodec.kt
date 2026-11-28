@@ -86,10 +86,10 @@ object QrRecipeCodec {
         }
         val compact = buildJsonObject {
             put("v", 1)
-            put("n", recipe.name)
+            put("n", recipe.name.take(60))
             put("c", recipe.category)
             put("s", recipe.simulation)
-            put("d", recipe.description)
+            put("d", recipe.description.take(180))
             put("p", settingsObj)
         }
         val b64 = Base64.encodeToString(
@@ -188,6 +188,7 @@ object QrRecipeCodec {
             category = cat,
             simulation = sim,
             settings = settings,
+            preview = "assets/recipe-previews/$cat-01.jpg",
             isUserCreated = true
         )
     }
