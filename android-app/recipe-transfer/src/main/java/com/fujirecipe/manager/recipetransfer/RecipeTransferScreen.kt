@@ -872,6 +872,12 @@ private fun ConnectionStatusCard(
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    } else if (state is CameraConnectionState.ConnectedReady && !state.isSimulated) {
+                        Text(
+                            text = "В режиме RAW CONV. камера не отдаёт файлы по USB — выберите JPEG/RAF",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
                 Row(

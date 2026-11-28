@@ -43,6 +43,8 @@ object PtpConstants {
     const val OP_CLOSE_SESSION = 0x1003
     const val OP_GET_STORAGE_IDS = 0x1004
     const val OP_GET_OBJECT_HANDLES = 0x1007
+    const val OP_GET_OBJECT_INFO = 0x1008
+    const val OP_GET_OBJECT = 0x1009
     const val OP_GET_DEVICE_PROP_VALUE = 0x1015
     const val OP_SET_DEVICE_PROP_VALUE = 0x1016
     const val OP_GET_PARTIAL_OBJECT = 0x101B
@@ -526,32 +528,58 @@ class FujiXm5CameraSession(val transport: PtpTransport) {
     suspend fun queryShutterCountOverUsb(): Int? = operationMutex.withLock {
         if (transport.isSimulated) return@withLock null
         runCatching {
+            val storageIds = mutableListOf<Int>()
             val storagesRes = transport.sendCommand(PtpConstants.OP_GET_STORAGE_IDS)
-            if (!storagesRes.isOk || storagesRes.data.size < 8) return@runCatching null
-            val storageCount = ByteBuffer.wrap(storagesRes.data, 0, 4).order(ByteOrder.LITTLE_ENDIAN).int
-            if (storageCount <= 0) return@runCatching null
-            val storageId = ByteBuffer.wrap(storagesRes.data, 4, 4).order(ByteOrder.LITTLE_ENDIAN).int
+            if (storagesRes.isOk && storagesRes.data.size >= 8) {
+                val storageCount = ByteBuffer.wrap(storagesRes.data, 0, 4).order(ByteOrder.LITTLE_ENDIAN).int
+                for (s in 0 until minOf(storageCount, 4)) {
+                    val off = 4 + s * 4
+                    if (off + 4 <= storagesRes.data.size) {
+                        storageIds.add(ByteBuffer.wrap(storagesRes.data, off, 4).order(ByteOrder.LITTLE_ENDIAN).int)
+                    }
+                }
+            }
+            // Fallback: query all-storages handle 0xFFFFFFFF directly even if GetStorageIDs failed
+            if (storageIds.isEmpty()) {
+                storageIds.add(-1)
+            }
 
-            val handlesRes = transport.sendCommand(
-                PtpConstants.OP_GET_OBJECT_HANDLES,
-                listOf(storageId, 0, 0)
-            )
-            if (!handlesRes.isOk || handlesRes.data.size < 8) return@runCatching null
-            val handleCount = ByteBuffer.wrap(handlesRes.data, 0, 4).order(ByteOrder.LITTLE_ENDIAN).int
-            if (handleCount <= 0) return@runCatching null
-
-            val startIdx = maxOf(0, handleCount - 5)
-            for (i in (handleCount - 1) downTo startIdx) {
-                val byteOffset = 4 + i * 4
-                if (byteOffset + 4 > handlesRes.data.size) continue
-                val handle = ByteBuffer.wrap(handlesRes.data, byteOffset, 4).order(ByteOrder.LITTLE_ENDIAN).int
-                val partialRes = transport.sendCommand(
-                    PtpConstants.OP_GET_PARTIAL_OBJECT,
-                    listOf(handle, 0, 131072)
+            for (storageId in storageIds) {
+                val handlesRes = transport.sendCommand(
+                    PtpConstants.OP_GET_OBJECT_HANDLES,
+                    listOf(storageId, 0, 0)
                 )
-                if (partialRes.isOk && partialRes.data.isNotEmpty()) {
-                    val parsed = FujiMakerNotesParser.parseImageCountFromBytes(partialRes.data)
-                    if (parsed != null && parsed > 0) return@runCatching parsed
+                if (!handlesRes.isOk || handlesRes.data.size < 8) continue
+                val handleCount = ByteBuffer.wrap(handlesRes.data, 0, 4).order(ByteOrder.LITTLE_ENDIAN).int
+                if (handleCount <= 0) continue
+
+                val startIdx = maxOf(0, handleCount - 5)
+                for (i in (handleCount - 1) downTo startIdx) {
+                    val byteOffset = 4 + i * 4
+                    if (byteOffset + 4 > handlesRes.data.size) continue
+                    val handle = ByteBuffer.wrap(handlesRes.data, byteOffset, 4).order(ByteOrder.LITTLE_ENDIAN).int
+
+                    val partialRes = transport.sendCommand(
+                        PtpConstants.OP_GET_PARTIAL_OBJECT,
+                        listOf(handle, 0, 131072)
+                    )
+                    if (partialRes.isOk && partialRes.data.isNotEmpty()) {
+                        val parsed = FujiMakerNotesParser.parseImageCountFromBytes(partialRes.data)
+                        if (parsed != null && parsed > 0) return@runCatching parsed
+                    }
+
+                    // Fallback to GetObject if GetPartialObject is unsupported and object <= 25 MB
+                    val objInfoRes = transport.sendCommand(PtpConstants.OP_GET_OBJECT_INFO, listOf(handle))
+                    val compressedSize = if (objInfoRes.isOk && objInfoRes.data.size >= 12) {
+                        ByteBuffer.wrap(objInfoRes.data, 8, 4).order(ByteOrder.LITTLE_ENDIAN).int.toLong() and 0xFFFFFFFFL
+                    } else 0L
+                    if (compressedSize in 1024L..(25L * 1024L * 1024L)) {
+                        val fullObjRes = transport.sendCommand(PtpConstants.OP_GET_OBJECT, listOf(handle))
+                        if (fullObjRes.isOk && fullObjRes.data.isNotEmpty()) {
+                            val parsed = FujiMakerNotesParser.parseImageCountFromBytes(fullObjRes.data)
+                            if (parsed != null && parsed > 0) return@runCatching parsed
+                        }
+                    }
                 }
             }
             null

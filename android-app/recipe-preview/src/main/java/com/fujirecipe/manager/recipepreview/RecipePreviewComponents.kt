@@ -1039,7 +1039,14 @@ fun InteractiveRecipePreviewPanel(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    var selectedScene by remember { mutableStateOf(TestSceneType.STREET) }
+    var selectedScene by remember { mutableStateOf<TestSceneType?>(null) }
+    val mixedLibraryAssets = remember {
+        TestSceneType.entries
+            .mapNotNull { it.galleryAssets.shuffled().firstOrNull() }
+            .plus(TestSceneType.entries.flatMap { it.galleryAssets }.shuffled())
+            .distinct()
+            .take(12)
+    }
     var localCustomPhotoUri by remember { mutableStateOf<Uri?>(null) }
     val effectiveCustomUri = customPhotoUri ?: localCustomPhotoUri
     var useCustomPhoto by remember(effectiveCustomUri) { mutableStateOf(effectiveCustomUri != null) }
@@ -1081,14 +1088,17 @@ fun InteractiveRecipePreviewPanel(
         }
     }
 
-    val sceneAssets = selectedScene.galleryAssets
+    val sceneAssets = remember(selectedScene, mixedLibraryAssets) {
+        (selectedScene?.galleryAssets ?: mixedLibraryAssets).distinct()
+    }
     val scenePagerState = rememberPagerState(pageCount = { sceneAssets.size })
     LaunchedEffect(selectedScene) {
         scenePagerState.scrollToPage(0)
     }
+    val fallbackScene = selectedScene ?: TestSceneType.UNIVERSAL
     val currentSceneAsset = sceneAssets[scenePagerState.currentPage.coerceIn(0, sceneAssets.lastIndex)]
-    val sceneBitmap = remember(currentSceneAsset) {
-        PreviewBitmapLoader.loadBitmap(context, currentSceneAsset, selectedScene)
+    val sceneBitmap = remember(currentSceneAsset, fallbackScene) {
+        PreviewBitmapLoader.loadBitmap(context, currentSceneAsset, fallbackScene)
     }
     val activeBitmap = if (useCustomPhoto && customPhotoBitmap != null) customPhotoBitmap!! else sceneBitmap
 
@@ -1117,8 +1127,8 @@ fun InteractiveRecipePreviewPanel(
                             modifier = Modifier.fillMaxSize()
                         ) { page ->
                             val pageAsset = sceneAssets[page]
-                            val pageBmp = remember(pageAsset) {
-                                PreviewBitmapLoader.loadBitmap(context, pageAsset, selectedScene)
+                            val pageBmp = remember(pageAsset, fallbackScene) {
+                                PreviewBitmapLoader.loadBitmap(context, pageAsset, fallbackScene)
                             }
                             FujiGlShaderView(
                                 bitmap = pageBmp,
@@ -1303,6 +1313,16 @@ fun InteractiveRecipePreviewPanel(
                             )
                         },
                         label = { Text(if (customPhotoBitmap != null) "Другое фото" else "Из галереи", fontSize = 11.sp) }
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = !useCustomPhoto && selectedScene == null,
+                        onClick = {
+                            useCustomPhoto = false
+                            selectedScene = null
+                        },
+                        label = { Text("Случайно", fontSize = 11.sp) }
                     )
                 }
                 items(TestSceneType.entries) { scene ->
@@ -1539,7 +1559,7 @@ private fun FullscreenPreviewViewport(
     splitMode: Boolean,
     scenePagerState: androidx.compose.foundation.pager.PagerState,
     sceneAssets: List<String>,
-    selectedScene: TestSceneType,
+    selectedScene: TestSceneType?,
     activeBitmap: Bitmap,
     simulation: FilmSimulation,
     settings: RecipeSettings,
@@ -1548,6 +1568,7 @@ private fun FullscreenPreviewViewport(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val fallbackScene = selectedScene ?: TestSceneType.UNIVERSAL
     Box(modifier = modifier) {
         if (!useCustomPhoto && !splitMode) {
             HorizontalPager(
@@ -1555,8 +1576,8 @@ private fun FullscreenPreviewViewport(
                 modifier = Modifier.fillMaxSize()
             ) { page ->
                 val pageAsset = sceneAssets[page]
-                val pageBmp = remember(pageAsset) {
-                    PreviewBitmapLoader.loadBitmap(context, pageAsset, selectedScene)
+                val pageBmp = remember(pageAsset, fallbackScene) {
+                    PreviewBitmapLoader.loadBitmap(context, pageAsset, fallbackScene)
                 }
                 FujiGlShaderView(
                     bitmap = pageBmp,
@@ -1614,9 +1635,9 @@ private fun FullscreenPreviewViewport(
 @Composable
 private fun FullscreenActionButtons(
     showSidePanel: Boolean,
-    selectedScene: TestSceneType,
+    selectedScene: TestSceneType?,
     useCustomPhoto: Boolean,
-    onSelectScene: (TestSceneType) -> Unit,
+    onSelectScene: (TestSceneType?) -> Unit,
     onTogglePanel: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier
@@ -1653,7 +1674,7 @@ private fun FullscreenActionButtons(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (useCustomPhoto) "Своё фото" else selectedScene.titleRu,
+                        text = if (useCustomPhoto) "Своё фото" else (selectedScene?.titleRu ?: "Случайно"),
                         color = Color.White,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -1673,6 +1694,19 @@ private fun FullscreenActionButtons(
                 onDismissRequest = { showCategoryMenu = false },
                 properties = PopupProperties(focusable = false)
             ) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = "Случайно",
+                            fontWeight = if (!useCustomPhoto && selectedScene == null) FontWeight.Bold else FontWeight.Normal,
+                            color = if (!useCustomPhoto && selectedScene == null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                        )
+                    },
+                    onClick = {
+                        showCategoryMenu = false
+                        onSelectScene(null)
+                    }
+                )
                 TestSceneType.entries.forEach { scene ->
                     DropdownMenuItem(
                         text = {
