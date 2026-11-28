@@ -54,6 +54,21 @@ export const RECIPE_CATEGORIES: CategoryInfo[] = [
   { id: "black-and-white", titleRu: "Монохромная", previewAsset: "assets/recipe-previews/black-and-white-01.jpg" },
 ];
 
+export const PREVIEW_SCENE_CATEGORIES = RECIPE_CATEGORIES.filter(
+  (c) => c.id !== "black-and-white"
+);
+
+export const SCENE_PHOTO_COUNT = 15;
+
+export function getScenePhotoPath(categoryId: string, photoIndex: number): string {
+  const validCat = PREVIEW_SCENE_CATEGORIES.some((c) => c.id === categoryId)
+    ? categoryId
+    : "universal";
+  const clamped = Math.max(1, Math.min(SCENE_PHOTO_COUNT, photoIndex));
+  const num = String(clamped).padStart(2, "0");
+  return `assets/recipe-previews/${validCat}-${num}.jpg`;
+}
+
 export const DYNAMIC_RANGE_OPTIONS = [
   { id: "AUTO", label: "Авто", ptpWire: 0xffff },
   { id: "DR100", label: "DR100", ptpWire: 100 },

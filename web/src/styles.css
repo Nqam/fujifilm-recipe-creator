@@ -421,6 +421,24 @@ html, body {
   border: 1px solid var(--border);
 }
 
+.scene-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.photo-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px 5px;
+}
+
 .preview-toolbar {
   display: flex;
   gap: 8px;

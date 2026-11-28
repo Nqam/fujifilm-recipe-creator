@@ -1,19 +1,22 @@
 import React, { useEffect, useState } from "react";
-import { ImagePlus, QrCode, RotateCcw, Save, Usb } from "lucide-react";
+import { QrCode, RotateCcw, Save, Usb } from "lucide-react";
 import {
   COLOR_CHROME_OPTIONS,
   createNewRecipe,
   D_RANGE_PRIORITY_OPTIONS,
   DYNAMIC_RANGE_OPTIONS,
   FILM_SIMULATIONS,
+  getScenePhotoPath,
   getSimInfo,
   GRAIN_EFFECT_OPTIONS,
+  PREVIEW_SCENE_CATEGORIES,
   RECIPE_CATEGORIES,
   WHITE_BALANCE_MODES,
   type Recipe,
   type RecipeSettings,
 } from "../types/recipe";
 import { FujiShaderPreview } from "./FujiShaderPreview";
+import { ScenePhotoPicker } from "./ScenePhotoPicker";
 
 interface Props {
   recipe: Recipe;
@@ -33,14 +36,20 @@ export const RecipeEditorView: React.FC<Props> = ({
   onSendToCamera,
 }) => {
   const [customPhoto, setCustomPhoto] = useState<string | null>(null);
-  const [sceneAsset, setSceneAsset] = useState(
-    recipe.preview || "assets/recipe-previews/universal-01.jpg"
-  );
+  const initialCat = PREVIEW_SCENE_CATEGORIES.some((c) => c.id === recipe.category)
+    ? recipe.category
+    : "universal";
+  const [sceneCat, setSceneCat] = useState(initialCat);
+  const [photoIdx, setPhotoIdx] = useState(1);
   const [savedNotice, setSavedNotice] = useState(false);
 
   useEffect(() => {
-    setSceneAsset(recipe.preview || "assets/recipe-previews/universal-01.jpg");
-  }, [recipe.id, recipe.preview]);
+    const nextCat = PREVIEW_SCENE_CATEGORIES.some((c) => c.id === recipe.category)
+      ? recipe.category
+      : "universal";
+    setSceneCat(nextCat);
+    setPhotoIdx(1);
+  }, [recipe.id, recipe.category]);
 
   useEffect(() => {
     return () => {
@@ -50,6 +59,7 @@ export const RecipeEditorView: React.FC<Props> = ({
 
   const s = recipe.settings;
   const simInfo = getSimInfo(recipe.simulation);
+  const sceneAsset = getScenePhotoPath(sceneCat, photoIdx);
   const previewUrl = customPhoto || `${baseUrl}${sceneAsset}`;
 
   const updateSettings = <K extends keyof RecipeSettings>(key: K, val: RecipeSettings[K]) => {
@@ -58,14 +68,6 @@ export const RecipeEditorView: React.FC<Props> = ({
       updated_at: new Date().toISOString().slice(0, 10),
       settings: { ...s, [key]: val },
     });
-  };
-
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    setCustomPhoto(url);
-    e.target.value = "";
   };
 
   const handleSave = () => {
@@ -86,24 +88,19 @@ export const RecipeEditorView: React.FC<Props> = ({
           className="editor-preview"
         />
         <div className="preview-toolbar">
-          <select
-            className="input select-sm"
-            value={sceneAsset}
-            onChange={(e) => {
+          <ScenePhotoPicker
+            categoryId={sceneCat}
+            photoIndex={photoIdx}
+            onCategoryChange={(cat) => {
               setCustomPhoto(null);
-              setSceneAsset(e.target.value);
+              setSceneCat(cat);
             }}
-          >
-            {RECIPE_CATEGORIES.map((c) => (
-              <option key={c.id} value={c.previewAsset}>
-                Сцена: {c.titleRu}
-              </option>
-            ))}
-          </select>
-          <label className="btn btn-secondary btn-sm" style={{ cursor: "pointer" }}>
-            <ImagePlus size={15} /> Своё фото
-            <input type="file" accept="image/*" hidden onChange={handlePhotoUpload} />
-          </label>
+            onPhotoIndexChange={(idx) => {
+              setCustomPhoto(null);
+              setPhotoIdx(idx);
+            }}
+            onCustomPhotoFile={(file) => setCustomPhoto(URL.createObjectURL(file))}
+          />
         </div>
 
         <div className="editor-actions desktop-only">
