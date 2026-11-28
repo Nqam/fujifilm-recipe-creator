@@ -401,11 +401,11 @@ html, body {
   align-items: start;
 }
 
-@media (min-width: 768px) {
-  .editor-preview-col {
-    position: sticky;
-    top: 76px;
-  }
+.editor-preview-col {
+  position: sticky;
+  top: calc(64px + env(safe-area-inset-top));
+  z-index: 20;
+  background: var(--bg);
 }
 
 .editor-preview {
@@ -663,7 +663,16 @@ html, body {
     padding: 6px 4px;
     font-size: 11px;
   }
-  .editor-layout { grid-template-columns: 1fr; }
+  .editor-layout { grid-template-columns: 1fr; gap: 12px; }
+  .editor-preview-col {
+    top: calc(54px + env(safe-area-inset-top));
+    padding: 6px 0 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .editor-preview {
+    aspect-ratio: 16 / 10;
+    max-height: 32dvh;
+  }
   .sliders-grid, .form-row-3 { grid-template-columns: 1fr; }
   .recipes-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
 }
