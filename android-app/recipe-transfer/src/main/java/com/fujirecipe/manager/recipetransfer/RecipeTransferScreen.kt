@@ -103,6 +103,7 @@ fun CameraTransferScreen(
     customPhotoUri: Uri? = null,
     shutterCount: Int? = null,
     shutterCountUpdatedAt: Long = 0L,
+    onRefreshShutterCountOverUsb: (() -> Unit)? = null,
     onPickOriginalFileForShutterCount: (() -> Unit)? = null,
     isTransferring: Boolean,
     lastWriteReport: SlotWriteReport?,
@@ -144,6 +145,7 @@ fun CameraTransferScreen(
                 useSimulatedXm5 = useSimulatedXm5,
                 shutterCount = shutterCount,
                 shutterCountUpdatedAt = shutterCountUpdatedAt,
+                onRefreshShutterCountOverUsb = onRefreshShutterCountOverUsb,
                 onPickOriginalFileForShutterCount = onPickOriginalFileForShutterCount,
                 onScanUsb = onScanUsb,
                 onRequestPermission = onRequestPermission,
@@ -693,6 +695,7 @@ private fun ConnectionStatusCard(
     useSimulatedXm5: Boolean,
     shutterCount: Int? = null,
     shutterCountUpdatedAt: Long = 0L,
+    onRefreshShutterCountOverUsb: (() -> Unit)? = null,
     onPickOriginalFileForShutterCount: (() -> Unit)? = null,
     onScanUsb: () -> Unit,
     onRequestPermission: () -> Unit,
@@ -882,7 +885,7 @@ private fun ConnectionStatusCard(
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
                         text = shutterCount?.toString() ?: "Нет данных",
@@ -891,6 +894,20 @@ private fun ConnectionStatusCard(
                         fontFamily = if (shutterCount != null) FontFamily.Monospace else FontFamily.Default,
                         color = if (shutterCount != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    if (onRefreshShutterCountOverUsb != null) {
+                        IconButton(
+                            onClick = onRefreshShutterCountOverUsb,
+                            enabled = (state is CameraConnectionState.ConnectedReady && !state.isSimulated) ||
+                                state is CameraConnectionState.WrongUsbMode,
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Refresh,
+                                contentDescription = "Обновить счётчик по USB",
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
                     if (onPickOriginalFileForShutterCount != null) {
                         TextButton(
                             onClick = onPickOriginalFileForShutterCount

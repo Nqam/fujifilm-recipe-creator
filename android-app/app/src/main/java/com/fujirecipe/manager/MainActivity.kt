@@ -567,6 +567,29 @@ fun FujiRecipeManagerApp(
                         customPhotoUri = sessionCustomPhotoUri,
                         shutterCount = userPrefs.lastShutterCount,
                         shutterCountUpdatedAt = userPrefs.lastShutterCountUpdatedAt,
+                        onRefreshShutterCountOverUsb = {
+                            scope.launch {
+                                val usbCount = cameraManager.queryShutterCountOverUsb()
+                                if (usbCount != null && usbCount > 0) {
+                                    preferences.updateShutterCount(usbCount, System.currentTimeMillis())
+                                    Toast.makeText(context, "Счётчик обновлён по USB: $usbCount", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    val mediaCount = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                        findLatestFujiImageCountFromMediaStore(context)
+                                    }
+                                    if (mediaCount != null && mediaCount > 0) {
+                                        preferences.updateShutterCount(mediaCount, System.currentTimeMillis())
+                                        Toast.makeText(context, "Счётчик обновлён из фото: $mediaCount", Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        Toast.makeText(
+                                            context,
+                                            "Fujifilm X-M5 в режиме USB RAW CONV. не передаёт счётчик затвора по PTP. Выберите оригинальный JPEG/RAF.",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }
+                                }
+                            }
+                        },
                         onPickOriginalFileForShutterCount = {
                             shutterFileLauncher.launch(arrayOf("image/jpeg", "application/octet-stream", "*/*"))
                         },
