@@ -304,19 +304,29 @@ const SliderRow: React.FC<{
   max: number;
   step: number;
   onChange: (v: number) => void;
-}> = ({ label, value, min, max, step, onChange }) => (
-  <div className="slider-row">
-    <div className="slider-header">
-      <span>{label}</span>
-      <strong>{value > 0 ? `+${value}` : value}</strong>
+}> = ({ label, value, min, max, step, onChange }) => {
+  const clampStep = (next: number) => {
+    const clamped = Math.max(min, Math.min(max, next));
+    return Math.round(clamped * 10) / 10;
+  };
+  return (
+    <div className="slider-row">
+      <div className="slider-header">
+        <span>{label}</span>
+        <div className="slider-stepper">
+          <button type="button" className="step-btn" onClick={() => onChange(clampStep(value - step))}>−</button>
+          <strong>{value > 0 ? `+${value}` : value}</strong>
+          <button type="button" className="step-btn" onClick={() => onChange(clampStep(value + step))}>+</button>
+        </div>
+      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
     </div>
-    <input
-      type="range"
-      min={min}
-      max={max}
-      step={step}
-      value={value}
-      onChange={(e) => onChange(Number(e.target.value))}
-    />
-  </div>
-);
+  );
+};

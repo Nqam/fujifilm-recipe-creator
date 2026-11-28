@@ -177,7 +177,7 @@ export const FujiShaderPreview: React.FC<Props> = ({
 
   return (
     <div
-      className={`preview-stage ${className}`}
+      className={`preview-stage ${interactiveSplit && splitMode && !bypass ? "interactive-split" : ""} ${className}`}
       onPointerDown={(e) => {
         if (interactiveSplit) {
           e.currentTarget.setPointerCapture(e.pointerId);

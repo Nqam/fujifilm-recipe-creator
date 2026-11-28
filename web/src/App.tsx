@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   Bookmark,
   Camera,
+  ChevronLeft,
+  ChevronRight,
   Film,
   FolderHeart,
   Moon,
@@ -310,7 +312,7 @@ export const App: React.FC = () => {
               </button>
             </div>
 
-            <div className="chips-scroll">
+            <HorizontalScrollStrip>
               <button
                 className={`chip ${selectedCat === "all" ? "active" : ""}`}
                 onClick={() => setSelectedCat("all")}
@@ -326,7 +328,7 @@ export const App: React.FC = () => {
                   {c.titleRu}
                 </button>
               ))}
-            </div>
+            </HorizontalScrollStrip>
 
             {loading ? (
               <div className="empty-state">Загрузка библиотеки рецептов…</div>
@@ -466,6 +468,80 @@ export const App: React.FC = () => {
           onClose={() => setShowQrImport(false)}
         />
       )}
+    </div>
+  );
+};
+
+const HorizontalScrollStrip: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const ref = React.useRef<HTMLDivElement | null>(null);
+  const dragState = React.useRef<{ down: boolean; startX: number; scrollLeft: number; moved: boolean }>({
+    down: false,
+    startX: 0,
+    scrollLeft: 0,
+    moved: false,
+  });
+
+  const scrollBy = (delta: number) => {
+    ref.current?.scrollBy({ left: delta, behavior: "smooth" });
+  };
+
+  return (
+    <div className="chips-strip-wrap">
+      <button
+        type="button"
+        className="strip-arrow desktop-only"
+        onClick={() => scrollBy(-240)}
+        title="Прокрутить влево"
+      >
+        <ChevronLeft size={16} />
+      </button>
+      <div
+        ref={ref}
+        className="chips-scroll"
+        onWheel={(e) => {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && ref.current) {
+            e.preventDefault();
+            ref.current.scrollLeft += e.deltaY;
+          }
+        }}
+        onMouseDown={(e) => {
+          if (!ref.current) return;
+          dragState.current = {
+            down: true,
+            startX: e.pageX,
+            scrollLeft: ref.current.scrollLeft,
+            moved: false,
+          };
+        }}
+        onMouseMove={(e) => {
+          if (!dragState.current.down || !ref.current) return;
+          const dx = e.pageX - dragState.current.startX;
+          if (Math.abs(dx) > 4) dragState.current.moved = true;
+          ref.current.scrollLeft = dragState.current.scrollLeft - dx;
+        }}
+        onMouseUp={() => {
+          dragState.current.down = false;
+        }}
+        onMouseLeave={() => {
+          dragState.current.down = false;
+        }}
+        onClickCapture={(e) => {
+          if (dragState.current.moved) {
+            e.stopPropagation();
+            dragState.current.moved = false;
+          }
+        }}
+      >
+        {children}
+      </div>
+      <button
+        type="button"
+        className="strip-arrow desktop-only"
+        onClick={() => scrollBy(240)}
+        title="Прокрутить вправо"
+      >
+        <ChevronRight size={16} />
+      </button>
     </div>
   );
 };
