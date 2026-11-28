@@ -111,6 +111,7 @@ class RecipeLibraryUiState {
     var showAdvancedFilters by mutableStateOf(false)
     var detailedRecipeId by mutableStateOf<String?>(null)
     val listState = LazyListState()
+    val categoryStripState = LazyListState()
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -347,8 +348,11 @@ fun RecipeLibraryScreen(
                     }
                 }
 
-                // 12 Categories Horizontal Strip (100% Russian)
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // 12 Categories Horizontal Strip (100% Russian, preserves scroll across detail view)
+                LazyRow(
+                    state = uiState.categoryStripState,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     item {
                         FilterChip(
                             selected = !uiState.showTrash && uiState.selectedCategory == null && !uiState.onlyFavoritesFilter,

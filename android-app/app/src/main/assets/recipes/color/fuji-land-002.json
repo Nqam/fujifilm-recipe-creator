@@ -1,7 +1,7 @@
 {
     "id":  "fuji-land-002",
     "name":  "Nordic Mist Landscape",
-    "description":  "Рецепт на базе Reala Ace: формирует спокойную прохладную цветопередачу с приглушённым цветом и мягкий тональный рисунок с бережными светами и открытыми тенями. Подходит для природных ландшафтов, гор, лесов и озёр. Передаёт глубину пространства, чистоту зелени и естественную палитру природы.",
+    "description":  "Nordic Mist Landscape (Reala Ace): ББ color_temp (R:-1, B:2), света -1.5, тени -0.5, насыщенность 0, чёткость 1, DR400. Создан для природы, гор и пейзажей.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -11,7 +11,7 @@
                  "reala-ace"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  2,
+    "version":  3,
     "simulation":  "REALA_ACE",
     "settings":  {
                      "dynamic_range":  "DR400",

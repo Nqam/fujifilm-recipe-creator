@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-bleach-bypass-1-2",
     "name":  "Bleach Bypass 1/2",
-    "description":  "Рецепт на базе Classic Chrome: формирует выразительную прохладную цветопередачу с чистыми синими тонами и высокий контраст с яркими светами и плотными глубокими тенями. Выраженное крупное зерно добавляет аналоговую фактуру. Подходит для городских пейзажей, фасадов, мостов и архитектурных деталей. Подчёркивает геометрию, фактуру камня, бетона и ритм городской среды.",
+    "description":  "Bleach Bypass 1/2 (Classic Chrome): ББ auto (R:-1, B:3), света 3, тени 4, насыщенность 2, зерно strong large, DR200. Создан для архитектурной и городской съёмки.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  6,
+    "version":  7,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR200",

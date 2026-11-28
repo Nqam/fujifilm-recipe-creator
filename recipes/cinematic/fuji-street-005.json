@@ -1,7 +1,7 @@
 {
     "id":  "fuji-street-005",
     "name":  "Tokyo Neon Street",
-    "description":  "Рецепт на базе Classic Neg.: формирует яркую, сочную цветопередачу с богатыми оттенками и плотные, контрастные тени при контролируемых светах. Плотное мелкое зерно подчёркивает плёночный характер. Подходит для уличной фотографии, прохожих и городских будней. Создаёт живую репортажную атмосферу и характерный плёночный нерв улицы.",
+    "description":  "Tokyo Neon Street (Classic Neg.): ББ auto (R:1, B:-3), света -1, тени 1.5, насыщенность 2, зерно strong small, DR200. Создан для уличной и репортажной съёмки.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "tokyo"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  4,
+    "version":  5,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR200",

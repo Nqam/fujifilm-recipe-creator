@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-ilford-hp-5-push-process",
     "name":  "Ilford HP-5+ Push Process",
-    "description":  "Рецепт на базе Acros: формирует чёрно-белую тональную передачу и высокий контраст с яркими светами и плотными глубокими тенями. Выраженное крупное зерно добавляет аналоговую фактуру. Подходит для выразительной чёрно-белой фотографии и графичных силуэтов. Фокусирует внимание на форме, свете, тенях и тональном рисунке без отвлечения на цвет.",
+    "description":  "Ilford HP-5+ Push Process (Acros): ББ auto (R:0, B:0), света 3, тени 4, монохромный тональный рисунок, зерно strong large, AUTO. Создан для чёрно-белой фотографии.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  5,
+    "version":  6,
     "simulation":  "ACROS",
     "settings":  {
                      "dynamic_range":  "AUTO",

@@ -1,7 +1,7 @@
 {
     "id":  "fuji-warm-002",
     "name":  "Mediterranean Gold",
-    "description":  "Рецепт на базе Classic Chrome: формирует тёплую, насыщенную цветопередачу с золотистым сдвигом и мягкий тональный рисунок с бережными светами и открытыми тенями. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для закатов, рассветов и тёплого золотого часа. Усиливает тёплое свечение горизонта, облаков и мягких силуэтов в контровом свете.",
+    "description":  "Mediterranean Gold (Classic Chrome): ББ shade (R:3, B:-4), света -1, тени -0.5, насыщенность 2, зерно weak small, DR200. Создан для закатов, рассветов и золотого часа.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -11,7 +11,7 @@
                  "classic-chrome"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  3,
+    "version":  4,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR200",

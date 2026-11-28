@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-faded-color",
     "name":  "Faded Color",
-    "description":  "Рецепт на базе Classic Chrome: формирует яркую, сочную цветопередачу с богатыми оттенками и высокий контраст с яркими светами и плотными глубокими тенями. Выраженное крупное зерно добавляет аналоговую фактуру. Подходит для повседневной съёмки и самых разных жизненных сюжетов. Универсально балансирует цвет и контраст для съёмки в любых повседневных условиях.",
+    "description":  "Faded Color (Classic Chrome): ББ auto (R:0, B:0), света 3, тени 4, насыщенность 4, зерно strong large, DR100. Создан для повседневных универсальных сюжетов.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  6,
+    "version":  7,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR100",

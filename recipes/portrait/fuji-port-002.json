@@ -1,7 +1,7 @@
 {
     "id":  "fuji-port-002",
     "name":  "Astia Soft Studio",
-    "description":  "Рецепт на базе Astia / Soft: формирует сбалансированную, естественную цветопередачу без резких сдвигов и мягкий тональный рисунок с бережными светами и открытыми тенями. Подходит для портретной съёмки на улице и в студии. Бережно работает с оттенком кожи и формирует объёмный, живой портрет.",
+    "description":  "Astia Soft Studio (Astia): ББ auto_white_priority (R:1, B:-1), света -1, тени -1, насыщенность 0, DR200. Создан для портретов и естественного тона кожи.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "people"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  3,
+    "version":  4,
     "simulation":  "ASTIA",
     "settings":  {
                      "dynamic_range":  "DR200",

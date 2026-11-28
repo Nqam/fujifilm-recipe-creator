@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-classic-neg-film",
     "name":  "Classic Neg Film",
-    "description":  "Рецепт на базе Classic Neg.: формирует тёплую, насыщенную цветопередачу с золотистым сдвигом и ровный, классический контраст и сбалансированные тени. Подходит для закатов, рассветов и тёплого золотого часа. Усиливает тёплое свечение горизонта, облаков и мягких силуэтов в контровом свете.",
+    "description":  "Classic Neg Film (Classic Neg.): ББ auto (R:4, B:-4), света 1, тени 0, насыщенность 3, чёткость 2, DR200. Создан для закатов, рассветов и золотого часа.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  6,
+    "version":  7,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR200",

@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-kodachrome-monochrome",
     "name":  "Kodachrome Monochrome",
-    "description":  "Рецепт на базе Acros + R: формирует чёрно-белую тональную передачу и ровный, классический контраст и сбалансированные тени. Выраженное крупное зерно добавляет аналоговую фактуру. Подходит для выразительной чёрно-белой фотографии и графичных силуэтов. Фокусирует внимание на форме, свете, тенях и тональном рисунке без отвлечения на цвет.",
+    "description":  "Kodachrome Monochrome (Acros + R): ББ auto (R:0, B:9), света 4, тени -2, монохромный тональный рисунок, зерно strong large, DR200. Создан для чёрно-белой фотографии.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  5,
+    "version":  6,
     "simulation":  "ACROS_R",
     "settings":  {
                      "dynamic_range":  "DR200",

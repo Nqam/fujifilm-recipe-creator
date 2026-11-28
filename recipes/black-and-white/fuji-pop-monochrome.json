@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-monochrome",
     "name":  "Monochrome",
-    "description":  "Рецепт на базе Monochrome: формирует чёрно-белую тональную передачу и мягкий тональный рисунок с бережными светами и открытыми тенями. Подходит для выразительной чёрно-белой фотографии и графичных силуэтов. Фокусирует внимание на форме, свете, тенях и тональном рисунке без отвлечения на цвет.",
+    "description":  "Monochrome (Monochrome): ББ auto (R:0, B:0), света -2, тени 0, монохромный тональный рисунок, DR100. Создан для чёрно-белой фотографии.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Michael Tam",
-    "version":  5,
+    "version":  6,
     "simulation":  "MONOCHROME",
     "settings":  {
                      "dynamic_range":  "DR100",

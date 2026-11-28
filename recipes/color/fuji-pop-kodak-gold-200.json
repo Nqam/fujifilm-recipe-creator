@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-kodak-gold-200",
     "name":  "Kodak Gold 200",
-    "description":  "Рецепт на базе Classic Chrome: формирует тёплую, насыщенную цветопередачу с золотистым сдвигом и плавный переход в светах и объёмные тени. Выраженное крупное зерно добавляет аналоговую фактуру. Подходит для путешествий, курортов, достопримечательностей и дорог. Придаёт кадрам из поездок солнечную лёгкость и настроение дорожного дневника.",
+    "description":  "Kodak Gold 200 (Classic Chrome): ББ daylight (R:4, B:-5), света -2, тени 1, насыщенность 3, зерно strong large, AUTO. Создан для путешествий, пляжей и национальных парков.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  5,
+    "version":  6,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "AUTO",

@@ -189,8 +189,7 @@ enum class TestSceneType(
             "assets/recipe-previews/travel-01.jpg",
             "assets/recipe-previews/travel-02.jpg",
             "assets/recipe-previews/travel-03.jpg",
-            "assets/recipe-previews/preset-19.jpg",
-            "assets/recipe-previews/preset-20.jpg"
+            "assets/recipe-previews/travel-04.jpg"
         )
     ),
     FOOD_DRINKS(

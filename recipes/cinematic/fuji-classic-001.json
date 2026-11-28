@@ -1,7 +1,7 @@
 {
     "id":  "fuji-classic-001",
     "name":  "Classic Cinematic",
-    "description":  "Рецепт на базе Classic Chrome: формирует сдержанно-тёплую, благородную цветопередачу и плотные, контрастные тени при контролируемых светах. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для повседневной съёмки и самых разных жизненных сюжетов. Универсально балансирует цвет и контраст для съёмки в любых повседневных условиях.",
+    "description":  "Classic Cinematic (Classic Chrome): ББ daylight (R:2, B:-3), света -1, тени 2, насыщенность -2, чёткость -2, зерно weak small, DR200. Создан для повседневных универсальных сюжетов.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "warm"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  4,
+    "version":  5,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR200",

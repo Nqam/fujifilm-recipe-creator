@@ -103,6 +103,7 @@ fun CameraTransferScreen(
     customPhotoUri: Uri? = null,
     shutterCount: Int? = null,
     shutterCountUpdatedAt: Long = 0L,
+    shutterCountStatusMessage: String? = null,
     onRefreshShutterCountOverUsb: (() -> Unit)? = null,
     onPickOriginalFileForShutterCount: (() -> Unit)? = null,
     isTransferring: Boolean,
@@ -145,6 +146,7 @@ fun CameraTransferScreen(
                 useSimulatedXm5 = useSimulatedXm5,
                 shutterCount = shutterCount,
                 shutterCountUpdatedAt = shutterCountUpdatedAt,
+                shutterCountStatusMessage = shutterCountStatusMessage,
                 onRefreshShutterCountOverUsb = onRefreshShutterCountOverUsb,
                 onPickOriginalFileForShutterCount = onPickOriginalFileForShutterCount,
                 onScanUsb = onScanUsb,
@@ -695,6 +697,7 @@ private fun ConnectionStatusCard(
     useSimulatedXm5: Boolean,
     shutterCount: Int? = null,
     shutterCountUpdatedAt: Long = 0L,
+    shutterCountStatusMessage: String? = null,
     onRefreshShutterCountOverUsb: (() -> Unit)? = null,
     onPickOriginalFileForShutterCount: (() -> Unit)? = null,
     onScanUsb: () -> Unit,
@@ -916,6 +919,13 @@ private fun ConnectionStatusCard(
                         }
                     }
                 }
+            }
+            if (!shutterCountStatusMessage.isNullOrBlank()) {
+                Text(
+                    text = shutterCountStatusMessage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFFE6A100)
+                )
             }
         }
     }

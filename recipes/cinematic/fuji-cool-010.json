@@ -1,7 +1,7 @@
 {
     "id":  "fuji-cool-010",
     "name":  "CineStill 800T Night Tungsten",
-    "description":  "Рецепт на базе Eterna / Cinema: формирует выразительную прохладную цветопередачу с чистыми синими тонами и плотные, контрастные тени при контролируемых светах. Лёгкое крупное зерно придаёт кадру мягкую винтажную текстуру. Подходит для ночной съёмки, неона, витрин и вечерних улиц. Сохраняет детали в тёмных участках и красиво выделяет искусственные огни и неон.",
+    "description":  "CineStill 800T Night Tungsten (Eterna): ББ color_temp (R:-2, B:4), света -1, тени 1.5, насыщенность 3, зерно weak large, DR400. Создан для ночных улиц и искусственного света.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "cinestill-800t"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  3,
+    "version":  4,
     "simulation":  "ETERNA",
     "settings":  {
                      "dynamic_range":  "DR400",

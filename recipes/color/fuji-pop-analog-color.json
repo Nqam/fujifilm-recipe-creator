@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-analog-color",
     "name":  "Analog Color",
-    "description":  "Рецепт на базе PRO Neg. Std: формирует сбалансированную, естественную цветопередачу без резких сдвигов и ровный, классический контраст и сбалансированные тени. Выраженное крупное зерно добавляет аналоговую фактуру. Подходит для природных ландшафтов, гор, лесов и озёр. Передаёт глубину пространства, чистоту зелени и естественную палитру природы.",
+    "description":  "Analog Color (PRO Neg. Std): ББ daylight (R:-3, B:1), света 3, тени 0, насыщенность -1, зерно strong large, DR200. Создан для природы, гор и пейзажей.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  5,
+    "version":  6,
     "simulation":  "PRO_NEG_STD",
     "settings":  {
                      "dynamic_range":  "DR200",

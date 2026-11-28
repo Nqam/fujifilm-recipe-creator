@@ -1,7 +1,7 @@
 {
     "id":  "fuji-nat-003",
     "name":  "Clean Documentary",
-    "description":  "Рецепт на базе PRO Neg. Std: формирует сбалансированную, естественную цветопередачу без резких сдвигов и ровный, классический контраст и сбалансированные тени. Подходит для интерьеров, комнат, кафе и мягкого света из окна. Формирует спокойную, гармоничную атмосферу помещений с мягкими переходами света.",
+    "description":  "Clean Documentary (PRO Neg. Std): ББ auto (R:1, B:-1), света -0.5, тени -0.5, насыщенность 0, DR200. Создан для интерьеров и мягкого оконного света.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -11,7 +11,7 @@
                  "pro-neg-std"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  2,
+    "version":  3,
     "simulation":  "PRO_NEG_STD",
     "settings":  {
                      "dynamic_range":  "DR200",

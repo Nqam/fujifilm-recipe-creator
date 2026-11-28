@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-fujicolor-superia-800",
     "name":  "Fujicolor Superia 800",
-    "description":  "Рецепт на базе Classic Neg.: формирует сбалансированную, естественную цветопередачу без резких сдвигов и плавный переход в светах и объёмные тени. Подходит для повседневной съёмки и самых разных жизненных сюжетов. Универсально балансирует цвет и контраст для съёмки в любых повседневных условиях.",
+    "description":  "Fujicolor Superia 800 (Classic Neg.): ББ daylight (R:-1, B:-3), света -1, тени 1, насыщенность -1, чёткость -4, DR400. Создан для повседневных универсальных сюжетов.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  6,
+    "version":  7,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR400",

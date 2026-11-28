@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-kodak-ektar-100",
     "name":  "Kodak Ektar 100",
-    "description":  "Рецепт на базе Classic Chrome: формирует яркую, сочную цветопередачу с богатыми оттенками и ровный, классический контраст и сбалансированные тени. Подходит для путешествий, курортов, достопримечательностей и дорог. Придаёт кадрам из поездок солнечную лёгкость и настроение дорожного дневника.",
+    "description":  "Kodak Ektar 100 (Classic Chrome): ББ auto (R:3, B:0), света 1, тени -2, насыщенность 4, чёткость 3, AUTO. Создан для путешествий, пляжей и национальных парков.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  5,
+    "version":  6,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "AUTO",

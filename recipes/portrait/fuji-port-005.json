@@ -1,7 +1,7 @@
 {
     "id":  "fuji-port-005",
     "name":  "Nostalgic Portrait 70s",
-    "description":  "Рецепт на базе Nostalgic Neg.: формирует мягкую тёплую цветопередачу с естественными оттенками и плавный переход в светах и объёмные тени. Лёгкое крупное зерно придаёт кадру мягкую винтажную текстуру. Подходит для портретной съёмки на улице и в студии. Бережно работает с оттенком кожи и формирует объёмный, живой портрет.",
+    "description":  "Nostalgic Portrait 70s (Nostalgic Neg.): ББ daylight (R:3, B:-3), света -1.5, тени 0.5, насыщенность 1, чёткость -1, зерно weak large, DR400. Создан для портретов и естественного тона кожи.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "people"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  3,
+    "version":  4,
     "simulation":  "NOSTALGIC_NEG",
     "settings":  {
                      "dynamic_range":  "DR400",

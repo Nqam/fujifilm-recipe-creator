@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-fujicolor-reala-100",
     "name":  "Fujicolor Reala 100",
-    "description":  "Рецепт на базе Classic Neg.: формирует тёплую, насыщенную цветопередачу с золотистым сдвигом и мягкий тональный рисунок с бережными светами и открытыми тенями. Подходит для повседневной съёмки и самых разных жизненных сюжетов. Универсально балансирует цвет и контраст для съёмки в любых повседневных условиях.",
+    "description":  "Fujicolor Reala 100 (Classic Neg.): ББ auto (R:2, B:-2), света -2, тени -1, насыщенность 2, AUTO. Создан для повседневных универсальных сюжетов.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Piotr Skrzypek",
-    "version":  6,
+    "version":  7,
     "simulation":  "CLASSIC_NEG",
     "settings":  {
                      "dynamic_range":  "AUTO",

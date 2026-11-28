@@ -1,7 +1,7 @@
 {
     "id":  "fuji-urb-002",
     "name":  "Concrete \u0026 Steel",
-    "description":  "Рецепт на базе Eterna Bleach Bypass: формирует спокойную прохладную цветопередачу с приглушённым цветом и плотные, контрастные тени при контролируемых светах. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для городских пейзажей, фасадов, мостов и архитектурных деталей. Подчёркивает геометрию, фактуру камня, бетона и ритм городской среды.",
+    "description":  "Concrete \u0026 Steel (Bleach Bypass): ББ auto (R:-1, B:2), света 1, тени 1.5, насыщенность -2, чёткость 2, зерно weak small, DR200. Создан для архитектурной и городской съёмки.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -11,7 +11,7 @@
                  "eterna-bleach-bypass"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  3,
+    "version":  4,
     "simulation":  "ETERNA_BLEACH_BYPASS",
     "settings":  {
                      "dynamic_range":  "DR200",

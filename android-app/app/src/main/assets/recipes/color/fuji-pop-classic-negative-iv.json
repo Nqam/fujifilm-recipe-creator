@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-classic-negative-iv",
     "name":  "Classic Negative (IV)",
-    "description":  "Рецепт на базе PRO Neg. Hi: формирует спокойную прохладную цветопередачу с приглушённым цветом и высокий контраст с яркими светами и плотными глубокими тенями. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для уличной фотографии, прохожих и городских будней. Создаёт живую репортажную атмосферу и характерный плёночный нерв улицы.",
+    "description":  "Classic Negative (IV) (PRO Neg. Hi): ББ auto (R:-2, B:4), света 2, тени 2, насыщенность -2, зерно weak small, DR400. Создан для уличной и репортажной съёмки.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "street"
              ],
     "author":  "Ritchie Roesch",
-    "version":  6,
+    "version":  7,
     "simulation":  "PRO_NEG_HI",
     "settings":  {
                      "dynamic_range":  "DR400",

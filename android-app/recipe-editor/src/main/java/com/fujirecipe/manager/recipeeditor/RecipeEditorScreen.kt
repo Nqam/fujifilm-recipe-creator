@@ -1,6 +1,7 @@
 package com.fujirecipe.manager.recipeeditor
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -710,6 +711,7 @@ private fun CollapsibleSectionCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .animateContentSize(animationSpec = tween(durationMillis = 160))
                 .padding(horizontal = 12.dp, vertical = 10.dp)
         ) {
             Row(
@@ -739,7 +741,7 @@ private fun CollapsibleSectionCard(
                     contentDescription = null
                 )
             }
-            AnimatedVisibility(visible = expanded) {
+            if (expanded) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()

@@ -1,7 +1,7 @@
 {
     "id":  "fuji-land-003",
     "name":  "Golden Valley Provia",
-    "description":  "Рецепт на базе Provia / Standard: формирует мягкую тёплую цветопередачу с естественными оттенками и мягкий тональный рисунок с бережными светами и открытыми тенями. Подходит для природных ландшафтов, гор, лесов и озёр. Передаёт глубину пространства, чистоту зелени и естественную палитру природы.",
+    "description":  "Golden Valley Provia (Provia): ББ daylight (R:2, B:-2), света -1, тени 0, насыщенность 1, DR200. Создан для природы, гор и пейзажей.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -11,7 +11,7 @@
                  "provia"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  2,
+    "version":  3,
     "simulation":  "PROVIA",
     "settings":  {
                      "dynamic_range":  "DR200",

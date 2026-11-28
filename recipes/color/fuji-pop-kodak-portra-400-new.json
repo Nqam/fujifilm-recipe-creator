@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-kodak-portra-400-new",
     "name":  "Kodak Portra 400 (New)",
-    "description":  "Рецепт на базе Classic Chrome: формирует тёплую, насыщенную цветопередачу с золотистым сдвигом и мягкий тональный рисунок с бережными светами и открытыми тенями. Выраженное крупное зерно добавляет аналоговую фактуру. Подходит для портретной съёмки на улице и в студии. Бережно работает с оттенком кожи и формирует объёмный, живой портрет.",
+    "description":  "Kodak Portra 400 (New) (Classic Chrome): ББ daylight (R:3, B:-5), света -1, тени -2, насыщенность 2, чёткость 2, зерно strong large, AUTO. Создан для портретов и естественного тона кожи.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  6,
+    "version":  7,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "AUTO",

@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-classic-slide",
     "name":  "Classic Slide",
-    "description":  "Рецепт на базе Classic Chrome: формирует спокойную прохладную цветопередачу с приглушённым цветом и плотные, контрастные тени при контролируемых светах. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для природных ландшафтов, гор, лесов и озёр. Передаёт глубину пространства, чистоту зелени и естественную палитру природы.",
+    "description":  "Classic Slide (Classic Chrome): ББ daylight (R:-2, B:3), света 1, тени 2, насыщенность 0, зерно weak small, DR400. Создан для природы, гор и пейзажей.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  5,
+    "version":  6,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR400",

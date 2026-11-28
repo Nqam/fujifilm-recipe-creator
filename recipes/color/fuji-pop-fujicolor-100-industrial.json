@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-fujicolor-100-industrial",
     "name":  "Fujicolor 100 Industrial",
-    "description":  "Рецепт на базе PRO Neg. Std: формирует мягкую тёплую цветопередачу с естественными оттенками и плотные, контрастные тени при контролируемых светах. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для повседневной съёмки и самых разных жизненных сюжетов. Универсально балансирует цвет и контраст для съёмки в любых повседневных условиях.",
+    "description":  "Fujicolor 100 Industrial (PRO Neg. Std): ББ auto (R:8, B:-8), света 1, тени 2, насыщенность 1, зерно weak small, DR400. Создан для повседневных универсальных сюжетов.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  6,
+    "version":  7,
     "simulation":  "PRO_NEG_STD",
     "settings":  {
                      "dynamic_range":  "DR400",

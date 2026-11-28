@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-cross-process-iv",
     "name":  "Cross Process (IV)",
-    "description":  "Рецепт на базе Classic Chrome: формирует яркую, сочную цветопередачу с богатыми оттенками и ровный, классический контраст и сбалансированные тени. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для автомобилей, поездов, трамваев и городской техники. Подчёркивает глянец металла, краски кузова и динамику движения.",
+    "description":  "Cross Process (IV) (Classic Chrome): ББ auto (R:-8, B:-3), света 4, тени -1, насыщенность 3, зерно weak small, DR400. Создан для автомобилей и техники.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  5,
+    "version":  6,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR400",

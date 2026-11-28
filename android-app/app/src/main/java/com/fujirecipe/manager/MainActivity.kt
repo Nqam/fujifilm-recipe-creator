@@ -249,6 +249,7 @@ fun FujiRecipeManagerApp(
     var isDownloadingApk by remember { mutableStateOf(false) }
     var apkDownloadProgress by remember { mutableStateOf(0) }
     var appUpdateStatusMessage by remember { mutableStateOf<String?>(null) }
+    var shutterCountStatusMessage by remember { mutableStateOf<String?>(null) }
 
     // Automatic startup non-blocking check: only runs when internet is available
     LaunchedEffect(Unit) {
@@ -326,13 +327,10 @@ fun FujiRecipeManagerApp(
                 }
                 if (count != null && count > 0) {
                     preferences.updateShutterCount(count, System.currentTimeMillis())
+                    shutterCountStatusMessage = null
                     Toast.makeText(context, "Количество снимков: $count", Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(
-                        context,
-                        "Не найден параметр ImageCount (выберите оригинальный JPEG или RAF с камеры Fujifilm)",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    shutterCountStatusMessage = "Не найден параметр ImageCount. Выберите оригинальный JPEG или RAF с камеры Fujifilm."
                 }
             }
         }
@@ -567,25 +565,22 @@ fun FujiRecipeManagerApp(
                         customPhotoUri = sessionCustomPhotoUri,
                         shutterCount = userPrefs.lastShutterCount,
                         shutterCountUpdatedAt = userPrefs.lastShutterCountUpdatedAt,
+                        shutterCountStatusMessage = shutterCountStatusMessage,
                         onRefreshShutterCountOverUsb = {
                             scope.launch {
                                 val usbCount = cameraManager.queryShutterCountOverUsb()
                                 if (usbCount != null && usbCount > 0) {
                                     preferences.updateShutterCount(usbCount, System.currentTimeMillis())
-                                    Toast.makeText(context, "Счётчик обновлён по USB: $usbCount", Toast.LENGTH_SHORT).show()
+                                    shutterCountStatusMessage = null
                                 } else {
                                     val mediaCount = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                                         findLatestFujiImageCountFromMediaStore(context)
                                     }
                                     if (mediaCount != null && mediaCount > 0) {
                                         preferences.updateShutterCount(mediaCount, System.currentTimeMillis())
-                                        Toast.makeText(context, "Счётчик обновлён из фото: $mediaCount", Toast.LENGTH_SHORT).show()
+                                        shutterCountStatusMessage = null
                                     } else {
-                                        Toast.makeText(
-                                            context,
-                                            "Fujifilm X-M5 в режиме USB RAW CONV. не передаёт счётчик затвора по PTP. Выберите оригинальный JPEG/RAF.",
-                                            Toast.LENGTH_LONG
-                                        ).show()
+                                        shutterCountStatusMessage = "Fujifilm X-M5 в режиме USB RAW CONV. не передаёт счётчик затвора по PTP. Загрузите оригинальный JPEG или RAF через кнопку «Из JPEG/RAF»."
                                     }
                                 }
                             }
@@ -1623,6 +1618,5 @@ private fun isInternetAvailable(context: android.content.Context): Boolean {
         ?: return false
     val network = cm.activeNetwork ?: return false
     val caps = cm.getNetworkCapabilities(network) ?: return false
-    return caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-        caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    return caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
 }

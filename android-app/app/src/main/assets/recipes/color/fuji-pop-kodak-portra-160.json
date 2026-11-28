@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-kodak-portra-160",
     "name":  "Kodak Portra 160",
-    "description":  "Рецепт на базе Classic Chrome: формирует мягкую тёплую цветопередачу с естественными оттенками и мягкий тональный рисунок с бережными светами и открытыми тенями. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для портретной съёмки на улице и в студии. Бережно работает с оттенком кожи и формирует объёмный, живой портрет.",
+    "description":  "Kodak Portra 160 (Classic Chrome): ББ daylight (R:4, B:-5), света -2, тени -2, насыщенность 1, зерно weak small, AUTO. Создан для портретов и естественного тона кожи.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  6,
+    "version":  7,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "AUTO",

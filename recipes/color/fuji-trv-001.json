@@ -1,7 +1,7 @@
 {
     "id":  "fuji-trv-001",
     "name":  "Pacific Coast 200",
-    "description":  "Рецепт на базе Classic Chrome: формирует тёплую, насыщенную цветопередачу с золотистым сдвигом и мягкий тональный рисунок с бережными светами и открытыми тенями. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для путешествий, курортов, достопримечательностей и дорог. Придаёт кадрам из поездок солнечную лёгкость и настроение дорожного дневника.",
+    "description":  "Pacific Coast 200 (Classic Chrome): ББ daylight (R:2, B:-3), света -1.5, тени 0, насыщенность 2, зерно weak small, DR400. Создан для путешествий, пляжей и национальных парков.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -11,7 +11,7 @@
                  "classic-chrome"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  2,
+    "version":  3,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -32,7 +32,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-19.jpg",
+    "preview":  "assets/recipe-previews/travel-01.jpg",
     "created_at":  "2026-11-28",
     "updated_at":  "2026-11-28"
 }

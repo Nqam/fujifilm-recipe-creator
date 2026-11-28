@@ -1,7 +1,7 @@
 {
     "id":  "fuji-land-004",
     "name":  "Kodachrome Horizon",
-    "description":  "Рецепт на базе Classic Chrome: формирует тёплую, насыщенную цветопередачу с золотистым сдвигом и ровный, классический контраст и сбалансированные тени. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для природных ландшафтов, гор, лесов и озёр. Передаёт глубину пространства, чистоту зелени и естественную палитру природы.",
+    "description":  "Kodachrome Horizon (Classic Chrome): ББ daylight (R:3, B:-3), света -0.5, тени 1, насыщенность 2, зерно weak small, DR400. Создан для природы, гор и пейзажей.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -11,7 +11,7 @@
                  "classic-chrome"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  2,
+    "version":  3,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR400",

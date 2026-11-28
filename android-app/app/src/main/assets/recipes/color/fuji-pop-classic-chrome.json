@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-classic-chrome",
     "name":  "Classic Chrome",
-    "description":  "Рецепт на базе Classic Chrome: формирует сбалансированную, естественную цветопередачу без резких сдвигов и ровный, классический контраст и сбалансированные тени. Подходит для повседневной съёмки и самых разных жизненных сюжетов. Универсально балансирует цвет и контраст для съёмки в любых повседневных условиях.",
+    "description":  "Classic Chrome (Classic Chrome): ББ auto (R:0, B:0), света 0, тени 0, насыщенность -1, DR200. Создан для повседневных универсальных сюжетов.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Michael Tam",
-    "version":  6,
+    "version":  7,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR200",

@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-chrome-colour",
     "name":  "Chrome Colour",
-    "description":  "Рецепт на базе Classic Chrome: формирует сбалансированную, естественную цветопередачу без резких сдвигов и плотные, контрастные тени при контролируемых светах. Подходит для повседневной съёмки и самых разных жизненных сюжетов. Универсально балансирует цвет и контраст для съёмки в любых повседневных условиях.",
+    "description":  "Chrome Colour (Classic Chrome): ББ auto (R:0, B:0), света -2, тени 2, насыщенность 0, DR100. Создан для повседневных универсальных сюжетов.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Gajan Balan",
-    "version":  6,
+    "version":  7,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR100",

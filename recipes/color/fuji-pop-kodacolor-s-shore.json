@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-kodacolor-s-shore",
     "name":  "Kodacolor S. Shore",
-    "description":  "Рецепт на базе Classic Chrome: формирует сбалансированную, естественную цветопередачу без резких сдвигов и плотные, контрастные тени при контролируемых светах. Выраженное крупное зерно добавляет аналоговую фактуру. Подходит для повседневной съёмки и самых разных жизненных сюжетов. Универсально балансирует цвет и контраст для съёмки в любых повседневных условиях.",
+    "description":  "Kodacolor S. Shore (Classic Chrome): ББ auto (R:-1, B:-4), света -1, тени 2, насыщенность 0, зерно strong large, DR400. Создан для повседневных универсальных сюжетов.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  6,
+    "version":  7,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR400",

@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-kodachrome-64-new",
     "name":  "Kodachrome 64 (New)",
-    "description":  "Рецепт на базе Classic Chrome: формирует тёплую, насыщенную цветопередачу с золотистым сдвигом и ровный, классический контраст и сбалансированные тени. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для автомобилей, поездов, трамваев и городской техники. Подчёркивает глянец металла, краски кузова и динамику движения.",
+    "description":  "Kodachrome 64 (New) (Classic Chrome): ББ daylight (R:2, B:-5), света 0, тени 0, насыщенность 2, чёткость 3, зерно weak small, DR200. Создан для автомобилей и техники.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  5,
+    "version":  6,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/transport-02.jpg",
+    "preview":  "assets/recipe-previews/transport-01.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-28"
 }

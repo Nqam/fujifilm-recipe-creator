@@ -1,7 +1,7 @@
 {
     "id":  "fuji-travel-008",
     "name":  "Mediterranean Sun Travel",
-    "description":  "Рецепт на базе Astia / Soft: формирует тёплую, насыщенную цветопередачу с золотистым сдвигом и мягкий тональный рисунок с бережными светами и открытыми тенями. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для путешествий, курортов, достопримечательностей и дорог. Придаёт кадрам из поездок солнечную лёгкость и настроение дорожного дневника.",
+    "description":  "Mediterranean Sun Travel (Astia): ББ daylight (R:2, B:-3), света -1, тени 0, насыщенность 2, зерно weak small, DR400. Создан для путешествий, пляжей и национальных парков.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "summer"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  3,
+    "version":  4,
     "simulation":  "ASTIA",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/travel-03.jpg",
+    "preview":  "assets/recipe-previews/travel-01.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-28"
 }

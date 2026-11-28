@@ -1,7 +1,7 @@
 {
     "id":  "fuji-land-001",
     "name":  "Velvia Alpine Vivid",
-    "description":  "Рецепт на базе Velvia / Vivid: формирует яркую, сочную цветопередачу с богатыми оттенками и плавный переход в светах и объёмные тени. Подходит для природных ландшафтов, гор, лесов и озёр. Передаёт глубину пространства, чистоту зелени и естественную палитру природы.",
+    "description":  "Velvia Alpine Vivid (Velvia): ББ daylight (R:0, B:0), света -1, тени 0.5, насыщенность 2, чёткость 1, DR200. Создан для природы, гор и пейзажей.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -11,7 +11,7 @@
                  "velvia"
              ],
     "author":  "Fujifilm Recipe Creator",
-    "version":  2,
+    "version":  3,
     "simulation":  "VELVIA",
     "settings":  {
                      "dynamic_range":  "DR200",

@@ -1,7 +1,7 @@
 {
     "id":  "fuji-pop-jeff-davenport-night",
     "name":  "Jeff Davenport Night",
-    "description":  "Рецепт на базе PRO Neg. Hi: формирует выразительную прохладную цветопередачу с чистыми синими тонами и ровный, классический контраст и сбалансированные тени. Деликатное мелкое зерно добавляет лёгкую плёночную структуру. Подходит для ночной съёмки, неона, витрин и вечерних улиц. Сохраняет детали в тёмных участках и красиво выделяет искусственные огни и неон.",
+    "description":  "Jeff Davenport Night (PRO Neg. Hi): ББ auto (R:-1, B:4), света 1, тени 0, насыщенность 2, зерно weak small, DR400. Создан для ночных улиц и искусственного света.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,7 +12,7 @@
                  "urban"
              ],
     "author":  "Ritchie Roesch",
-    "version":  5,
+    "version":  6,
     "simulation":  "PRO_NEG_HI",
     "settings":  {
                      "dynamic_range":  "DR400",
