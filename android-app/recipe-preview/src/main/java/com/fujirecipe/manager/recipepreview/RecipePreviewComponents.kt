@@ -141,73 +141,73 @@ enum class TestSceneType(
         "city-architecture",
         "Город и архитектура",
         "assets/recipe-previews/city-architecture-01.jpg",
-        (1..10).map { "assets/recipe-previews/city-architecture-%02d.jpg".format(it) }
+        (1..15).map { "assets/recipe-previews/city-architecture-%02d.jpg".format(it) }
     ),
     NATURE_LANDSCAPE(
         "nature-landscape",
         "Природа и пейзажи",
         "assets/recipe-previews/nature-landscape-01.jpg",
-        (1..10).map { "assets/recipe-previews/nature-landscape-%02d.jpg".format(it) }
+        (1..15).map { "assets/recipe-previews/nature-landscape-%02d.jpg".format(it) }
     ),
     PORTRAIT(
         "portrait",
         "Портреты",
         "assets/recipe-previews/portrait-01.jpg",
-        (1..12).map { "assets/recipe-previews/portrait-%02d.jpg".format(it) }
+        (1..17).map { "assets/recipe-previews/portrait-%02d.jpg".format(it) }
     ),
     STREET(
         "street",
         "Уличная фотография",
         "assets/recipe-previews/street-01.jpg",
-        (1..11).map { "assets/recipe-previews/street-%02d.jpg".format(it) }
+        (1..16).map { "assets/recipe-previews/street-%02d.jpg".format(it) }
     ),
     TRAVEL(
         "travel",
         "Путешествия",
         "assets/recipe-previews/travel-01.jpg",
-        (1..10).map { "assets/recipe-previews/travel-%02d.jpg".format(it) }
+        (1..15).map { "assets/recipe-previews/travel-%02d.jpg".format(it) }
     ),
     FOOD_DRINKS(
         "food-drinks",
         "Еда и напитки",
         "assets/recipe-previews/food-drinks-01.jpg",
-        (1..12).map { "assets/recipe-previews/food-drinks-%02d.jpg".format(it) }
+        (1..17).map { "assets/recipe-previews/food-drinks-%02d.jpg".format(it) }
     ),
     SUNSETS_SUNRISES(
         "sunsets-sunrises",
         "Закаты и рассветы",
         "assets/recipe-previews/sunsets-sunrises-01.jpg",
-        (1..11).map { "assets/recipe-previews/sunsets-sunrises-%02d.jpg".format(it) }
+        (1..16).map { "assets/recipe-previews/sunsets-sunrises-%02d.jpg".format(it) }
     ),
     NIGHT(
         "night",
         "Ночная фотография",
         "assets/recipe-previews/night-01.jpg",
-        (1..10).map { "assets/recipe-previews/night-%02d.jpg".format(it) }
+        (1..15).map { "assets/recipe-previews/night-%02d.jpg".format(it) }
     ),
     INTERIORS(
         "interiors",
         "Интерьеры",
         "assets/recipe-previews/interiors-01.jpg",
-        (1..11).map { "assets/recipe-previews/interiors-%02d.jpg".format(it) }
+        (1..16).map { "assets/recipe-previews/interiors-%02d.jpg".format(it) }
     ),
     TRANSPORT_TECH(
         "transport-tech",
         "Транспорт и техника",
         "assets/recipe-previews/transport-tech-01.jpg",
-        (1..11).map { "assets/recipe-previews/transport-tech-%02d.jpg".format(it) }
+        (1..16).map { "assets/recipe-previews/transport-tech-%02d.jpg".format(it) }
     ),
     BLACK_AND_WHITE(
         "black-and-white",
         "Чёрно-белая",
         "assets/recipe-previews/black-and-white-01.jpg",
-        (1..10).map { "assets/recipe-previews/black-and-white-%02d.jpg".format(it) }
+        (1..15).map { "assets/recipe-previews/black-and-white-%02d.jpg".format(it) }
     ),
     UNIVERSAL(
         "universal",
         "Универсальные",
         "assets/recipe-previews/universal-01.jpg",
-        (1..11).map { "assets/recipe-previews/universal-%02d.jpg".format(it) }
+        (1..16).map { "assets/recipe-previews/universal-%02d.jpg".format(it) }
     )
 }
 
@@ -237,9 +237,10 @@ object PreviewBitmapLoader {
         source: Bitmap,
         simulation: FilmSimulation,
         settings: RecipeSettings,
-        cacheKeyPrefix: String
+        cacheKeyPrefix: String,
+        splitBeforeAfter: Boolean = false
     ): Bitmap {
-        val key = "thumb:$cacheKeyPrefix:${source.generationId}:${simulation.name}:${settings.hashCode()}"
+        val key = "thumb:$cacheKeyPrefix:${source.generationId}:${simulation.name}:${settings.hashCode()}:split:$splitBeforeAfter"
         cache.get(key)?.let { if (!it.isRecycled) return it }
 
         val w = source.width.coerceAtLeast(1)
@@ -292,7 +293,22 @@ object PreviewBitmapLoader {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
             colorFilter = ColorMatrixColorFilter(cm)
         }
-        canvas.drawBitmap(source, 0f, 0f, paint)
+        if (splitBeforeAfter) {
+            val midX = w / 2
+            val leftRect = android.graphics.Rect(0, 0, midX, h)
+            val rightRect = android.graphics.Rect(midX, 0, w, h)
+            val rawPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            canvas.drawBitmap(source, leftRect, leftRect, rawPaint)
+            canvas.drawBitmap(source, rightRect, rightRect, paint)
+            val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = 0xE6FF9124.toInt()
+                strokeWidth = (w * 0.015f).coerceAtLeast(2f)
+            }
+            val splitX = w / 2f
+            canvas.drawLine(splitX, 0f, splitX, h.toFloat(), linePaint)
+        } else {
+            canvas.drawBitmap(source, 0f, 0f, paint)
+        }
         cache.put(key, out)
         return out
     }

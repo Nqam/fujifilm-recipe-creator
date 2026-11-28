@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -122,6 +123,7 @@ fun RecipeLibraryScreen(
     uiState: RecipeLibraryUiState = remember { RecipeLibraryUiState() },
     deletedRecipes: List<Pair<Recipe, Long>> = emptyList(),
     customPhotoUri: Uri? = null,
+    splitPreviewInLibrary: Boolean = true,
     onCustomPhotoSelected: ((Uri?) -> Unit)? = null,
     onToggleFavorite: (Recipe) -> Unit,
     onOpenInEditor: (Recipe) -> Unit,
@@ -170,6 +172,7 @@ fun RecipeLibraryScreen(
         RecipeDetailScreen(
             recipe = currentDetailed,
             customPhotoUri = customPhotoUri,
+            splitPreviewInLibrary = splitPreviewInLibrary,
             onBack = { uiState.detailedRecipeId = null },
             onToggleFavorite = { onToggleFavorite(currentDetailed) },
             onOpenInEditor = {
@@ -574,6 +577,7 @@ fun RecipeLibraryScreen(
                     recipe = recipe,
                     customPhotoUri = customPhotoUri,
                     customThumbBitmap = customThumbBitmap,
+                    splitPreviewInLibrary = splitPreviewInLibrary,
                     onViewDetails = { uiState.detailedRecipeId = recipe.id },
                     onToggleFavorite = { onToggleFavorite(recipe) },
                     onEditOrCopy = {
@@ -626,6 +630,7 @@ fun CompactRecipeCard(
     recipe: Recipe,
     customPhotoUri: Uri? = null,
     customThumbBitmap: Bitmap? = null,
+    splitPreviewInLibrary: Boolean = true,
     onViewDetails: () -> Unit,
     onToggleFavorite: () -> Unit,
     onEditOrCopy: () -> Unit,
@@ -644,12 +649,13 @@ fun CompactRecipeCard(
         PreviewBitmapLoader.loadBitmap(context, firstPreviewAsset, primaryScene, maxDimension = 360)
     }
     val previewBitmap = customThumbBitmap ?: baseBitmap
-    val styledThumb = remember(previewBitmap, customPhotoUri, recipe.filmSimulationEnum, recipe.settings) {
+    val styledThumb = remember(previewBitmap, customPhotoUri, recipe.filmSimulationEnum, recipe.settings, splitPreviewInLibrary) {
         PreviewBitmapLoader.renderStyledThumbnail(
             source = previewBitmap,
             simulation = recipe.filmSimulationEnum,
             settings = recipe.settings,
-            cacheKeyPrefix = if (customThumbBitmap != null) "custom:${customPhotoUri}" else firstPreviewAsset
+            cacheKeyPrefix = if (customThumbBitmap != null) "custom:${customPhotoUri}" else firstPreviewAsset,
+            splitBeforeAfter = splitPreviewInLibrary
         )
     }
 
@@ -680,19 +686,6 @@ fun CompactRecipeCard(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
-                Surface(
-                    color = Color.Black.copy(alpha = 0.65f),
-                    shape = RoundedCornerShape(bottomEnd = 8.dp),
-                    modifier = Modifier.align(Alignment.TopStart)
-                ) {
-                    Text(
-                        text = recipe.filmSimulationEnum.shortName,
-                        color = Color(0xFFFFCC80),
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
                 if (recipe.isUserCreated) {
                     Surface(
                         color = Color(0xFFFF9124),
@@ -728,6 +721,20 @@ fun CompactRecipeCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
+                    Spacer(Modifier.width(6.dp))
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        shape = RoundedCornerShape(6.dp)
+                    ) {
+                        Text(
+                            text = recipe.filmSimulationEnum.shortName,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
                     IconButton(
                         onClick = onToggleFavorite,
                         modifier = Modifier.size(28.dp)
@@ -805,6 +812,7 @@ fun CompactRecipeCard(
 fun RecipeDetailScreen(
     recipe: Recipe,
     customPhotoUri: Uri? = null,
+    splitPreviewInLibrary: Boolean = true,
     onBack: () -> Unit,
     onToggleFavorite: () -> Unit,
     onOpenInEditor: () -> Unit,
@@ -860,6 +868,7 @@ fun RecipeDetailScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val activeCustom = customBitmap
+                val splitActive = splitPreviewInLibrary && !showOriginalPreview
                 if (activeCustom != null && !showOriginalPreview) {
                     Box(
                         modifier = Modifier
@@ -871,8 +880,19 @@ fun RecipeDetailScreen(
                             bitmap = activeCustom,
                             simulation = recipe.filmSimulationEnum,
                             settings = recipe.settings,
+                            splitBeforeAfter = splitActive,
+                            splitPosition = 0.5f,
                             modifier = Modifier.fillMaxSize()
                         )
+                        if (splitActive) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.Center)
+                                    .width(2.dp)
+                                    .fillMaxHeight()
+                                    .background(Color(0xE6FF9124))
+                            )
+                        }
                     }
                 } else {
                     HorizontalPager(
@@ -886,12 +906,25 @@ fun RecipeDetailScreen(
                         val pageBitmap = remember(pageAsset, primaryScene) {
                             PreviewBitmapLoader.loadBitmap(context, pageAsset, primaryScene)
                         }
-                        FujiGlShaderView(
-                            bitmap = pageBitmap,
-                            simulation = recipe.filmSimulationEnum,
-                            settings = recipe.settings,
-                            modifier = Modifier.fillMaxSize()
-                        )
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            FujiGlShaderView(
+                                bitmap = pageBitmap,
+                                simulation = recipe.filmSimulationEnum,
+                                settings = recipe.settings,
+                                splitBeforeAfter = splitActive,
+                                splitPosition = 0.5f,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            if (splitActive) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.Center)
+                                        .width(2.dp)
+                                        .fillMaxHeight()
+                                        .background(Color(0xE6FF9124))
+                                )
+                            }
+                        }
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),

@@ -429,6 +429,7 @@ fun FujiRecipeManagerApp(
                         onlyUserRecipes = false,
                         uiState = recipesTabState,
                         customPhotoUri = sessionCustomPhotoUri,
+                        splitPreviewInLibrary = userPrefs.splitPreviewInLibrary,
                         onCustomPhotoSelected = { sessionCustomPhotoUri = it },
                         onToggleFavorite = { recipe ->
                             scope.launch { repository.toggleFavorite(recipe.id) }
@@ -505,6 +506,7 @@ fun FujiRecipeManagerApp(
                         uiState = myRecipesTabState,
                         deletedRecipes = deletedRecipes,
                         customPhotoUri = sessionCustomPhotoUri,
+                        splitPreviewInLibrary = userPrefs.splitPreviewInLibrary,
                         onCustomPhotoSelected = { sessionCustomPhotoUri = it },
                         onToggleFavorite = { recipe ->
                             scope.launch { repository.toggleFavorite(recipe.id) }
@@ -725,6 +727,9 @@ fun FujiRecipeManagerApp(
                         },
                         onToggleDetailedCameraSlots = { enabled ->
                             scope.launch { preferences.setDetailedCameraSlotsPreview(enabled) }
+                        },
+                        onToggleSplitPreviewInLibrary = { enabled ->
+                            scope.launch { preferences.setSplitPreviewInLibrary(enabled) }
                         },
                         onSaveGitHubConfig = { owner, repo, branch ->
                             scope.launch {
@@ -1032,6 +1037,7 @@ fun SettingsScreen(
     onToggleAutoBackup: (Boolean) -> Unit,
     onToggleSimulatedXm5: (Boolean) -> Unit,
     onToggleDetailedCameraSlots: (Boolean) -> Unit,
+    onToggleSplitPreviewInLibrary: (Boolean) -> Unit,
     onSaveGitHubConfig: (String, String, String) -> Unit,
     onCheckLibraryUpdatesNow: () -> Unit,
     onDownloadLibraryUpdates: () -> Unit,
@@ -1343,6 +1349,33 @@ fun SettingsScreen(
                                     modifier = Modifier.fillMaxWidth()
                                 )
                             }
+                        }
+                    }
+                }
+                item {
+                    Card(
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("До/После в превью", fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    "Разделять обложки и карусель в библиотеке пополам на оригинал и рецепт",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = userPrefs.splitPreviewInLibrary,
+                                onCheckedChange = onToggleSplitPreviewInLibrary
+                            )
                         }
                     }
                 }

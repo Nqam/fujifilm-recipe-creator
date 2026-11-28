@@ -24,6 +24,7 @@ data class UserSettingsState(
     val autoBackupSlotBeforeWrite: Boolean = true,
     val useSimulatedXm5WhenNoUsb: Boolean = false,
     val detailedCameraSlotsPreview: Boolean = false,
+    val splitPreviewInLibrary: Boolean = true,
     val lastShutterCount: Int? = null,
     val lastShutterCountUpdatedAt: Long = 0L
 )
@@ -41,6 +42,7 @@ class AppPreferences(private val context: Context) {
         val AUTO_BACKUP_SLOT = booleanPreferencesKey("auto_backup_slot")
         val SIMULATED_XM5 = booleanPreferencesKey("simulated_xm5")
         val DETAILED_CAMERA_SLOTS = booleanPreferencesKey("detailed_camera_slots")
+        val SPLIT_PREVIEW_IN_LIBRARY = booleanPreferencesKey("split_preview_in_library")
         val LAST_SHUTTER_COUNT = intPreferencesKey("last_shutter_count")
         val LAST_SHUTTER_UPDATED_AT = longPreferencesKey("last_shutter_updated_at")
     }
@@ -64,6 +66,7 @@ class AppPreferences(private val context: Context) {
             autoBackupSlotBeforeWrite = prefs[Keys.AUTO_BACKUP_SLOT] ?: true,
             useSimulatedXm5WhenNoUsb = prefs[Keys.SIMULATED_XM5] ?: false,
             detailedCameraSlotsPreview = prefs[Keys.DETAILED_CAMERA_SLOTS] ?: false,
+            splitPreviewInLibrary = prefs[Keys.SPLIT_PREVIEW_IN_LIBRARY] ?: true,
             lastShutterCount = prefs[Keys.LAST_SHUTTER_COUNT],
             lastShutterCountUpdatedAt = prefs[Keys.LAST_SHUTTER_UPDATED_AT] ?: 0L
         )
@@ -107,6 +110,10 @@ class AppPreferences(private val context: Context) {
 
     suspend fun setDetailedCameraSlotsPreview(enabled: Boolean) {
         context.dataStore.edit { it[Keys.DETAILED_CAMERA_SLOTS] = enabled }
+    }
+
+    suspend fun setSplitPreviewInLibrary(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.SPLIT_PREVIEW_IN_LIBRARY] = enabled }
     }
 
     suspend fun updateShutterCount(count: Int, updatedAtMillis: Long) {

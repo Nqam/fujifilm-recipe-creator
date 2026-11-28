@@ -1,0 +1,9 @@
+{
+    "version":  "1.3.8",
+    "version_code":  42,
+    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.8/FujiRecipeManager-latest.apk",
+    "sha256":  "9d37f25180ee6349b931638543eed7b08aae5213baa321f285704c1e43c03387",
+    "size_bytes":  267629412,
+    "release_notes":  "189 фото-превью по категориям, режим До/После в библиотеке рецептов (настраивается в Оформлении) и перенос бейджа профиля в правую часть карточки.",
+    "published_at":  "2026-11-28T10:32:52Z"
+}
