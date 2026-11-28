@@ -21,6 +21,7 @@ import { QrExportModal, QrImportModal } from "./components/QrModal";
 import { RecipeDetailModal } from "./components/RecipeDetailModal";
 import { RecipeEditorView } from "./components/RecipeEditorView";
 import { decodeRecipeFromString } from "./lib/qr";
+import { renderRecipeThumbnail } from "./lib/thumbRenderer";
 import {
   checkRemoteVersion,
   loadFavorites,
@@ -473,16 +474,28 @@ const RecipeCard: React.FC<{
 }> = ({ recipe, baseUrl, isFavorite, onToggleFavorite, onClick, extraActions }) => {
   const sim = getSimInfo(recipe.simulation);
   const imgUrl = `${baseUrl}${recipe.preview || "assets/recipe-previews/universal-01.jpg"}`;
+  const [thumbSrc, setThumbSrc] = useState<string>(imgUrl);
+
+  useEffect(() => {
+    let cancelled = false;
+    setThumbSrc(imgUrl);
+    renderRecipeThumbnail(imgUrl, recipe.simulation, recipe.settings, true).then((url) => {
+      if (!cancelled) setThumbSrc(url);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [imgUrl, recipe.simulation, recipe.settings]);
+
   return (
     <article className="recipe-card" onClick={onClick}>
       <div className="recipe-card-media">
-        <FujiShaderPreview
-          imageUrl={imgUrl}
-          simulation={recipe.simulation}
-          settings={recipe.settings}
-          splitMode
-          className="card-preview"
-        />
+        <div className="preview-stage card-preview">
+          <img src={thumbSrc} alt={recipe.name} className="preview-canvas" loading="lazy" />
+          <div className="split-divider" style={{ left: "50%" }} />
+          <span className="preview-badge left">До</span>
+          <span className="preview-badge right">После</span>
+        </div>
         <button
           className={`fav-pill ${isFavorite ? "active" : ""}`}
           onClick={(e) => {
