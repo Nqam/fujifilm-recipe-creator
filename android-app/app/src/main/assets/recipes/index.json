@@ -1,6 +1,6 @@
 {
     "schema_version":  1,
-    "library_version":  9,
+    "library_version":  10,
     "updated_at":  "2026-11-28",
     "recipes":  [
                     {
@@ -312,17 +312,6 @@
                         "updated_at":  "2026-11-27"
                     },
                     {
-                        "id":  "fuji-pop-color-iv",
-                        "name":  "Color (IV)",
-                        "category":  "warm",
-                        "simulation":  "CLASSIC_NEG",
-                        "version":  4,
-                        "path":  "recipes/color/fuji-pop-color-iv.json",
-                        "preview":  "assets/recipe-previews/preset-28.jpg",
-                        "checksum":  "",
-                        "updated_at":  "2026-11-27"
-                    },
-                    {
                         "id":  "fuji-pop-cross-process-iv",
                         "name":  "Cross Process (IV)",
                         "category":  "vintage",
@@ -532,17 +521,6 @@
                         "updated_at":  "2026-11-27"
                     },
                     {
-                        "id":  "fuji-pop-kodachrome-64-v2",
-                        "name":  "Kodachrome 64 V2",
-                        "category":  "vintage",
-                        "simulation":  "CLASSIC_CHROME",
-                        "version":  4,
-                        "path":  "recipes/color/fuji-pop-kodachrome-64-v2.json",
-                        "preview":  "assets/recipe-previews/preset-16.jpg",
-                        "checksum":  "",
-                        "updated_at":  "2026-11-27"
-                    },
-                    {
                         "id":  "fuji-pop-kodachrome-monochrome",
                         "name":  "Kodachrome Monochrome",
                         "category":  "black-and-white",
@@ -561,17 +539,6 @@
                         "version":  4,
                         "path":  "recipes/color/fuji-pop-kodacolor.json",
                         "preview":  "assets/recipe-previews/preset-18.jpg",
-                        "checksum":  "",
-                        "updated_at":  "2026-11-27"
-                    },
-                    {
-                        "id":  "fuji-pop-kodacolor-ii-126",
-                        "name":  "Kodacolor II 126",
-                        "category":  "muted",
-                        "simulation":  "CLASSIC_CHROME",
-                        "version":  4,
-                        "path":  "recipes/color/fuji-pop-kodacolor-ii-126.json",
-                        "preview":  "assets/recipe-previews/preset-19.jpg",
                         "checksum":  "",
                         "updated_at":  "2026-11-27"
                     },

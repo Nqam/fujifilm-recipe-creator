@@ -1078,12 +1078,10 @@ private fun resolvePrimarySceneForRecipe(recipe: Recipe): TestSceneType {
 private fun buildCategoryMatchedPreviewAssets(recipe: Recipe, primaryScene: TestSceneType): List<String> {
     val seed = kotlin.math.abs(recipe.id.hashCode())
     val primaryGallery = primaryScene.galleryAssets
-    val primaryList = if (primaryScene == TestSceneType.PORTRAIT) {
-        // Always prioritize real portrait photos with people for portrait recipes
-        primaryGallery.take(3)
-    } else {
-        (listOf(recipe.preview) + primaryGallery).distinct().take(3)
+    val rotatedPrimary = primaryGallery.indices.map { i ->
+        primaryGallery[(i + seed) % primaryGallery.size]
     }
+    val primaryList = rotatedPrimary.take(3)
 
     val otherScenes = TestSceneType.entries.filter { it != primaryScene }
     val firstOtherScene = otherScenes[seed % otherScenes.size]
@@ -1093,6 +1091,6 @@ private fun buildCategoryMatchedPreviewAssets(recipe: Recipe, primaryScene: Test
 
     val combined = (primaryList + listOf(other1, other2)).distinct()
     if (combined.size >= 5) return combined.take(5)
-    val filler = primaryGallery.filter { it !in combined } + otherScenes.flatMap { it.galleryAssets }.filter { it !in combined }
+    val filler = rotatedPrimary.filter { it !in combined } + otherScenes.flatMap { it.galleryAssets }.filter { it !in combined }
     return (combined + filler).distinct().take(5)
 }

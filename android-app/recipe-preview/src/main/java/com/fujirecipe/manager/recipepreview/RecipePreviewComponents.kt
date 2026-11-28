@@ -111,6 +111,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.window.PopupProperties
 import com.fujirecipe.manager.localstorage.model.ColorChromeLevel
 import com.fujirecipe.manager.localstorage.model.DynamicRangeOption
 import com.fujirecipe.manager.localstorage.model.FilmSimulation
@@ -1321,7 +1322,6 @@ fun InteractiveRecipePreviewPanel(
                     .fillMaxSize()
                     .background(Color.Black)
                     .displayCutoutPadding()
-                    .systemBarsPadding()
             ) {
                 val safeWidth = maxWidth
                 val safeHeight = maxHeight
@@ -1589,7 +1589,8 @@ private fun FullscreenActionButtons(
             }
             DropdownMenu(
                 expanded = showCategoryMenu,
-                onDismissRequest = { showCategoryMenu = false }
+                onDismissRequest = { showCategoryMenu = false },
+                properties = PopupProperties(focusable = false)
             ) {
                 TestSceneType.entries.forEach { scene ->
                     DropdownMenuItem(
