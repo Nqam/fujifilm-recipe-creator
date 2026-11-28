@@ -85,10 +85,16 @@ export const FujiShaderPreview: React.FC<Props> = ({
       gl.bindTexture(gl.TEXTURE_2D, texture);
 
       const u = buildShaderUniforms(p.simulation, p.settings);
+      const rect = canvas.getBoundingClientRect();
+      const imgAspect = canvas.width / Math.max(1, canvas.height);
+      const boxAspect = rect.width > 0 && rect.height > 0 ? rect.width / rect.height : imgAspect;
+      const visFracX = imgAspect > boxAspect ? boxAspect / imgAspect : 1;
+      const texSplitX = 0.5 + (p.splitPos - 0.5) * visFracX;
+
       gl.uniform1i(uniforms.uTexture, 0);
       gl.uniform1i(uniforms.uBypass, p.bypass ? 1 : 0);
       gl.uniform1i(uniforms.uSplitMode, p.splitMode && !p.bypass ? 1 : 0);
-      gl.uniform1f(uniforms.uSplitPos, p.splitPos);
+      gl.uniform1f(uniforms.uSplitPos, texSplitX);
       gl.uniform1i(uniforms.uIsMono, u.isMono);
       gl.uniform1f(uniforms.uSaturation, u.saturation);
       gl.uniform1f(uniforms.uContrast, u.contrast);
