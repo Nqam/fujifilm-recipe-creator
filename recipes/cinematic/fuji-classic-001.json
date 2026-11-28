@@ -12,7 +12,7 @@
                  "warm"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  3,
+    "version":  4,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR200",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/preset-00.jpg",
+    "preview":  "assets/recipe-previews/univ-01.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-28"
 }

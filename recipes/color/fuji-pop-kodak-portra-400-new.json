@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  5,
+    "version":  6,
     "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "AUTO",
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/portrait-01.jpg",
+    "preview":  "assets/recipe-previews/portrait-04.jpg",
     "created_at":  "2026-11-27",
     "updated_at":  "2026-11-28"
 }

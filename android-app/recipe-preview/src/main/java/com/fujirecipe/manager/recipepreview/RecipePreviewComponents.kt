@@ -140,13 +140,11 @@ enum class TestSceneType(
     CITY_ARCHITECTURE(
         "city-architecture",
         "Город и архитектура",
-        "assets/recipe-previews/test-urban.jpg",
+        "assets/recipe-previews/city-01.jpg",
         listOf(
-            "assets/recipe-previews/test-urban.jpg",
-            "assets/recipe-previews/metropolis-urban.jpg",
-            "assets/recipe-previews/preset-06.jpg",
-            "assets/recipe-previews/preset-07.jpg",
-            "assets/recipe-previews/preset-08.jpg"
+            "assets/recipe-previews/city-01.jpg",
+            "assets/recipe-previews/city-02.jpg",
+            "assets/recipe-previews/city-03.jpg"
         )
     ),
     NATURE_LANDSCAPE(
@@ -158,8 +156,7 @@ enum class TestSceneType(
             "assets/recipe-previews/landscape-06.jpg",
             "assets/recipe-previews/preset-05.jpg",
             "assets/recipe-previews/nature-05.jpg",
-            "assets/recipe-previews/preset-31.jpg",
-            "assets/recipe-previews/alpine-landscape.jpg"
+            "assets/recipe-previews/preset-31.jpg"
         )
     ),
     PORTRAIT(
@@ -170,8 +167,7 @@ enum class TestSceneType(
             "assets/recipe-previews/portrait-01.jpg",
             "assets/recipe-previews/portrait-02.jpg",
             "assets/recipe-previews/portrait-03.jpg",
-            "assets/recipe-previews/portrait-04.jpg",
-            "assets/recipe-previews/portrait-05.jpg"
+            "assets/recipe-previews/portrait-04.jpg"
         )
     ),
     STREET(
@@ -263,13 +259,12 @@ enum class TestSceneType(
     UNIVERSAL(
         "universal",
         "Универсальные",
-        "assets/recipe-previews/preset-00.jpg",
+        "assets/recipe-previews/univ-01.jpg",
         listOf(
-            "assets/recipe-previews/preset-00.jpg",
-            "assets/recipe-previews/preset-01.jpg",
-            "assets/recipe-previews/preset-02.jpg",
-            "assets/recipe-previews/preset-12.jpg",
-            "assets/recipe-previews/preset-13.jpg"
+            "assets/recipe-previews/univ-01.jpg",
+            "assets/recipe-previews/univ-02.jpg",
+            "assets/recipe-previews/univ-03.jpg",
+            "assets/recipe-previews/univ-04.jpg"
         )
     )
 }
@@ -302,7 +297,7 @@ object PreviewBitmapLoader {
         settings: RecipeSettings,
         cacheKeyPrefix: String
     ): Bitmap {
-        val key = "thumb:$cacheKeyPrefix:${simulation.name}:${settings.hashCode()}"
+        val key = "thumb:$cacheKeyPrefix:${source.generationId}:${simulation.name}:${settings.hashCode()}"
         cache.get(key)?.let { if (!it.isRecycled) return it }
 
         val w = source.width.coerceAtLeast(1)

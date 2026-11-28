@@ -645,7 +645,7 @@ fun CompactRecipeCard(
             source = previewBitmap,
             simulation = recipe.filmSimulationEnum,
             settings = recipe.settings,
-            cacheKeyPrefix = "${firstPreviewAsset}:${customPhotoUri ?: ""}"
+            cacheKeyPrefix = if (customThumbBitmap != null) "custom:${customPhotoUri}" else firstPreviewAsset
         )
     }
 
