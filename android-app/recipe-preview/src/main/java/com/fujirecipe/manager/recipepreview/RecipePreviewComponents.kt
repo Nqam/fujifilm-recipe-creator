@@ -199,7 +199,7 @@ enum class TestSceneType(
     ),
     BLACK_AND_WHITE(
         "black-and-white",
-        "Чёрно-белая",
+        "Монохромная",
         "assets/recipe-previews/black-and-white-01.jpg",
         (1..15).map { "assets/recipe-previews/black-and-white-%02d.jpg".format(it) }
     ),

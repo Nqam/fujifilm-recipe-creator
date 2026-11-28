@@ -51,7 +51,7 @@ export const RECIPE_CATEGORIES: CategoryInfo[] = [
   { id: "night", titleRu: "Ночная фотография", previewAsset: "assets/recipe-previews/night-01.jpg" },
   { id: "interiors", titleRu: "Интерьеры", previewAsset: "assets/recipe-previews/interiors-01.jpg" },
   { id: "transport-tech", titleRu: "Транспорт и техника", previewAsset: "assets/recipe-previews/transport-tech-01.jpg" },
-  { id: "black-and-white", titleRu: "Чёрно-белая", previewAsset: "assets/recipe-previews/black-and-white-01.jpg" },
+  { id: "black-and-white", titleRu: "Монохромная", previewAsset: "assets/recipe-previews/black-and-white-01.jpg" },
 ];
 
 export const DYNAMIC_RANGE_OPTIONS = [

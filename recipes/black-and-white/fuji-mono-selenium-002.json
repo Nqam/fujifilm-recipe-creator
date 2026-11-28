@@ -1,0 +1,33 @@
+{
+  "id": "fuji-mono-selenium-002",
+  "name": "Selenium Darkroom",
+  "description": "Холодное селеновое тонирование на базе ACROS (WC -6, MG +4): глубокий контраст с плотными тенями и тонким зерном.",
+  "camera_models": ["Fujifilm X-M5"],
+  "category": "black-and-white",
+  "tags": ["monochrome", "acros", "selenium"],
+  "author": "FujiRecipe Studio",
+  "version": 1,
+  "simulation": "ACROS",
+  "settings": {
+    "dynamic_range": "DR200",
+    "d_range_priority": "OFF",
+    "white_balance": "AUTO",
+    "wb_color_temp": 5500,
+    "wb_shift_r": 0,
+    "wb_shift_b": 0,
+    "highlight": 1.5,
+    "shadow": 2.5,
+    "color": 0,
+    "sharpness": 1,
+    "high_iso_nr": -4,
+    "clarity": 1,
+    "grain_effect": "WEAK_SMALL",
+    "color_chrome_effect": "OFF",
+    "color_chrome_fx_blue": "OFF",
+    "mono_wc": -6,
+    "mono_mg": 4
+  },
+  "preview": "assets/recipe-previews/black-and-white-03.jpg",
+  "created_at": "2026-11-28",
+  "updated_at": "2026-11-28"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "fuji-mono-sepia-001",
+  "name": "Warm Vintage Sepia",
+  "description": "Классическая тёплая сепия в стиле архивных отпечатков: мягкие света -1, глубокие тени +1.5, крупное деликатное зерно и лёгкое смягчение чёткости.",
+  "camera_models": ["Fujifilm X-M5"],
+  "category": "black-and-white",
+  "tags": ["monochrome", "sepia", "vintage"],
+  "author": "FujiRecipe Studio",
+  "version": 1,
+  "simulation": "SEPIA",
+  "settings": {
+    "dynamic_range": "DR200",
+    "d_range_priority": "OFF",
+    "white_balance": "DAYLIGHT",
+    "wb_color_temp": 5500,
+    "wb_shift_r": 0,
+    "wb_shift_b": 0,
+    "highlight": -1,
+    "shadow": 1.5,
+    "color": 0,
+    "sharpness": -1,
+    "high_iso_nr": -3,
+    "clarity": -2,
+    "grain_effect": "WEAK_LARGE",
+    "color_chrome_effect": "OFF",
+    "color_chrome_fx_blue": "OFF",
+    "mono_wc": 0,
+    "mono_mg": 0
+  },
+  "preview": "assets/recipe-previews/black-and-white-02.jpg",
+  "created_at": "2026-11-28",
+  "updated_at": "2026-11-28"
+}

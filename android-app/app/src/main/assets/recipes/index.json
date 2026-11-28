@@ -1,6 +1,6 @@
-{
+﻿{
     "schema_version":  1,
-    "library_version":  16,
+    "library_version":  17,
     "updated_at":  "2026-11-28",
     "recipes":  [
                     {
@@ -946,6 +946,61 @@
                         "version":  4,
                         "path":  "recipes/color/fuji-nat-003.json",
                         "preview":  "assets/recipe-previews/interiors-03.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-28"
+                    },
+                    {
+                        "id":  "fuji-mono-sepia-001",
+                        "name":  "Warm Vintage Sepia",
+                        "category":  "black-and-white",
+                        "simulation":  "SEPIA",
+                        "version":  1,
+                        "path":  "recipes/black-and-white/fuji-mono-sepia-001.json",
+                        "preview":  "assets/recipe-previews/black-and-white-02.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-28"
+                    },
+                    {
+                        "id":  "fuji-mono-selenium-002",
+                        "name":  "Selenium Darkroom",
+                        "category":  "black-and-white",
+                        "simulation":  "ACROS",
+                        "version":  1,
+                        "path":  "recipes/black-and-white/fuji-mono-selenium-002.json",
+                        "preview":  "assets/recipe-previews/black-and-white-03.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-28"
+                    },
+                    {
+                        "id":  "fuji-mono-amber-003",
+                        "name":  "Amber Silver Gelatin",
+                        "category":  "black-and-white",
+                        "simulation":  "ACROS_YE",
+                        "version":  1,
+                        "path":  "recipes/black-and-white/fuji-mono-amber-003.json",
+                        "preview":  "assets/recipe-previews/black-and-white-04.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-28"
+                    },
+                    {
+                        "id":  "fuji-mono-cyan-004",
+                        "name":  "Cold Platinum Print",
+                        "category":  "black-and-white",
+                        "simulation":  "MONOCHROME_G",
+                        "version":  1,
+                        "path":  "recipes/black-and-white/fuji-mono-cyan-004.json",
+                        "preview":  "assets/recipe-previews/black-and-white-05.jpg",
+                        "checksum":  "",
+                        "updated_at":  "2026-11-28"
+                    },
+                    {
+                        "id":  "fuji-mono-rose-005",
+                        "name":  "Copper Rose Monochrome",
+                        "category":  "black-and-white",
+                        "simulation":  "ACROS_R",
+                        "version":  1,
+                        "path":  "recipes/black-and-white/fuji-mono-rose-005.json",
+                        "preview":  "assets/recipe-previews/black-and-white-06.jpg",
                         "checksum":  "",
                         "updated_at":  "2026-11-28"
                     }

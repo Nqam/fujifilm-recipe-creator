@@ -80,7 +80,7 @@ enum class RecipeCategory(
     NIGHT("night", "Ночная фотография", "Night Photography", "cool", "night", "cinematic"),
     INTERIORS("interiors", "Интерьеры", "Interiors", "warm", "interior", "natural"),
     TRANSPORT_TECH("transport-tech", "Транспорт и техника", "Transport & Tech", "neutral", "transport", "cinematic"),
-    BLACK_AND_WHITE("black-and-white", "Чёрно-белая фотография", "Black & White", "neutral", "monochrome", "monochrome"),
+    BLACK_AND_WHITE("black-and-white", "Монохромная", "Monochrome", "neutral", "monochrome", "monochrome"),
     UNIVERSAL("universal", "Универсальные сюжеты", "Universal", "neutral", "daily", "vintage");
 
     companion object {
