@@ -59,6 +59,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Compare
 import androidx.compose.material.icons.filled.CompareArrows
@@ -69,6 +70,8 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -1370,6 +1373,12 @@ fun InteractiveRecipePreviewPanel(
 
                             FullscreenActionButtons(
                                 showSidePanel = showSidePanel,
+                                selectedScene = selectedScene,
+                                useCustomPhoto = useCustomPhoto,
+                                onSelectScene = { scene ->
+                                    useCustomPhoto = false
+                                    selectedScene = scene
+                                },
                                 onTogglePanel = { showSidePanel = !showSidePanel },
                                 onClose = { isFullscreen = false },
                                 modifier = Modifier
@@ -1389,6 +1398,12 @@ fun InteractiveRecipePreviewPanel(
                     ) {
                         FullscreenActionButtons(
                             showSidePanel = showSidePanel,
+                            selectedScene = selectedScene,
+                            useCustomPhoto = useCustomPhoto,
+                            onSelectScene = { scene ->
+                                useCustomPhoto = false
+                                selectedScene = scene
+                            },
                             onTogglePanel = { showSidePanel = !showSidePanel },
                             onClose = { isFullscreen = false },
                             modifier = Modifier.fillMaxWidth()
@@ -1518,10 +1533,14 @@ private fun FullscreenPreviewViewport(
 @Composable
 private fun FullscreenActionButtons(
     showSidePanel: Boolean,
+    selectedScene: TestSceneType,
+    useCustomPhoto: Boolean,
+    onSelectScene: (TestSceneType) -> Unit,
     onTogglePanel: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var showCategoryMenu by remember { mutableStateOf(false) }
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1539,6 +1558,54 @@ private fun FullscreenActionButtons(
                 Icon(Icons.Default.Close, contentDescription = "Закрыть", tint = Color.White, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
                 Text("Закрыть", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
+        }
+
+        Box {
+            Surface(
+                color = Color(0xCC14161B),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.clickable { showCategoryMenu = true }
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (useCustomPhoto) "Своё фото" else selectedScene.titleRu,
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
+                    Spacer(Modifier.width(2.dp))
+                    Icon(
+                        Icons.Default.ArrowDropDown,
+                        contentDescription = "Выбрать категорию фото",
+                        tint = Color.White,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+            DropdownMenu(
+                expanded = showCategoryMenu,
+                onDismissRequest = { showCategoryMenu = false }
+            ) {
+                TestSceneType.entries.forEach { scene ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = scene.titleRu,
+                                fontWeight = if (!useCustomPhoto && selectedScene == scene) FontWeight.Bold else FontWeight.Normal,
+                                color = if (!useCustomPhoto && selectedScene == scene) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                            )
+                        },
+                        onClick = {
+                            showCategoryMenu = false
+                            onSelectScene(scene)
+                        }
+                    )
+                }
             }
         }
 

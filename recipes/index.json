@@ -1,6 +1,6 @@
 {
     "schema_version":  1,
-    "library_version":  8,
+    "library_version":  9,
     "updated_at":  "2026-11-28",
     "recipes":  [
                     {
@@ -745,9 +745,10 @@
                         "name":  "Street Gritty Neg",
                         "category":  "street",
                         "simulation":  "CLASSIC_NEG",
-                        "file":  "recipes/color/fuji-str-001.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-str-001.json",
                         "preview":  "assets/recipe-previews/preset-00.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -755,9 +756,10 @@
                         "name":  "Leica M Street Chrome",
                         "category":  "street",
                         "simulation":  "CLASSIC_CHROME",
-                        "file":  "recipes/color/fuji-str-002.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-str-002.json",
                         "preview":  "assets/recipe-previews/preset-01.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -765,9 +767,10 @@
                         "name":  "Tokyo Crosswalk",
                         "category":  "street",
                         "simulation":  "REALA_ACE",
-                        "file":  "recipes/color/fuji-str-003.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-str-003.json",
                         "preview":  "assets/recipe-previews/preset-12.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -775,9 +778,10 @@
                         "name":  "Velvia Alpine Vivid",
                         "category":  "landscape",
                         "simulation":  "VELVIA",
-                        "file":  "recipes/color/fuji-land-001.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-land-001.json",
                         "preview":  "assets/recipe-previews/preset-05.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -785,9 +789,10 @@
                         "name":  "Nordic Mist Landscape",
                         "category":  "landscape",
                         "simulation":  "REALA_ACE",
-                        "file":  "recipes/color/fuji-land-002.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-land-002.json",
                         "preview":  "assets/recipe-previews/preset-09.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -795,9 +800,10 @@
                         "name":  "Golden Valley Provia",
                         "category":  "landscape",
                         "simulation":  "PROVIA",
-                        "file":  "recipes/color/fuji-land-003.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-land-003.json",
                         "preview":  "assets/recipe-previews/preset-10.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -805,9 +811,10 @@
                         "name":  "Kodachrome Horizon",
                         "category":  "landscape",
                         "simulation":  "CLASSIC_CHROME",
-                        "file":  "recipes/color/fuji-land-004.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-land-004.json",
                         "preview":  "assets/recipe-previews/preset-11.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -815,9 +822,10 @@
                         "name":  "Cyberpunk Neon Night",
                         "category":  "urban",
                         "simulation":  "ETERNA",
-                        "file":  "recipes/color/fuji-urb-001.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-urb-001.json",
                         "preview":  "assets/recipe-previews/preset-04.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -825,9 +833,10 @@
                         "name":  "Concrete \u0026 Steel",
                         "category":  "urban",
                         "simulation":  "ETERNA_BLEACH_BYPASS",
-                        "file":  "recipes/color/fuji-urb-002.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-urb-002.json",
                         "preview":  "assets/recipe-previews/preset-06.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -835,9 +844,10 @@
                         "name":  "Rainy Asphalt",
                         "category":  "urban",
                         "simulation":  "CLASSIC_NEG",
-                        "file":  "recipes/color/fuji-urb-003.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-urb-003.json",
                         "preview":  "assets/recipe-previews/preset-07.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -845,9 +855,10 @@
                         "name":  "Metro Late Shift",
                         "category":  "urban",
                         "simulation":  "PRO_NEG_HI",
-                        "file":  "recipes/color/fuji-urb-004.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-urb-004.json",
                         "preview":  "assets/recipe-previews/preset-08.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -855,9 +866,10 @@
                         "name":  "Amber Sunset 400",
                         "category":  "warm",
                         "simulation":  "NOSTALGIC_NEG",
-                        "file":  "recipes/color/fuji-warm-001.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-warm-001.json",
                         "preview":  "assets/recipe-previews/preset-16.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -865,9 +877,10 @@
                         "name":  "Mediterranean Gold",
                         "category":  "warm",
                         "simulation":  "CLASSIC_CHROME",
-                        "file":  "recipes/color/fuji-warm-002.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-warm-002.json",
                         "preview":  "assets/recipe-previews/preset-17.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -875,9 +888,10 @@
                         "name":  "Honey Afternoon",
                         "category":  "warm",
                         "simulation":  "ASTIA",
-                        "file":  "recipes/color/fuji-warm-003.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-warm-003.json",
                         "preview":  "assets/recipe-previews/preset-18.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -885,9 +899,10 @@
                         "name":  "Pacific Coast 200",
                         "category":  "travel",
                         "simulation":  "CLASSIC_CHROME",
-                        "file":  "recipes/color/fuji-trv-001.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-trv-001.json",
                         "preview":  "assets/recipe-previews/preset-19.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -895,9 +910,10 @@
                         "name":  "Kyoto Morning",
                         "category":  "travel",
                         "simulation":  "REALA_ACE",
-                        "file":  "recipes/color/fuji-trv-002.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-trv-002.json",
                         "preview":  "assets/recipe-previews/preset-20.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -905,9 +921,10 @@
                         "name":  "Lisbon Tramway",
                         "category":  "travel",
                         "simulation":  "NOSTALGIC_NEG",
-                        "file":  "recipes/color/fuji-trv-003.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-trv-003.json",
                         "preview":  "assets/recipe-previews/preset-21.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -915,9 +932,10 @@
                         "name":  "Desert Roadtrip",
                         "category":  "travel",
                         "simulation":  "CLASSIC_NEG",
-                        "file":  "recipes/color/fuji-trv-004.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-trv-004.json",
                         "preview":  "assets/recipe-previews/preset-22.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -925,9 +943,10 @@
                         "name":  "EuroRail Diary",
                         "category":  "travel",
                         "simulation":  "PROVIA",
-                        "file":  "recipes/color/fuji-trv-005.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-trv-005.json",
                         "preview":  "assets/recipe-previews/preset-23.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -935,9 +954,10 @@
                         "name":  "True Daylight Ace",
                         "category":  "natural",
                         "simulation":  "REALA_ACE",
-                        "file":  "recipes/color/fuji-nat-001.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-nat-001.json",
                         "preview":  "assets/recipe-previews/preset-02.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -945,9 +965,10 @@
                         "name":  "Botanical Soft",
                         "category":  "natural",
                         "simulation":  "ASTIA",
-                        "file":  "recipes/color/fuji-nat-002.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-nat-002.json",
                         "preview":  "assets/recipe-previews/preset-13.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     },
                     {
@@ -955,9 +976,10 @@
                         "name":  "Clean Documentary",
                         "category":  "natural",
                         "simulation":  "PRO_NEG_STD",
-                        "file":  "recipes/color/fuji-nat-003.json",
+                        "version":  1,
+                        "path":  "recipes/color/fuji-nat-003.json",
                         "preview":  "assets/recipe-previews/preset-15.jpg",
-                        "popularity":  86,
+                        "checksum":  "",
                         "updated_at":  "2026-11-28"
                     }
                 ]
