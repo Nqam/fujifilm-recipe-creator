@@ -1,8 +1,8 @@
 {
-    "version":  "1.3.1",
-    "title":  "Fujifilm Recipe Creator v1.3.1",
-    "changelog":  "Обновление v1.3.1: случайная подборка фото из разных категорий библиотеки без дублей в свайпе Конструктора (режим «Случайно» по умолчанию); доработана попытка чтения счётчика кадров с камеры по USB (GetObjectHandles 0xFFFFFFFF и GetObjectInfo/GetObject fallback) и добавлено разрешение READ_MEDIA_IMAGES для автопоиска оригинальных фото.",
+    "version":  "1.3.2",
+    "title":  "Fujifilm Recipe Creator v1.3.2",
+    "changelog":  "Обновление v1.3.2: автоматическая проверка обновлений приложения и базы рецептов при запуске теперь выполняется только при наличии интернета (без сети проверка пропускается без задержек).",
     "apk_path":  "releases/FujiRecipeManager-latest.apk",
-    "sha256":  "cf2ea3963114f4891e8e3fc9a58d3c9f2223ab514d2ad9c7e497288551fff3a4",
+    "sha256":  "f8fa03227c2b3ee0d45dc9660e892592548bdade70a270adaaf209d2d76beb33",
     "published_at":  "2026-11-28"
 }

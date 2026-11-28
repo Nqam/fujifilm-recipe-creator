@@ -250,8 +250,24 @@ fun FujiRecipeManagerApp(
     var apkDownloadProgress by remember { mutableStateOf(0) }
     var appUpdateStatusMessage by remember { mutableStateOf<String?>(null) }
 
-    // Automatic startup non-blocking check: only downloads & appends if genuinely NEW recipes exist on GitHub
+    // Automatic startup non-blocking check: only runs when internet is available
     LaunchedEffect(Unit) {
+        repository.ensureSeededFromAssets()
+        if (!isInternetAvailable(context)) {
+            return@LaunchedEffect
+        }
+
+        // Check GitHub Releases for APK update
+        appUpdater.checkLatestRelease(
+            owner = userPrefs.githubOwner,
+            repo = userPrefs.githubRepo,
+            installedVersionName = BuildConfig.VERSION_NAME
+        ).onSuccess { updateInfo ->
+            if (updateInfo.isUpdateAvailable) {
+                availableAppUpdate = updateInfo
+            }
+        }
+
         githubSyncManager.checkForLibraryUpdates(
             owner = userPrefs.githubOwner,
             repo = userPrefs.githubRepo,
@@ -286,17 +302,6 @@ fun FujiRecipeManagerApp(
                     checkResult.remoteUpdatedAt,
                     0
                 )
-            }
-        }
-
-        // Check GitHub Releases for APK update
-        appUpdater.checkLatestRelease(
-            owner = userPrefs.githubOwner,
-            repo = userPrefs.githubRepo,
-            installedVersionName = BuildConfig.VERSION_NAME
-        ).onSuccess { updateInfo ->
-            if (updateInfo.isUpdateAvailable) {
-                availableAppUpdate = updateInfo
             }
         }
     }
@@ -1588,4 +1593,13 @@ private fun findLatestFujiImageCountFromMediaStore(context: android.content.Cont
         }
         null
     }.getOrNull()
+}
+
+private fun isInternetAvailable(context: android.content.Context): Boolean {
+    val cm = context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+        ?: return false
+    val network = cm.activeNetwork ?: return false
+    val caps = cm.getNetworkCapabilities(network) ?: return false
+    return caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+        caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
 }
