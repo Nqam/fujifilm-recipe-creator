@@ -670,8 +670,7 @@ html, body {
     border-bottom: 1px solid var(--border);
   }
   .editor-preview {
-    aspect-ratio: 16 / 10;
-    max-height: 32dvh;
+    aspect-ratio: 3 / 2;
   }
   .sliders-grid, .form-row-3 { grid-template-columns: 1fr; }
   .recipes-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
