@@ -103,6 +103,9 @@ interface RecipeDao {
     @Query("DELETE FROM recipes WHERE id = :id AND isUserCreated = 1")
     suspend fun deleteUserRecipe(id: String)
 
+    @Query("DELETE FROM recipes WHERE isUserCreated = 0 AND id NOT IN (:validIds)")
+    suspend fun deleteObsoleteBuiltInRecipes(validIds: List<String>)
+
     // Version history
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertVersionSnapshot(version: RecipeVersionEntity)

@@ -140,31 +140,36 @@ enum class TestSceneType(
     PORTRAIT(
         "portrait",
         "Портрет",
-        "assets/recipe-previews/portrait-01.jpg",
+        "assets/recipe-previews/portrait-02.jpg",
         listOf(
             "assets/recipe-previews/portrait-01.jpg",
             "assets/recipe-previews/portrait-02.jpg",
             "assets/recipe-previews/portrait-03.jpg",
-            "assets/recipe-previews/portrait-04.jpg"
+            "assets/recipe-previews/portrait-04.jpg",
+            "assets/recipe-previews/portrait-05.jpg"
         )
     ),
     LANDSCAPE(
         "landscape",
         "Пейзаж",
-        "assets/recipe-previews/preset-00.jpg",
+        "assets/recipe-previews/landscape-05.jpg",
         listOf(
+            "assets/recipe-previews/landscape-05.jpg",
+            "assets/recipe-previews/landscape-06.jpg",
+            "assets/recipe-previews/preset-05.jpg",
+            "assets/recipe-previews/alpine-landscape.jpg",
             "assets/recipe-previews/preset-00.jpg",
-            "assets/recipe-previews/preset-01.jpg",
-            "assets/recipe-previews/preset-12.jpg",
-            "assets/recipe-previews/preset-14.jpg"
+            "assets/recipe-previews/preset-01.jpg"
         )
     ),
     STREET(
         "street",
         "Улица",
-        "assets/recipe-previews/preset-05.jpg",
+        "assets/recipe-previews/street-05.jpg",
         listOf(
-            "assets/recipe-previews/preset-05.jpg",
+            "assets/recipe-previews/street-05.jpg",
+            "assets/recipe-previews/tokyo-street.jpg",
+            "assets/recipe-previews/test-street.jpg",
             "assets/recipe-previews/preset-09.jpg",
             "assets/recipe-previews/preset-10.jpg",
             "assets/recipe-previews/preset-11.jpg"
@@ -173,23 +178,27 @@ enum class TestSceneType(
     URBAN(
         "urban",
         "Город",
-        "assets/recipe-previews/preset-04.jpg",
+        "assets/recipe-previews/test-urban.jpg",
         listOf(
-            "assets/recipe-previews/preset-04.jpg",
+            "assets/recipe-previews/test-urban.jpg",
+            "assets/recipe-previews/metropolis-urban.jpg",
             "assets/recipe-previews/preset-06.jpg",
             "assets/recipe-previews/preset-07.jpg",
-            "assets/recipe-previews/preset-08.jpg"
+            "assets/recipe-previews/preset-08.jpg",
+            "assets/recipe-previews/preset-12.jpg"
         )
     ),
     NATURE(
         "nature",
         "Природа",
-        "assets/recipe-previews/preset-02.jpg",
+        "assets/recipe-previews/nature-05.jpg",
         listOf(
+            "assets/recipe-previews/nature-05.jpg",
+            "assets/recipe-previews/preset-31.jpg",
+            "assets/recipe-previews/test-nature.jpg",
             "assets/recipe-previews/preset-02.jpg",
             "assets/recipe-previews/preset-13.jpg",
-            "assets/recipe-previews/preset-15.jpg",
-            "assets/recipe-previews/preset-31.jpg"
+            "assets/recipe-previews/preset-15.jpg"
         )
     )
 }

@@ -77,6 +77,10 @@ class RecipeRepository(
             if (toInsert.isNotEmpty()) {
                 dao.upsertRecipes(toInsert)
             }
+            val validIds = index.recipes.map { it.id }
+            if (validIds.isNotEmpty()) {
+                dao.deleteObsoleteBuiltInRecipes(validIds)
+            }
         } catch (_: Exception) {
             // If assets aren't present, fallback to built-in default catalog
             if (existing.isEmpty()) {

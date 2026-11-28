@@ -13,8 +13,8 @@ android {
         applicationId = "com.fujirecipe.manager"
         minSdk = 28
         targetSdk = 35
-        versionCode = 31
-        versionName = "1.2.12"
+        versionCode = 32
+        versionName = "1.2.13"
     }
 
     buildTypes {

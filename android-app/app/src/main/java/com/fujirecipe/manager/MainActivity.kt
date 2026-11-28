@@ -355,7 +355,13 @@ fun FujiRecipeManagerApp(
                         selected = currentTab == tab,
                         onClick = { currentTab = tab },
                         icon = {
-                            Icon(tab.icon, contentDescription = tab.title)
+                            if (tab == MainTab.SETTINGS && availableAppUpdate?.isUpdateAvailable == true) {
+                                BadgedBox(badge = { Badge() }) {
+                                    Icon(tab.icon, contentDescription = tab.title)
+                                }
+                            } else {
+                                Icon(tab.icon, contentDescription = tab.title)
+                            }
                         },
                         label = { Text(tab.title, fontSize = 11.sp) }
                     )
@@ -1191,8 +1197,14 @@ fun SettingsScreen(
                                 )
                             }
                             HorizontalDivider()
+                            val builtInCount = remember(allRecipes) { allRecipes.count { !it.isUserCreated } }
+                            val userCount = allRecipes.size - builtInCount
                             Text(
-                                text = "Рецепты по категориям (всего: ${allRecipes.size})",
+                                text = if (userCount > 0) {
+                                    "Рецепты по категориям (в базе: $builtInCount, моих: $userCount)"
+                                } else {
+                                    "Рецепты по категориям (всего: $builtInCount)"
+                                },
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold
                             )
