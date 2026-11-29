@@ -175,9 +175,9 @@ export function buildShaderUniforms(simulation: string, s: RecipeSettings) {
 
   let monoShift: [number, number] = [0, 0];
   if (simulation === "SEPIA") {
-    monoShift = [8 * 0.008, 2 * 0.008];
+    monoShift = [14 * 0.0022, 3 * 0.0022];
   } else if (simInfo.supportsMonoToning) {
-    monoShift = [s.mono_wc * 0.008, s.mono_mg * 0.008];
+    monoShift = [s.mono_wc * 0.0022, s.mono_mg * 0.0022];
   }
 
   return {

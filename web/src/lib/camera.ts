@@ -350,8 +350,11 @@ export async function writeRecipeToSlot(
         resp === 0x201c &&
         (prop === BANK_PROP.MONO_WARM_COOL || prop === BANK_PROP.MONO_MAGENTA_GREEN)
       ) {
-        await new Promise((r) => setTimeout(r, 200));
-        resp = await client.setPropU16(prop, val);
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          await new Promise((r) => setTimeout(r, 250 * attempt));
+          resp = await client.setPropU16(prop, val);
+          if (resp === RESP_OK) break;
+        }
       }
       if (resp !== RESP_OK) {
         warnings.push(`${label} (PTP 0x${resp.toString(16)})`);

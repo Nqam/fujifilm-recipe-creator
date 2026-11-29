@@ -1,9 +1,9 @@
 ﻿{
-    "published_at":  "2026-11-29T11:08:06Z",
-    "version":  "1.3.19",
-    "release_notes":  "v1.3.19: исправлены параметры монохромных и ошибочно классифицированных рецептов (Cyanotype WC-14/MG-4, Bleach Bypass 2/2 -\u003e ETERNA_BLEACH_BYPASS, Faded Color Vintage 2/2 -\u003e CLASSIC_CHROME, тонирование Tri-X/Kodachrome/Faded Monochrome).",
-    "sha256":  "c8d1a947a6a3dcbb9ca54cc5538fc7aca14085b9951db4fa5d2f709f83c12e2a",
+    "published_at":  "2026-11-29T11:19:39Z",
+    "version":  "1.3.20",
+    "release_notes":  "v1.3.20: откалибрована интенсивность монохромного тонирования (WC/MG и Sepia) под реальную камеру Fujifilm X-M5.",
+    "sha256":  "ccd55e505e55894795bd6a57592b493c64212cd3b607d6b211372e02a31bb0b6",
     "size_bytes":  108456504,
-    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.19/FujiRecipeManager-latest.apk",
-    "version_code":  53
+    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.20/FujiRecipeManager-latest.apk",
+    "version_code":  54
 }
