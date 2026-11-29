@@ -216,6 +216,9 @@ export const FujiShaderPreview: React.FC<Props> = ({
       setTextureReady(true);
       scheduleDraw();
     };
+    img.onerror = () => {
+      if (!cancelled) setTextureReady(false);
+    };
     img.src = imageUrl;
     return () => {
       cancelled = true;
@@ -225,6 +228,8 @@ export const FujiShaderPreview: React.FC<Props> = ({
   useEffect(() => {
     if (textureReady) scheduleDraw();
   }, [textureReady, simulation, settings, splitMode, splitPos, bypass, scheduleDraw]);
+
+  const isDraggingRef = useRef(false);
 
   const handlePointer = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!interactiveSplit || !splitMode || bypass) return;
@@ -238,12 +243,19 @@ export const FujiShaderPreview: React.FC<Props> = ({
       className={`preview-stage ${interactiveSplit && splitMode && !bypass ? "interactive-split" : ""} ${className}`}
       onPointerDown={(e) => {
         if (interactiveSplit) {
+          isDraggingRef.current = true;
           e.currentTarget.setPointerCapture(e.pointerId);
           handlePointer(e);
         }
       }}
       onPointerMove={(e) => {
-        if (interactiveSplit && e.buttons === 1) handlePointer(e);
+        if (interactiveSplit && isDraggingRef.current) handlePointer(e);
+      }}
+      onPointerUp={() => {
+        isDraggingRef.current = false;
+      }}
+      onPointerCancel={() => {
+        isDraggingRef.current = false;
       }}
     >
       {!textureReady && (

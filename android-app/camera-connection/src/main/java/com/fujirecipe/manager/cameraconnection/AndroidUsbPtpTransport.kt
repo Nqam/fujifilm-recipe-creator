@@ -31,6 +31,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.atomic.AtomicInteger
@@ -282,7 +284,19 @@ class CameraConnectionManager(
         override fun onReceive(ctx: Context, intent: Intent) {
             when (intent.action) {
                 ACTION_USB_PERMISSION -> {
-                    scanAndConnect()
+                    val granted = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)
+                    if (granted) {
+                        scanAndConnect()
+                    } else {
+                        val usbDevice = findAttachedFujifilmDevice()
+                        if (usbDevice != null) {
+                            _connectionState.value = CameraConnectionState.PermissionRequired(
+                                usbDeviceName = usbDevice.productName ?: "Fujifilm X-M5",
+                                vendorId = usbDevice.vendorId,
+                                productId = usbDevice.productId
+                            )
+                        }
+                    }
                 }
                 UsbManager.ACTION_USB_DEVICE_ATTACHED -> {
                     scanAndConnect()
@@ -350,25 +364,29 @@ class CameraConnectionManager(
         usbManager.requestPermission(device, pi)
     }
 
+    private val connectMutex = Mutex()
+
     fun scanAndConnect() {
         scope.launch {
-            val usbDevice = findAttachedFujifilmDevice()
-            if (usbDevice != null) {
-                if (!usbManager.hasPermission(usbDevice)) {
-                    _connectionState.value = CameraConnectionState.PermissionRequired(
-                        usbDeviceName = usbDevice.productName ?: "Fujifilm X-M5",
-                        vendorId = usbDevice.vendorId,
-                        productId = usbDevice.productId
-                    )
-                    return@launch
-                }
-                connectWithTransport(AndroidUsbPtpTransport(usbManager, usbDevice))
-            } else if (allowSimulatedFallback) {
-                connectWithTransport(SimulatedXm5Transport())
-            } else {
-                activeSession?.transport?.closeSession()
+            connectMutex.withLock {
+                runCatching { activeSession?.transport?.closeSession() }
                 activeSession = null
-                _connectionState.value = CameraConnectionState.Disconnected
+                val usbDevice = findAttachedFujifilmDevice()
+                if (usbDevice != null) {
+                    if (!usbManager.hasPermission(usbDevice)) {
+                        _connectionState.value = CameraConnectionState.PermissionRequired(
+                            usbDeviceName = usbDevice.productName ?: "Fujifilm X-M5",
+                            vendorId = usbDevice.vendorId,
+                            productId = usbDevice.productId
+                        )
+                        return@withLock
+                    }
+                    connectWithTransport(AndroidUsbPtpTransport(usbManager, usbDevice))
+                } else if (allowSimulatedFallback) {
+                    connectWithTransport(SimulatedXm5Transport())
+                } else {
+                    _connectionState.value = CameraConnectionState.Disconnected
+                }
             }
         }
     }

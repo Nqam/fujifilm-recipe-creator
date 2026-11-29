@@ -1,9 +1,9 @@
 ﻿{
-    "published_at":  "2026-11-29T12:59:25Z",
-    "version":  "1.3.24",
-    "release_notes":  "v1.3.24: добавлена функция «Рецепт по фото» в разделах «Мои рецепты» и «Конструктор» (офлайн-анализ стиля фото и автоподбор параметров Fujifilm X-M5) с поддержкой JPEG, PNG, WebP и HEIC/HEIF.",
-    "sha256":  "88132678a0cf72712877918a535cbbf9c736c91044dea6e78edc03c3c90974cb",
-    "size_bytes":  108505968,
-    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.24/FujiRecipeManager-latest.apk",
-    "version_code":  58
+    "published_at":  "2026-11-29T13:43:05Z",
+    "version":  "1.3.25",
+    "release_notes":  "v1.3.25: исправлены все найденные баги подключения камеры (USB мьютекс, проверка разрешений, отклик имени слота), адаптивность под узкие мобильные экраны (320-390dp/px), работа ползунков/undo, утечки ObjectURL/MediaStream, а также включена блокировка портретной ориентации везде, кроме полноэкранного превью.",
+    "sha256":  "cb7f7ee6d8b773e8ddc6252f776e45cb635fef6e9555624d4ed9e7f7387551ab",
+    "size_bytes":  108522356,
+    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.25/FujiRecipeManager-latest.apk",
+    "version_code":  59
 }

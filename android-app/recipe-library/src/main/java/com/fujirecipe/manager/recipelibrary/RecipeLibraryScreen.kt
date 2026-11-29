@@ -835,10 +835,11 @@ fun CompactRecipeCard(
                     overflow = TextOverflow.Ellipsis
                 )
 
-                Row(
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Button(
                         onClick = onTransferToCamera,
@@ -1136,22 +1137,22 @@ fun RecipeDetailScreen(
                     Spacer(Modifier.width(8.dp))
                     Text("Перенести на камеру (C1–C4)", fontWeight = FontWeight.Bold)
                 }
-                Row(
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     OutlinedButton(
                         onClick = onOpenInEditor,
-                        modifier = Modifier.weight(1.2f),
-                        contentPadding = PaddingValues(horizontal = 8.dp)
+                        contentPadding = PaddingValues(horizontal = 12.dp)
                     ) {
                         Text("В конструктор", maxLines = 1, fontSize = 13.sp)
                     }
                     if (onExportJson != null) {
                         OutlinedButton(
                             onClick = onExportJson,
-                            modifier = Modifier.weight(0.9f),
-                            contentPadding = PaddingValues(horizontal = 8.dp)
+                            contentPadding = PaddingValues(horizontal = 12.dp)
                         ) {
                             Text("JSON", maxLines = 1, fontSize = 13.sp)
                         }
@@ -1159,8 +1160,7 @@ fun RecipeDetailScreen(
                     if (onExportQr != null) {
                         OutlinedButton(
                             onClick = onExportQr,
-                            modifier = Modifier.weight(0.9f),
-                            contentPadding = PaddingValues(horizontal = 8.dp)
+                            contentPadding = PaddingValues(horizontal = 12.dp)
                         ) {
                             Text("QR-код", maxLines = 1, fontSize = 13.sp)
                         }

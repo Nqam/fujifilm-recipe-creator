@@ -8,8 +8,6 @@ import {
 export interface PhotoAnalysisResult {
   recipe: Recipe;
   reasonRu: string;
-  /** Object URL of a browser-renderable preview image (converted from HEIC if needed). */
-  previewUrl: string;
 }
 
 function isHeicFile(file: File): boolean {
@@ -31,7 +29,8 @@ function isHeicFile(file: File): boolean {
  */
 export async function decodeImageFile(
   file: File,
-  maxDim = 256
+  maxDim = 256,
+  withPreviewUrl = true
 ): Promise<{ data: Uint8ClampedArray; width: number; height: number; previewUrl: string }> {
   let renderBlob: Blob = file;
   let bitmap: ImageBitmap | null = null;
@@ -73,7 +72,7 @@ export async function decodeImageFile(
   bitmap.close();
 
   const imgData = ctx.getImageData(0, 0, width, height);
-  const previewUrl = URL.createObjectURL(renderBlob);
+  const previewUrl = withPreviewUrl ? URL.createObjectURL(renderBlob) : "";
   return { data: imgData.data, width, height, previewUrl };
 }
 
@@ -353,8 +352,8 @@ export function analyzeRgbaToRecipe(
     else if (greenRatio > 0.42) category = "nature-landscape";
     else if (warmRatio > 0.52 && highWarmth > 0.05) category = "sunsets-sunrises";
     else if (p75 < 0.35) category = "night";
-    else if (simulation === "CLASSIC_NEG" || simulation === "ETERNA") category = "cinematic";
-    else if (simulation === "NOSTALGIC_NEG") category = "vintage";
+    else if (simulation === "CLASSIC_NEG" || simulation === "ETERNA") category = "street";
+    else if (simulation === "NOSTALGIC_NEG") category = "travel";
     else category = "universal";
 
     reasonParts.push(`подобрана симуляция ${getSimInfo(simulation).shortName}`);
@@ -490,7 +489,7 @@ export function analyzeRgbaToRecipe(
 }
 
 export async function analyzePhotoFileToRecipe(file: File): Promise<PhotoAnalysisResult> {
-  const { data, width, height, previewUrl } = await decodeImageFile(file, 256);
+  const { data, width, height } = await decodeImageFile(file, 256, false);
   const { recipe, reasonRu } = analyzeRgbaToRecipe(data, width, height, file.name);
-  return { recipe, reasonRu, previewUrl };
+  return { recipe, reasonRu };
 }

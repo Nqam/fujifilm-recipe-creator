@@ -289,11 +289,11 @@ html, body {
   height: 100%;
   overflow: hidden;
   user-select: none;
-  touch-action: none;
 }
 
 .preview-stage.interactive-split {
   cursor: ew-resize;
+  touch-action: none;
 }
 
 .preview-canvas {
@@ -614,6 +614,7 @@ html, body {
   display: flex;
   gap: 8px;
   justify-content: flex-end;
+  flex-wrap: wrap;
   margin-top: 12px;
 }
 
@@ -743,6 +744,7 @@ html, body {
 
 .card-footer-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 10px;
   align-items: center;
@@ -832,7 +834,7 @@ html, body {
 }
 
 .app-shell[data-view="mobile"] .editor-preview-col {
-  top: calc(54px + env(safe-area-inset-top));
+  top: calc(62px + env(safe-area-inset-top));
   padding: 6px 0 8px;
   border-bottom: 1px solid var(--border);
 }
@@ -843,6 +845,7 @@ html, body {
 }
 
 .app-shell[data-view="mobile"] .sliders-grid,
+.app-shell[data-view="mobile"] .form-row-2,
 .app-shell[data-view="mobile"] .form-row-3 {
   grid-template-columns: 1fr;
 }

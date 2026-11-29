@@ -56,6 +56,7 @@ export const RecipeEditorView: React.FC<Props> = ({
     const nextCat = PREVIEW_SCENE_CATEGORIES.some((c) => c.id === recipe.category)
       ? recipe.category
       : "universal";
+    setCustomPhoto(null);
     setSceneCat(nextCat);
     setPhotoIdx(1);
   }, [recipe.id, recipe.category]);
@@ -268,7 +269,7 @@ export const RecipeEditorView: React.FC<Props> = ({
           <SliderRow label="Сдвиг ББ: Синий (B)" value={s.wb_shift_b} min={-9} max={9} step={1} onChange={(v) => updateSettings("wb_shift_b", v)} />
           <SliderRow label="Света (Highlight)" value={s.highlight} min={-2} max={4} step={0.5} onChange={(v) => updateSettings("highlight", v)} />
           <SliderRow label="Тени (Shadow)" value={s.shadow} min={-2} max={4} step={0.5} onChange={(v) => updateSettings("shadow", v)} />
-          <SliderRow label="Цвет (Color)" value={s.color} min={-4} max={4} step={1} onChange={(v) => updateSettings("color", v)} />
+          <SliderRow label="Цвет (Color)" value={s.color} min={-4} max={4} step={1} disabled={simInfo.isMonochrome} onChange={(v) => updateSettings("color", v)} />
           <SliderRow label="Резкость (Sharpness)" value={s.sharpness} min={-4} max={4} step={1} onChange={(v) => updateSettings("sharpness", v)} />
           <SliderRow label="Шумоподавление (NR)" value={s.high_iso_nr} min={-4} max={4} step={1} onChange={(v) => updateSettings("high_iso_nr", v)} />
           <SliderRow label="Чёткость (Clarity)" value={s.clarity} min={-5} max={5} step={1} onChange={(v) => updateSettings("clarity", v)} />
@@ -348,6 +349,9 @@ export const RecipeEditorView: React.FC<Props> = ({
           <button className="btn btn-secondary" onClick={() => onExportQr(recipe)}>
             <QrCode size={16} /> QR
           </button>
+          <button className="btn btn-secondary" onClick={() => onSendToCamera(recipe)} title="В камеру">
+            <Usb size={16} /> В камеру
+          </button>
           <button className="btn btn-secondary" onClick={() => onChange(createNewRecipe())} title="Сброс">
             <RotateCcw size={16} />
           </button>
@@ -363,14 +367,15 @@ const SliderRow: React.FC<{
   min: number;
   max: number;
   step: number;
+  disabled?: boolean;
   onChange: (v: number) => void;
-}> = ({ label, value, min, max, step, onChange }) => {
+}> = ({ label, value, min, max, step, disabled = false, onChange }) => {
   const clampStep = (next: number) => {
     const clamped = Math.max(min, Math.min(max, next));
     return Math.round(clamped * 10) / 10;
   };
   return (
-    <div className="slider-row">
+    <div className="slider-row" style={disabled ? { opacity: 0.45, pointerEvents: "none" } : undefined}>
       <div className="slider-header">
         <span>{label}</span>
         <div className="slider-stepper">

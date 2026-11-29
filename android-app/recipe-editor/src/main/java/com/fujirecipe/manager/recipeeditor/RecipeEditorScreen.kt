@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
@@ -140,14 +142,32 @@ fun RecipeEditorScreen(
     val initialSnapshot = remember(baseRecipe.id, baseRecipe.version) {
         EditorSnapshot(baseRecipe.filmSimulationEnum, baseRecipe.settings.normalizedFor(baseRecipe.filmSimulationEnum))
     }
-    val undoStack = remember(baseRecipe.id) { mutableStateListOf<EditorSnapshot>() }
+    val undoStack = remember(baseRecipe.id, baseRecipe.version) { mutableStateListOf<EditorSnapshot>() }
+    var pendingDragSnapshot by remember(baseRecipe.id, baseRecipe.version) { mutableStateOf<EditorSnapshot?>(null) }
 
     fun pushUndoAndApply(newSim: FilmSimulation = currentSim, newSettings: RecipeSettings = currentSettings) {
+        pendingDragSnapshot = null
         if (newSim != currentSim || newSettings != currentSettings) {
             undoStack.add(EditorSnapshot(currentSim, currentSettings))
             if (undoStack.size > 40) undoStack.removeAt(0)
             currentSim = newSim
-            currentSettings = newSettings.normalizedFor(newSim)
+            currentSettings = newSettings
+        }
+    }
+
+    fun updateLiveSettings(newSettings: RecipeSettings) {
+        if (pendingDragSnapshot == null) {
+            pendingDragSnapshot = EditorSnapshot(currentSim, currentSettings)
+        }
+        currentSettings = newSettings
+    }
+
+    fun commitDragUndo() {
+        val snap = pendingDragSnapshot ?: return
+        pendingDragSnapshot = null
+        if (snap.settings != currentSettings || snap.simulation != currentSim) {
+            undoStack.add(snap)
+            if (undoStack.size > 40) undoStack.removeAt(0)
         }
     }
 
@@ -161,7 +181,7 @@ fun RecipeEditorScreen(
     var showBasePickerDialog by remember { mutableStateOf(false) }
     var showVersionHistoryDialog by remember { mutableStateOf(false) }
     var previewResetSignal by remember { mutableStateOf(0) }
-    var photoMatchBanner by remember(baseRecipe.id) {
+    var photoMatchBanner by remember(baseRecipe.id, baseRecipe.version) {
         mutableStateOf(
             if (baseRecipe.id.startsWith("photo-")) baseRecipe.description else null
         )
@@ -236,7 +256,8 @@ fun RecipeEditorScreen(
             resetSignal = previewResetSignal,
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(0.50f)
+                .heightIn(min = 180.dp)
+                .weight(0.46f)
         )
 
         // Clean Aligned Single-Row Action Bar
@@ -296,7 +317,6 @@ fun RecipeEditorScreen(
             ) {
                 Icon(Icons.Default.RestartAlt, contentDescription = "Сброс", modifier = Modifier.size(16.dp))
             }
-            Spacer(Modifier.weight(1f))
             Button(
                 onClick = { onSaveRecipe(buildCurrentRecipe()) },
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
@@ -336,7 +356,7 @@ fun RecipeEditorScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(0.50f),
+                .weight(0.54f),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (versionHistory.isNotEmpty()) {
@@ -442,8 +462,9 @@ fun RecipeEditorScreen(
                             isModified = currentSettings.wbColorTemp != initialSnapshot.settings.wbColorTemp,
                             onValueChange = { newK ->
                                 val roundedK = ((newK.roundToInt() + 5) / 10) * 10
-                                pushUndoAndApply(newSettings = currentSettings.copy(wbColorTemp = roundedK.coerceIn(2500, 10000)))
+                                updateLiveSettings(currentSettings.copy(wbColorTemp = roundedK.coerceIn(2500, 10000)))
                             },
+                            onValueChangeFinished = { commitDragUndo() },
                             onReset = { pushUndoAndApply(newSettings = currentSettings.copy(wbColorTemp = 5500)) }
                         )
                     }
@@ -455,7 +476,8 @@ fun RecipeEditorScreen(
                         valueRange = -9f..9f,
                         stepSize = 1f,
                         isModified = currentSettings.wbShiftR != initialSnapshot.settings.wbShiftR,
-                        onValueChange = { pushUndoAndApply(newSettings = currentSettings.copy(wbShiftR = it.roundToInt().coerceIn(-9, 9))) },
+                        onValueChange = { updateLiveSettings(currentSettings.copy(wbShiftR = it.roundToInt().coerceIn(-9, 9))) },
+                        onValueChangeFinished = { commitDragUndo() },
                         onReset = { pushUndoAndApply(newSettings = currentSettings.copy(wbShiftR = 0)) }
                     )
 
@@ -466,7 +488,8 @@ fun RecipeEditorScreen(
                         valueRange = -9f..9f,
                         stepSize = 1f,
                         isModified = currentSettings.wbShiftB != initialSnapshot.settings.wbShiftB,
-                        onValueChange = { pushUndoAndApply(newSettings = currentSettings.copy(wbShiftB = it.roundToInt().coerceIn(-9, 9))) },
+                        onValueChange = { updateLiveSettings(currentSettings.copy(wbShiftB = it.roundToInt().coerceIn(-9, 9))) },
+                        onValueChangeFinished = { commitDragUndo() },
                         onReset = { pushUndoAndApply(newSettings = currentSettings.copy(wbShiftB = 0)) }
                     )
                 }
@@ -487,7 +510,8 @@ fun RecipeEditorScreen(
                         valueRange = -2f..4f,
                         stepSize = 0.5f,
                         isModified = currentSettings.highlight != initialSnapshot.settings.highlight,
-                        onValueChange = { pushUndoAndApply(newSettings = currentSettings.copy(highlight = (it * 2f).roundToInt() / 2f)) },
+                        onValueChange = { updateLiveSettings(currentSettings.copy(highlight = (it * 2f).roundToInt() / 2f)) },
+                        onValueChangeFinished = { commitDragUndo() },
                         onReset = { pushUndoAndApply(newSettings = currentSettings.copy(highlight = 0f)) }
                     )
 
@@ -498,7 +522,8 @@ fun RecipeEditorScreen(
                         valueRange = -2f..4f,
                         stepSize = 0.5f,
                         isModified = currentSettings.shadow != initialSnapshot.settings.shadow,
-                        onValueChange = { pushUndoAndApply(newSettings = currentSettings.copy(shadow = (it * 2f).roundToInt() / 2f)) },
+                        onValueChange = { updateLiveSettings(currentSettings.copy(shadow = (it * 2f).roundToInt() / 2f)) },
+                        onValueChangeFinished = { commitDragUndo() },
                         onReset = { pushUndoAndApply(newSettings = currentSettings.copy(shadow = 0f)) }
                     )
 
@@ -510,7 +535,8 @@ fun RecipeEditorScreen(
                             valueRange = -4f..4f,
                             stepSize = 1f,
                             isModified = currentSettings.color != initialSnapshot.settings.color,
-                            onValueChange = { pushUndoAndApply(newSettings = currentSettings.copy(color = it.roundToInt())) },
+                            onValueChange = { updateLiveSettings(currentSettings.copy(color = it.roundToInt())) },
+                            onValueChangeFinished = { commitDragUndo() },
                             onReset = { pushUndoAndApply(newSettings = currentSettings.copy(color = 0)) }
                         )
                     } else if (currentSim.supportsMonoToning) {
@@ -521,7 +547,8 @@ fun RecipeEditorScreen(
                             valueRange = -18f..18f,
                             stepSize = 1f,
                             isModified = currentSettings.monoWc != initialSnapshot.settings.monoWc,
-                            onValueChange = { pushUndoAndApply(newSettings = currentSettings.copy(monoWc = it.roundToInt())) },
+                            onValueChange = { updateLiveSettings(currentSettings.copy(monoWc = it.roundToInt())) },
+                            onValueChangeFinished = { commitDragUndo() },
                             onReset = { pushUndoAndApply(newSettings = currentSettings.copy(monoWc = 0)) }
                         )
                         CompactSliderControl(
@@ -531,7 +558,8 @@ fun RecipeEditorScreen(
                             valueRange = -18f..18f,
                             stepSize = 1f,
                             isModified = currentSettings.monoMg != initialSnapshot.settings.monoMg,
-                            onValueChange = { pushUndoAndApply(newSettings = currentSettings.copy(monoMg = it.roundToInt())) },
+                            onValueChange = { updateLiveSettings(currentSettings.copy(monoMg = it.roundToInt())) },
+                            onValueChangeFinished = { commitDragUndo() },
                             onReset = { pushUndoAndApply(newSettings = currentSettings.copy(monoMg = 0)) }
                         )
                     }
@@ -543,7 +571,8 @@ fun RecipeEditorScreen(
                         valueRange = -4f..4f,
                         stepSize = 1f,
                         isModified = currentSettings.sharpness != initialSnapshot.settings.sharpness,
-                        onValueChange = { pushUndoAndApply(newSettings = currentSettings.copy(sharpness = it.roundToInt())) },
+                        onValueChange = { updateLiveSettings(currentSettings.copy(sharpness = it.roundToInt())) },
+                        onValueChangeFinished = { commitDragUndo() },
                         onReset = { pushUndoAndApply(newSettings = currentSettings.copy(sharpness = 0)) }
                     )
 
@@ -554,7 +583,8 @@ fun RecipeEditorScreen(
                         valueRange = -4f..4f,
                         stepSize = 1f,
                         isModified = currentSettings.highIsoNr != initialSnapshot.settings.highIsoNr,
-                        onValueChange = { pushUndoAndApply(newSettings = currentSettings.copy(highIsoNr = it.roundToInt())) },
+                        onValueChange = { updateLiveSettings(currentSettings.copy(highIsoNr = it.roundToInt())) },
+                        onValueChangeFinished = { commitDragUndo() },
                         onReset = { pushUndoAndApply(newSettings = currentSettings.copy(highIsoNr = 0)) }
                     )
 
@@ -565,7 +595,8 @@ fun RecipeEditorScreen(
                         valueRange = -5f..5f,
                         stepSize = 1f,
                         isModified = currentSettings.clarity != initialSnapshot.settings.clarity,
-                        onValueChange = { pushUndoAndApply(newSettings = currentSettings.copy(clarity = it.roundToInt())) },
+                        onValueChange = { updateLiveSettings(currentSettings.copy(clarity = it.roundToInt())) },
+                        onValueChangeFinished = { commitDragUndo() },
                         onReset = { pushUndoAndApply(newSettings = currentSettings.copy(clarity = 0)) }
                     )
                 }
@@ -695,7 +726,10 @@ fun RecipeEditorScreen(
                 if (diffs.isEmpty()) {
                     Text("Все параметры совпадают с исходным рецептом «${baseRecipe.name}».")
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.verticalScroll(rememberScrollState())
+                    ) {
                         diffs.forEach { line -> Text(line, fontFamily = FontFamily.Monospace, fontSize = 12.sp) }
                     }
                 }
@@ -839,6 +873,7 @@ private fun CompactSliderControl(
     stepSize: Float,
     isModified: Boolean,
     onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit = {},
     onReset: () -> Unit
 ) {
     val totalSteps = (((valueRange.endInclusive - valueRange.start) / stepSize).roundToInt() - 1).coerceAtLeast(0)
@@ -876,7 +911,10 @@ private fun CompactSliderControl(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(
-                onClick = { onValueChange((value - stepSize).coerceIn(valueRange.start, valueRange.endInclusive)) },
+                onClick = {
+                    onValueChange((value - stepSize).coerceIn(valueRange.start, valueRange.endInclusive))
+                    onValueChangeFinished()
+                },
                 modifier = Modifier.size(30.dp)
             ) {
                 Icon(Icons.Default.Remove, contentDescription = "Меньше", modifier = Modifier.size(16.dp))
@@ -884,6 +922,7 @@ private fun CompactSliderControl(
             Slider(
                 value = value.coerceIn(valueRange.start, valueRange.endInclusive),
                 onValueChange = onValueChange,
+                onValueChangeFinished = onValueChangeFinished,
                 valueRange = valueRange,
                 steps = totalSteps,
                 modifier = Modifier
@@ -891,7 +930,10 @@ private fun CompactSliderControl(
                     .height(28.dp)
             )
             IconButton(
-                onClick = { onValueChange((value + stepSize).coerceIn(valueRange.start, valueRange.endInclusive)) },
+                onClick = {
+                    onValueChange((value + stepSize).coerceIn(valueRange.start, valueRange.endInclusive))
+                    onValueChangeFinished()
+                },
                 modifier = Modifier.size(30.dp)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Больше", modifier = Modifier.size(16.dp))

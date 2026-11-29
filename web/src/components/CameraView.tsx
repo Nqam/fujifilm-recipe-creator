@@ -12,6 +12,7 @@ import {
 import { createNewRecipe, getScenePhotoPath, getSimInfo, type Recipe, type RecipeSettings } from "../types/recipe";
 import { FujiShaderPreview } from "./FujiShaderPreview";
 import { ScenePhotoPicker } from "./ScenePhotoPicker";
+import { decodeImageFile } from "../lib/photoToRecipe";
 
 interface Props {
   baseUrl: string;
@@ -264,7 +265,14 @@ export const CameraView: React.FC<Props> = ({
                   setCustomPhotoUrl(null);
                   setPhotoIdx(idx);
                 }}
-                onCustomPhotoFile={(file) => setCustomPhotoUrl(URL.createObjectURL(file))}
+                onCustomPhotoFile={async (file) => {
+                  try {
+                    const decoded = await decodeImageFile(file, 1280);
+                    setCustomPhotoUrl(decoded.previewUrl);
+                  } catch {
+                    setCustomPhotoUrl(URL.createObjectURL(file));
+                  }
+                }}
               />
             </div>
             <select

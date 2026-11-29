@@ -47,7 +47,7 @@ export const QrExportModal: React.FC<ExportModalProps> = ({ recipe, onClose }) =
           {qrUrl ? <img src={qrUrl} alt={recipe.name} className="qr-image" /> : <div className="muted">Генерация QR…</div>}
           <div className="qr-caption">{recipe.name}</div>
         </div>
-        <div className="modal-actions">
+        <div className="modal-actions wrap">
           <button className="btn btn-secondary" onClick={copyLink}>
             <Copy size={16} /> {copied ? "Ссылка скопирована" : "Копировать ссылку"}
           </button>
@@ -71,6 +71,7 @@ export const QrImportModal: React.FC<ImportModalProps> = ({ onImport, onClose })
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number>(0);
+  const mountedRef = useRef(true);
   const [scanning, setScanning] = useState(false);
   const [manualText, setManualText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -87,7 +88,13 @@ export const QrImportModal: React.FC<ImportModalProps> = ({ onImport, onClose })
     setScanning(false);
   };
 
-  useEffect(() => () => stopCamera(), []);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      stopCamera();
+    };
+  }, []);
 
   const handleDecoded = (raw: string) => {
     const recipe = decodeRecipeFromString(raw);
@@ -106,6 +113,10 @@ export const QrImportModal: React.FC<ImportModalProps> = ({ onImport, onClose })
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "environment" },
       });
+      if (!mountedRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       streamRef.current = stream;
       setScanning(true);
 
@@ -187,7 +198,7 @@ export const QrImportModal: React.FC<ImportModalProps> = ({ onImport, onClose })
           value={manualText}
           onChange={(e) => setManualText(e.target.value)}
         />
-        <div className="modal-actions">
+        <div className="modal-actions wrap">
           <button className="btn btn-primary" onClick={() => handleDecoded(manualText)} disabled={!manualText.trim()}>
             Импортировать рецепт
           </button>

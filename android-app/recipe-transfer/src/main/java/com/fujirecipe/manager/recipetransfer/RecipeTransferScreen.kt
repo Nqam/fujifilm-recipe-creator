@@ -10,6 +10,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,8 +24,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.CameraAlt
@@ -293,7 +297,9 @@ fun CameraTransferScreen(
 
                         OutlinedTextField(
                             value = customSlotName,
-                            onValueChange = { customSlotName = PtpStringCodec.sanitizeSlotName(it) },
+                            onValueChange = { raw ->
+                                customSlotName = raw.filter { ch -> ch.code in 0x20..0x7E }.take(25)
+                            },
                             label = { Text("Название слота в камере (до 25 символов)") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
@@ -542,7 +548,10 @@ fun CameraTransferScreen(
                 Text("Подтверждение перезаписи слота C$targetSlot")
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.verticalScroll(rememberScrollState())
+                ) {
                     Text(
                         text = "Текущий слот C$targetSlot: «${currentSlot?.customName?.ifBlank { "Без имени" } ?: "Неизвестно"}» (${currentSlot?.simulation?.shortName ?: "—"})",
                         style = MaterialTheme.typography.bodySmall
@@ -579,7 +588,10 @@ fun CameraTransferScreen(
                 Button(
                     onClick = {
                         showConfirmOverwriteDialog = false
-                        onConfirmWriteToSlot(targetSlot, customSlotName.ifBlank { recipe.name }, recipe)
+                        val sanitized = PtpStringCodec.sanitizeSlotName(customSlotName).ifBlank {
+                            PtpStringCodec.sanitizeSlotName(recipe.name)
+                        }
+                        onConfirmWriteToSlot(targetSlot, sanitized, recipe)
                     }
                 ) {
                     Text("Подтвердить запись в C$targetSlot")
@@ -655,7 +667,10 @@ fun CameraTransferScreen(
                 if (transferErrorMessage != null) {
                     Text(transferErrorMessage, color = MaterialTheme.colorScheme.error)
                 } else if (lastWriteReport != null) {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.verticalScroll(rememberScrollState())
+                    ) {
                         Text(
                             text = "Слот C${lastWriteReport.slotNumber}: имя в камере «${lastWriteReport.readBackSlotName}»",
                             fontWeight = FontWeight.Bold
@@ -1062,9 +1077,10 @@ private fun SlotCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Row(
+                    @OptIn(ExperimentalLayoutApi::class)
+                    FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         FilterChip(
                             selected = isSelected,

@@ -1,6 +1,9 @@
 package com.fujirecipe.manager.recipepreview
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
+import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -747,19 +750,26 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
 
     override fun onDrawFrame(gl: GL10?) {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
-        val bmp = bitmap ?: return
-        if (bmp.isRecycled) return
+        val bmp: Bitmap?
+        val shouldUpload: Boolean
+        synchronized(this) {
+            bmp = bitmap
+            shouldUpload = bitmapDirty
+            if (shouldUpload && bmp != null && !bmp.isRecycled) {
+                bitmapDirty = false
+            }
+        }
+        if (bmp == null || bmp.isRecycled) return
 
         updateAspectQuad(bmp.width, bmp.height)
 
-        if (bitmapDirty) {
+        if (shouldUpload) {
             GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textureId)
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
             GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bmp, 0)
-            bitmapDirty = false
         }
 
         GLES20.glUseProgram(programId)
@@ -1002,16 +1012,18 @@ fun FujiGlShaderView(
     val lifecycleOwner = LocalLifecycleOwner.current
 
     LaunchedEffect(bitmap, simulation, settings, showBeforeOriginal, splitBeforeAfter, splitPosition, cropToFill) {
-        if (renderer.bitmap !== bitmap) {
-            renderer.bitmap = bitmap
-            renderer.bitmapDirty = true
+        synchronized(renderer) {
+            if (renderer.bitmap !== bitmap) {
+                renderer.bitmap = bitmap
+                renderer.bitmapDirty = true
+            }
+            renderer.simulation = simulation
+            renderer.settings = settings
+            renderer.showBeforeOriginal = showBeforeOriginal
+            renderer.splitBeforeAfter = splitBeforeAfter
+            renderer.splitPosition = splitPosition
+            renderer.cropToFill = cropToFill
         }
-        renderer.simulation = simulation
-        renderer.settings = settings
-        renderer.showBeforeOriginal = showBeforeOriginal
-        renderer.splitBeforeAfter = splitBeforeAfter
-        renderer.splitPosition = splitPosition
-        renderer.cropToFill = cropToFill
         glViewRef?.requestRender()
     }
 
@@ -1387,7 +1399,10 @@ fun InteractiveRecipePreviewPanel(
             onDismissRequest = { showComparePicker = false },
             title = { Text("Выберите рецепт для сравнения") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.verticalScroll(rememberScrollState())
+                ) {
                     comparisonCandidates.take(6).forEach { cand ->
                         Surface(
                             modifier = Modifier
@@ -1419,6 +1434,18 @@ fun InteractiveRecipePreviewPanel(
     if (isFullscreen) {
         var showSidePanel by remember { mutableStateOf(false) }
         val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val hostContext = LocalContext.current
+        DisposableEffect(Unit) {
+            var c: Context? = hostContext
+            while (c is ContextWrapper && c !is Activity) {
+                c = c.baseContext
+            }
+            val hostActivity = c as? Activity
+            hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR
+            onDispose {
+                hostActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            }
+        }
         Dialog(
             onDismissRequest = { isFullscreen = false },
             properties = DialogProperties(

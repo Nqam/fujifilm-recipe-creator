@@ -159,7 +159,12 @@ export async function connectFujiCamera(): Promise<ConnectedCamera> {
     const { device, transport } = await requestFujiCamera();
     client = new FujiPtpClient(transport);
     fallbackName = device.productName || "Fujifilm Camera";
-    await client.openSession();
+    try {
+      await client.openSession();
+    } catch (err) {
+      await client.closeSession().catch(() => {});
+      throw err;
+    }
   }
 
   try {
@@ -361,7 +366,14 @@ export async function writeRecipeToSlot(
       }
     }
 
-    await client.command(0x1016, [BANK_PROP.NAME], encodePtpString(recipe.name, `Recipe C${slot}`));
+    const nameResp = await client.command(
+      0x1016,
+      [BANK_PROP.NAME],
+      encodePtpString(recipe.name, `Recipe C${slot}`)
+    );
+    if (nameResp.code !== RESP_OK) {
+      warnings.push(`Название слота (PTP 0x${nameResp.code.toString(16)})`);
+    }
 
     const slotState = await readSlot(client, slot);
     return { slotState, warnings };
