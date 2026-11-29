@@ -1,9 +1,9 @@
 ﻿{
-    "published_at":  "2026-11-28T21:50:10Z",
-    "version":  "1.3.17",
-    "release_notes":  "v1.3.17: добавлено живое сканирование QR-кода камерой (Google Code Scanner) в разделе «Мои рецепты».",
-    "sha256":  "11a06371641ab3ee1735d1716ab781f879e2d21d83fa8cfd223db7f6b777b6c4",
+    "published_at":  "2026-11-29T10:56:05Z",
+    "version":  "1.3.18",
+    "release_notes":  "v1.3.18: точные канальные фильтры монохрома (Ye/R/G), чистое тонирование средних тонов и полная синхронизация цветопередачи между веб- и Android-версиями.",
+    "sha256":  "69d6470c0fde39511ef90f6f6e4fbaaee1e83346d9f01bc1619724f2d3a2e917",
     "size_bytes":  108456324,
-    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.17/FujiRecipeManager-latest.apk",
-    "version_code":  51
+    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.18/FujiRecipeManager-latest.apk",
+    "version_code":  52
 }

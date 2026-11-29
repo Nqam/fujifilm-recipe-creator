@@ -30,6 +30,13 @@ export function computeFilmSimParameters(simId: string): [number, number, number
   }
 }
 
+export function computeMonoFilterWeights(simId: string): [number, number, number] {
+  if (simId.endsWith("_YE")) return [0.42, 0.52, 0.06];
+  if (simId.endsWith("_R")) return [0.65, 0.30, 0.05];
+  if (simId.endsWith("_G")) return [0.18, 0.72, 0.10];
+  return [0.2126, 0.7152, 0.0722];
+}
+
 export function computeWbGains(s: RecipeSettings, warmTint: number, magTint: number): [number, number, number] {
   let kelvinDelta = 0;
   switch (s.white_balance) {
@@ -88,6 +95,7 @@ export const FRAGMENT_SHADER = `
   uniform float uGrainAmount;
   uniform float uGrainScale;
   uniform vec2 uMonoShift;
+  uniform vec3 uMonoWeights;
 
   float rand(vec2 co) {
     return fract(sin(dot(co.xy, vec2(12.9898, 78.233))) * 43758.5453);
@@ -112,25 +120,28 @@ export const FRAGMENT_SHADER = `
     }
 
     vec3 col = src.rgb * uWbGain;
-    float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
-    vec3 chroma = col - vec3(luma);
-    col = vec3(luma) + chroma * uSaturation;
-
-    float satMeasure = length(chroma);
-    col *= (1.0 - uColorChrome * satMeasure * 0.45);
-
-    float blueDominance = clamp(col.b - max(col.r, col.g), 0.0, 1.0);
-    col.rgb *= (1.0 - uColorChromeBlue * blueDominance * 0.55);
-
-    col = applyToneCurve(col, uContrast, uHighlight, uShadow, uClarity);
 
     if (uIsMono == 1) {
-      float m = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      float m = clamp(dot(col, uMonoWeights), 0.0, 1.0);
+      vec3 mono = applyToneCurve(vec3(m), uContrast, uHighlight, uShadow, uClarity);
+      float toneWeight = clamp(sin(mono.r * 3.14159) * 1.15, 0.0, 1.0);
       col = vec3(
-        m + uMonoShift.x + uMonoShift.y * 0.6,
-        m - uMonoShift.y,
-        m - uMonoShift.x + uMonoShift.y * 0.6
+        mono.r + (uMonoShift.x + uMonoShift.y * 0.6) * toneWeight,
+        mono.g - uMonoShift.y * toneWeight,
+        mono.b + (-uMonoShift.x + uMonoShift.y * 0.6) * toneWeight
       );
+    } else {
+      float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      vec3 chroma = col - vec3(luma);
+      col = vec3(luma) + chroma * uSaturation;
+
+      float satMeasure = length(chroma);
+      col *= (1.0 - uColorChrome * satMeasure * 0.45);
+
+      float blueDominance = clamp(col.b - max(col.r, col.g), 0.0, 1.0);
+      col.rgb *= (1.0 - uColorChromeBlue * blueDominance * 0.55);
+
+      col = applyToneCurve(col, uContrast, uHighlight, uShadow, uClarity);
     }
 
     if (uGrainAmount > 0.001) {
@@ -147,10 +158,12 @@ export function buildShaderUniforms(simulation: string, s: RecipeSettings) {
   const [baseSat, baseContrast, warmTint, magTint] = computeFilmSimParameters(simulation);
   const wbGains = computeWbGains(s, warmTint, magTint);
 
-  const sat = simInfo.isMonochrome ? 0 : Math.max(0, Math.min(2, baseSat * (1 + s.color * 0.12)));
+  const sat = simInfo.isMonochrome ? 0 : Math.max(0, Math.min(2, baseSat * (1 + s.color * 0.08)));
   const contrast = Math.max(0.5, Math.min(1.8, baseContrast));
 
-  const chromeLevel = (v: string) => (v === "STRONG" ? 1.0 : v === "WEAK" ? 0.5 : 0.0);
+  const ccLevel = s.color_chrome_effect === "STRONG" ? 0.24 : s.color_chrome_effect === "WEAK" ? 0.12 : 0.0;
+  const ccBlueLevel = s.color_chrome_fx_blue === "STRONG" ? 0.28 : s.color_chrome_fx_blue === "WEAK" ? 0.14 : 0.0;
+
   let grainAmount = 0;
   let grainScale = 900;
   switch (s.grain_effect) {
@@ -162,9 +175,9 @@ export function buildShaderUniforms(simulation: string, s: RecipeSettings) {
 
   let monoShift: [number, number] = [0, 0];
   if (simulation === "SEPIA") {
-    monoShift = [0.1, -0.02];
+    monoShift = [8 * 0.008, 2 * 0.008];
   } else if (simInfo.supportsMonoToning) {
-    monoShift = [s.mono_wc * 0.006, s.mono_mg * 0.005];
+    monoShift = [s.mono_wc * 0.008, s.mono_mg * 0.008];
   }
 
   return {
@@ -174,11 +187,12 @@ export function buildShaderUniforms(simulation: string, s: RecipeSettings) {
     wbGain: wbGains,
     highlight: s.highlight,
     shadow: s.shadow,
-    clarity: s.clarity,
-    colorChrome: chromeLevel(s.color_chrome_effect),
-    colorChromeBlue: chromeLevel(s.color_chrome_fx_blue),
+    clarity: s.clarity + s.sharpness * 0.35,
+    colorChrome: ccLevel,
+    colorChromeBlue: ccBlueLevel,
     grainAmount,
     grainScale,
     monoShift,
+    monoWeights: computeMonoFilterWeights(simulation),
   };
 }

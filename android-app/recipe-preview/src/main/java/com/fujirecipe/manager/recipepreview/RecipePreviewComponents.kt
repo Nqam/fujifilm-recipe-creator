@@ -274,6 +274,7 @@ object PreviewBitmapLoader {
         val highlight = settings.highlight
         val shadow = settings.shadow
         val isMono = simulation.isMonochrome
+        val monoWeights = computeMonoFilterWeights(simulation)
         val monoShiftX = (if (simulation == FilmSimulation.SEPIA) 8f else settings.monoWc.toFloat()) * 0.008f
         val monoShiftY = (if (simulation == FilmSimulation.SEPIA) 2f else settings.monoMg.toFloat()) * 0.008f
         val midX = w / 2
@@ -289,38 +290,40 @@ object PreviewBitmapLoader {
                 var g = ((px ushr 8) and 0xFF) / 255f * gainG
                 var b = (px and 0xFF) / 255f * gainB
 
-                val luma = 0.2126f * r + 0.7152f * g + 0.0722f * b
-                val cr = r - luma
-                val cg = g - luma
-                val cb = b - luma
-                r = luma + cr * colorFactor
-                g = luma + cg * colorFactor
-                b = luma + cb * colorFactor
-
-                if (ccLevel > 0f) {
-                    val satMeasure = kotlin.math.sqrt(cr * cr + cg * cg + cb * cb)
-                    val ccFactor = 1f - ccLevel * satMeasure * 0.45f
-                    r *= ccFactor
-                    g *= ccFactor
-                    b *= ccFactor
-                }
-                if (ccBlueLevel > 0f) {
-                    val blueDominance = (b - maxOf(r, g)).coerceIn(0f, 1f)
-                    val blueFactor = 1f - ccBlueLevel * blueDominance * 0.55f
-                    r *= blueFactor
-                    g *= blueFactor
-                    b *= blueFactor
-                }
-
-                r = applyToneChannel(r, baseContrast, highlight, shadow, clarity)
-                g = applyToneChannel(g, baseContrast, highlight, shadow, clarity)
-                b = applyToneChannel(b, baseContrast, highlight, shadow, clarity)
-
                 if (isMono) {
-                    val m = 0.2126f * r + 0.7152f * g + 0.0722f * b
-                    r = (m + monoShiftX + monoShiftY * 0.6f).coerceIn(0f, 1f)
-                    g = (m - monoShiftY).coerceIn(0f, 1f)
-                    b = (m - monoShiftX + monoShiftY * 0.6f).coerceIn(0f, 1f)
+                    val mRaw = (monoWeights[0] * r + monoWeights[1] * g + monoWeights[2] * b).coerceIn(0f, 1f)
+                    val mTone = applyToneChannel(mRaw, baseContrast, highlight, shadow, clarity)
+                    val toneWeight = (kotlin.math.sin(mTone * Math.PI.toFloat()) * 1.15f).coerceIn(0f, 1f)
+                    r = (mTone + (monoShiftX + monoShiftY * 0.6f) * toneWeight).coerceIn(0f, 1f)
+                    g = (mTone - monoShiftY * toneWeight).coerceIn(0f, 1f)
+                    b = (mTone + (-monoShiftX + monoShiftY * 0.6f) * toneWeight).coerceIn(0f, 1f)
+                } else {
+                    val luma = 0.2126f * r + 0.7152f * g + 0.0722f * b
+                    val cr = r - luma
+                    val cg = g - luma
+                    val cb = b - luma
+                    r = luma + cr * colorFactor
+                    g = luma + cg * colorFactor
+                    b = luma + cb * colorFactor
+
+                    if (ccLevel > 0f) {
+                        val satMeasure = kotlin.math.sqrt(cr * cr + cg * cg + cb * cb)
+                        val ccFactor = 1f - ccLevel * satMeasure * 0.45f
+                        r *= ccFactor
+                        g *= ccFactor
+                        b *= ccFactor
+                    }
+                    if (ccBlueLevel > 0f) {
+                        val blueDominance = (b - maxOf(r, g)).coerceIn(0f, 1f)
+                        val blueFactor = 1f - ccBlueLevel * blueDominance * 0.55f
+                        r *= blueFactor
+                        g *= blueFactor
+                        b *= blueFactor
+                    }
+
+                    r = applyToneChannel(r, baseContrast, highlight, shadow, clarity)
+                    g = applyToneChannel(g, baseContrast, highlight, shadow, clarity)
+                    b = applyToneChannel(b, baseContrast, highlight, shadow, clarity)
                 }
 
                 val ri = (r * 255f + 0.5f).toInt().coerceIn(0, 255)
@@ -642,6 +645,7 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
     private var uGrainAmountLoc = -1
     private var uGrainScaleLoc = -1
     private var uMonoShiftLoc = -1
+    private var uMonoWeightsLoc = -1
 
     private val vertices = floatArrayOf(
         -1f, -1f,
@@ -685,6 +689,7 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
         uGrainAmountLoc = GLES20.glGetUniformLocation(programId, "uGrainAmount")
         uGrainScaleLoc = GLES20.glGetUniformLocation(programId, "uGrainScale")
         uMonoShiftLoc = GLES20.glGetUniformLocation(programId, "uMonoShift")
+        uMonoWeightsLoc = GLES20.glGetUniformLocation(programId, "uMonoWeights")
 
         val texIds = IntArray(1)
         GLES20.glGenTextures(1, texIds, 0)
@@ -800,6 +805,8 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
         val monoWc = if (sim == FilmSimulation.SEPIA) 8f else s.monoWc.toFloat()
         val monoMg = if (sim == FilmSimulation.SEPIA) 2f else s.monoMg.toFloat()
         GLES20.glUniform2f(uMonoShiftLoc, monoWc * 0.008f, monoMg * 0.008f)
+        val monoWeights = computeMonoFilterWeights(sim)
+        GLES20.glUniform3f(uMonoWeightsLoc, monoWeights[0], monoWeights[1], monoWeights[2])
 
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
         GLES20.glDisableVertexAttribArray(aPosLoc)
@@ -853,6 +860,7 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
             uniform float uGrainAmount;
             uniform float uGrainScale;
             uniform vec2 uMonoShift;
+            uniform vec3 uMonoWeights;
 
             float rand(vec2 co) {
                 return fract(sin(dot(co.xy, vec2(12.9898, 78.233))) * 43758.5453);
@@ -880,27 +888,30 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
                 }
 
                 vec3 col = src.rgb * uWbGain;
-                float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
-                vec3 chroma = col - vec3(luma);
-                col = vec3(luma) + chroma * uSaturation;
-
-                // Color Chrome Effect: deepens richly saturated colors
-                float satMeasure = length(chroma);
-                col *= (1.0 - uColorChrome * satMeasure * 0.45);
-
-                // Color Chrome FX Blue: deepens blue sky/water tones
-                float blueDominance = clamp(col.b - max(col.r, col.g), 0.0, 1.0);
-                col.rgb *= (1.0 - uColorChromeBlue * blueDominance * 0.55);
-
-                col = applyToneCurve(col, uContrast, uHighlight, uShadow, uClarity);
 
                 if (uIsMono == 1) {
-                    float m = dot(col, vec3(0.2126, 0.7152, 0.0722));
+                    float m = clamp(dot(col, uMonoWeights), 0.0, 1.0);
+                    vec3 mono = applyToneCurve(vec3(m), uContrast, uHighlight, uShadow, uClarity);
+                    float toneWeight = clamp(sin(mono.r * 3.14159) * 1.15, 0.0, 1.0);
                     col = vec3(
-                        m + uMonoShift.x + uMonoShift.y * 0.6,
-                        m - uMonoShift.y,
-                        m - uMonoShift.x + uMonoShift.y * 0.6
+                        mono.r + (uMonoShift.x + uMonoShift.y * 0.6) * toneWeight,
+                        mono.g - uMonoShift.y * toneWeight,
+                        mono.b + (-uMonoShift.x + uMonoShift.y * 0.6) * toneWeight
                     );
+                } else {
+                    float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+                    vec3 chroma = col - vec3(luma);
+                    col = vec3(luma) + chroma * uSaturation;
+
+                    // Color Chrome Effect: deepens richly saturated colors
+                    float satMeasure = length(chroma);
+                    col *= (1.0 - uColorChrome * satMeasure * 0.45);
+
+                    // Color Chrome FX Blue: deepens blue sky/water tones
+                    float blueDominance = clamp(col.b - max(col.r, col.g), 0.0, 1.0);
+                    col.rgb *= (1.0 - uColorChromeBlue * blueDominance * 0.55);
+
+                    col = applyToneCurve(col, uContrast, uHighlight, uShadow, uClarity);
                 }
 
                 if (uGrainAmount > 0.001) {
@@ -912,6 +923,13 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
             }
         """
     }
+}
+
+internal fun computeMonoFilterWeights(sim: FilmSimulation): FloatArray = when (sim) {
+    FilmSimulation.ACROS_YE, FilmSimulation.MONOCHROME_YE -> floatArrayOf(0.42f, 0.52f, 0.06f)
+    FilmSimulation.ACROS_R, FilmSimulation.MONOCHROME_R -> floatArrayOf(0.65f, 0.30f, 0.05f)
+    FilmSimulation.ACROS_G, FilmSimulation.MONOCHROME_G -> floatArrayOf(0.18f, 0.72f, 0.10f)
+    else -> floatArrayOf(0.2126f, 0.7152f, 0.0722f)
 }
 
 internal fun computeFilmSimParameters(sim: FilmSimulation): FloatArray = when (sim) {

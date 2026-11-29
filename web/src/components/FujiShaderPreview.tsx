@@ -30,6 +30,7 @@ type UniformLocations = {
   uGrainAmount: WebGLUniformLocation | null;
   uGrainScale: WebGLUniformLocation | null;
   uMonoShift: WebGLUniformLocation | null;
+  uMonoWeights: WebGLUniformLocation | null;
 };
 
 function compileShader(gl: WebGLRenderingContext, type: number, src: string): WebGLShader | null {
@@ -107,6 +108,7 @@ export const FujiShaderPreview: React.FC<Props> = ({
       gl.uniform1f(uniforms.uGrainAmount, u.grainAmount);
       gl.uniform1f(uniforms.uGrainScale, u.grainScale);
       gl.uniform2fv(uniforms.uMonoShift, u.monoShift);
+      gl.uniform3fv(uniforms.uMonoWeights, u.monoWeights);
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     });
@@ -171,6 +173,7 @@ export const FujiShaderPreview: React.FC<Props> = ({
       uGrainAmount: gl.getUniformLocation(program, "uGrainAmount"),
       uGrainScale: gl.getUniformLocation(program, "uGrainScale"),
       uMonoShift: gl.getUniformLocation(program, "uMonoShift"),
+      uMonoWeights: gl.getUniformLocation(program, "uMonoWeights"),
     };
 
     glRef.current = { gl, program, texture, uniforms, loadedSrc: "" };

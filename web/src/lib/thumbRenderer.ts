@@ -158,6 +158,7 @@ export function renderRecipeThumbnail(
           gl.uniform1f(gl.getUniformLocation(program, "uGrainAmount"), u.grainAmount);
           gl.uniform1f(gl.getUniformLocation(program, "uGrainScale"), u.grainScale);
           gl.uniform2fv(gl.getUniformLocation(program, "uMonoShift"), u.monoShift);
+          gl.uniform3fv(gl.getUniformLocation(program, "uMonoWeights"), u.monoWeights);
 
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
