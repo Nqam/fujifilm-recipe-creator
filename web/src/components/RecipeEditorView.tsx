@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { QrCode, RotateCcw, Save, Usb } from "lucide-react";
+import { QrCode, RotateCcw, Save, Usb, Wand2 } from "lucide-react";
 import {
   COLOR_CHROME_OPTIONS,
   createNewRecipe,
@@ -17,10 +17,12 @@ import {
 } from "../types/recipe";
 import { FujiShaderPreview } from "./FujiShaderPreview";
 import { ScenePhotoPicker } from "./ScenePhotoPicker";
+import { analyzePhotoFileToRecipe, decodeImageFile } from "../lib/photoToRecipe";
 
 interface Props {
   recipe: Recipe;
   baseUrl: string;
+  initialMatchNotice?: string | null;
   onChange: (r: Recipe) => void;
   onSave: (r: Recipe) => void;
   onExportQr: (r: Recipe) => void;
@@ -30,6 +32,7 @@ interface Props {
 export const RecipeEditorView: React.FC<Props> = ({
   recipe,
   baseUrl,
+  initialMatchNotice,
   onChange,
   onSave,
   onExportQr,
@@ -42,6 +45,12 @@ export const RecipeEditorView: React.FC<Props> = ({
   const [sceneCat, setSceneCat] = useState(initialCat);
   const [photoIdx, setPhotoIdx] = useState(1);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [analyzingPhoto, setAnalyzingPhoto] = useState(false);
+  const [photoMatchBanner, setPhotoMatchBanner] = useState<string | null>(initialMatchNotice || null);
+
+  useEffect(() => {
+    setPhotoMatchBanner(initialMatchNotice || null);
+  }, [initialMatchNotice]);
 
   useEffect(() => {
     const nextCat = PREVIEW_SCENE_CATEGORIES.some((c) => c.id === recipe.category)
@@ -68,6 +77,31 @@ export const RecipeEditorView: React.FC<Props> = ({
       updated_at: new Date().toISOString().slice(0, 10),
       settings: { ...s, [key]: val },
     });
+  };
+
+  const handleAnalyzePhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setAnalyzingPhoto(true);
+    try {
+      const res = await analyzePhotoFileToRecipe(file);
+      onChange(res.recipe);
+      setPhotoMatchBanner(`Подобрано по фото: ${res.reasonRu}`);
+    } catch {
+      setPhotoMatchBanner("Не удалось декодировать фото. Поддерживаются JPEG, PNG, WebP и HEIC/HEIF.");
+    } finally {
+      setAnalyzingPhoto(false);
+    }
+  };
+
+  const handleCustomPhotoFile = async (file: File) => {
+    try {
+      const decoded = await decodeImageFile(file, 1280);
+      setCustomPhoto(decoded.previewUrl);
+    } catch {
+      setCustomPhoto(URL.createObjectURL(file));
+    }
   };
 
   const handleSave = () => {
@@ -99,11 +133,27 @@ export const RecipeEditorView: React.FC<Props> = ({
               setCustomPhoto(null);
               setPhotoIdx(idx);
             }}
-            onCustomPhotoFile={(file) => setCustomPhoto(URL.createObjectURL(file))}
+            onCustomPhotoFile={handleCustomPhotoFile}
           />
         </div>
 
+        {photoMatchBanner && (
+          <div className="card" style={{ padding: "10px 12px", fontSize: "0.85rem", marginBottom: 8 }}>
+            {photoMatchBanner}
+          </div>
+        )}
+
         <div className="editor-actions desktop-only">
+          <label className="btn btn-secondary" style={{ cursor: "pointer" }} title="Загрузите JPEG, PNG или HEIC/HEIF — подберём параметры">
+            <Wand2 size={16} /> {analyzingPhoto ? "Анализ фото..." : "Рецепт по фото"}
+            <input
+              type="file"
+              accept="image/*,.heic,.heif,image/heic,image/heif"
+              hidden
+              disabled={analyzingPhoto}
+              onChange={handleAnalyzePhoto}
+            />
+          </label>
           <button className="btn btn-primary" onClick={handleSave}>
             <Save size={16} /> {savedNotice ? "Сохранено!" : "Сохранить в Мои рецепты"}
           </button>
@@ -282,6 +332,16 @@ export const RecipeEditorView: React.FC<Props> = ({
         </div>
 
         <div className="editor-actions mobile-only">
+          <label className="btn btn-secondary" style={{ cursor: "pointer" }} title="Рецепт по фото">
+            <Wand2 size={16} /> {analyzingPhoto ? "Анализ..." : "По фото"}
+            <input
+              type="file"
+              accept="image/*,.heic,.heif,image/heic,image/heif"
+              hidden
+              disabled={analyzingPhoto}
+              onChange={handleAnalyzePhoto}
+            />
+          </label>
           <button className="btn btn-primary" onClick={handleSave}>
             <Save size={16} /> {savedNotice ? "Сохранено!" : "Сохранить"}
           </button>

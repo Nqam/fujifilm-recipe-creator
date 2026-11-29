@@ -3,7 +3,13 @@ package com.fujirecipe.manager.recipeeditor
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -24,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Compare
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -53,7 +60,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
@@ -72,6 +81,8 @@ import com.fujirecipe.manager.localstorage.model.RecipeCategory
 import com.fujirecipe.manager.localstorage.model.RecipeSettings
 import com.fujirecipe.manager.localstorage.model.WhiteBalanceMode
 import com.fujirecipe.manager.recipepreview.InteractiveRecipePreviewPanel
+import com.fujirecipe.manager.recipepreview.PhotoToRecipeAnalyzer
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -150,6 +161,40 @@ fun RecipeEditorScreen(
     var showBasePickerDialog by remember { mutableStateOf(false) }
     var showVersionHistoryDialog by remember { mutableStateOf(false) }
     var previewResetSignal by remember { mutableStateOf(0) }
+    var photoMatchBanner by remember(baseRecipe.id) {
+        mutableStateOf(
+            if (baseRecipe.id.startsWith("photo-")) baseRecipe.description else null
+        )
+    }
+    var isAnalyzingPhoto by remember { mutableStateOf(false) }
+
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val photoMatchLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            isAnalyzingPhoto = true
+            scope.launch {
+                val res = PhotoToRecipeAnalyzer.analyzeUri(context, uri)
+                isAnalyzingPhoto = false
+                if (res != null) {
+                    name = res.recipe.name
+                    description = res.recipe.description
+                    category = res.recipe.categoryEnum
+                    tagsText = res.recipe.tags.joinToString(", ")
+                    pushUndoAndApply(res.recipe.filmSimulationEnum, res.recipe.settings)
+                    photoMatchBanner = "Подобрано по фото: ${res.reasonRu}"
+                } else {
+                    Toast.makeText(
+                        context,
+                        "Не удалось декодировать фото (JPEG, PNG, WebP, HEIC/HEIF)",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+    }
 
     fun buildCurrentRecipe(): Recipe {
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
@@ -196,10 +241,26 @@ fun RecipeEditorScreen(
 
         // Clean Aligned Single-Row Action Bar
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            OutlinedButton(
+                onClick = {
+                    photoMatchLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                },
+                enabled = !isAnalyzingPhoto,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                modifier = Modifier.height(34.dp)
+            ) {
+                Icon(Icons.Default.AutoFixHigh, contentDescription = "Рецепт по фото", modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(3.dp))
+                Text(if (isAnalyzingPhoto) "Анализ..." else "По фото", fontSize = 11.sp, maxLines = 1)
+            }
             OutlinedButton(
                 onClick = {
                     if (undoStack.isNotEmpty()) {
@@ -255,6 +316,19 @@ fun RecipeEditorScreen(
                 Icon(Icons.Default.Upload, contentDescription = null, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(4.dp))
                 Text("C1–C4", fontSize = 11.sp, maxLines = 1)
+            }
+        }
+
+        if (!photoMatchBanner.isNullOrBlank()) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = photoMatchBanner!!,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                )
             }
         }
 

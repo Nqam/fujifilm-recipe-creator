@@ -38,6 +38,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
@@ -73,6 +74,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,9 +94,11 @@ import com.fujirecipe.manager.localstorage.model.FilmSimulation
 import com.fujirecipe.manager.localstorage.model.Recipe
 import com.fujirecipe.manager.localstorage.model.RecipeCategory
 import com.fujirecipe.manager.recipepreview.FujiGlShaderView
+import com.fujirecipe.manager.recipepreview.PhotoToRecipeAnalyzer
 import com.fujirecipe.manager.recipepreview.PreviewBitmapLoader
 import com.fujirecipe.manager.recipepreview.TestSceneType
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 enum class LibrarySortOrder(val label: String) {
@@ -146,6 +150,7 @@ fun RecipeLibraryScreen(
     var showQrImportDialog by remember { mutableStateOf(false) }
 
     val listContext = LocalContext.current
+    val libraryScope = rememberCoroutineScope()
     var customThumbBitmap by remember(customPhotoUri) { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(customPhotoUri) {
         customThumbBitmap = if (customPhotoUri != null) {
@@ -153,6 +158,25 @@ fun RecipeLibraryScreen(
                 PreviewBitmapLoader.loadBitmapFromUri(listContext, customPhotoUri, maxDimension = 360)
             }
         } else null
+    }
+
+    val photoToRecipeLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            libraryScope.launch {
+                val res = PhotoToRecipeAnalyzer.analyzeUri(listContext, uri)
+                if (res != null) {
+                    onOpenInEditor(res.recipe)
+                } else {
+                    Toast.makeText(
+                        listContext,
+                        "Не удалось декодировать фото (JPEG, PNG, WebP, HEIC/HEIF)",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
     }
 
     val galleryLauncher = rememberLauncherForActivityResult(
@@ -294,6 +318,21 @@ fun RecipeLibraryScreen(
                             }
                         }
                         if (onlyUserRecipes) {
+                            IconButton(
+                                onClick = {
+                                    photoToRecipeLauncher.launch(
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                    )
+                                },
+                                modifier = Modifier.size(30.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.AutoFixHigh,
+                                    contentDescription = "Рецепт по фото",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                             IconButton(
                                 onClick = { showQrImportDialog = true },
                                 modifier = Modifier.size(30.dp)

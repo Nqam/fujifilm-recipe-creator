@@ -58,7 +58,7 @@ export const ScenePhotoPicker: React.FC<Props> = ({
         <ImagePlus size={15} /> Своё фото
         <input
           type="file"
-          accept="image/*"
+          accept="image/*,.heic,.heif,image/heic,image/heif"
           hidden
           onChange={(e) => {
             const file = e.target.files?.[0];

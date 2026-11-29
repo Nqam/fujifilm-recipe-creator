@@ -18,6 +18,7 @@ import {
   Trash2,
   Upload,
   Usb,
+  Wand2,
   X,
 } from "lucide-react";
 import { CameraView } from "./components/CameraView";
@@ -26,6 +27,7 @@ import { RecipeDetailModal } from "./components/RecipeDetailModal";
 import { RecipeEditorView } from "./components/RecipeEditorView";
 import { isWebUsbSupported, type ConnectedCamera } from "./lib/camera";
 import { decodeRecipeFromString } from "./lib/qr";
+import { analyzePhotoFileToRecipe } from "./lib/photoToRecipe";
 import { getCachedThumbnail, renderRecipeThumbnail } from "./lib/thumbRenderer";
 import {
   checkRemoteVersion,
@@ -93,6 +95,8 @@ export const App: React.FC = () => {
   const [showQrImport, setShowQrImport] = useState(false);
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [photoMatchNotice, setPhotoMatchNotice] = useState<string | null>(null);
+  const [analyzingMyPhoto, setAnalyzingMyPhoto] = useState(false);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -413,12 +417,38 @@ export const App: React.FC = () => {
                 <button
                   className="btn btn-primary btn-sm"
                   onClick={() => {
+                    setPhotoMatchNotice(null);
                     setEditorRecipe(createNewRecipe());
                     setTab("editor");
                   }}
                 >
                   <Plus size={16} /> Создать
                 </button>
+                <label className="btn btn-secondary btn-sm" style={{ cursor: "pointer" }} title="Загрузите фото (JPEG, PNG, HEIC/HEIF) — подберём рецепт">
+                  <Wand2 size={16} /> {analyzingMyPhoto ? "Анализ..." : "Рецепт по фото"}
+                  <input
+                    type="file"
+                    accept="image/*,.heic,.heif,image/heic,image/heif"
+                    hidden
+                    disabled={analyzingMyPhoto}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (!file) return;
+                      setAnalyzingMyPhoto(true);
+                      try {
+                        const res = await analyzePhotoFileToRecipe(file);
+                        setEditorRecipe(res.recipe);
+                        setPhotoMatchNotice(`Подобрано по фото: ${res.reasonRu}`);
+                        setTab("editor");
+                      } catch {
+                        showToast("Не удалось проанализировать фото (поддерживаются JPEG, PNG, WebP, HEIC/HEIF)");
+                      } finally {
+                        setAnalyzingMyPhoto(false);
+                      }
+                    }}
+                  />
+                </label>
                 <button className="btn btn-secondary btn-sm" onClick={() => setShowQrImport(true)}>
                   <QrCode size={16} /> Импорт QR
                 </button>
@@ -472,6 +502,7 @@ export const App: React.FC = () => {
           <RecipeEditorView
             recipe={editorRecipe}
             baseUrl={BASE_URL}
+            initialMatchNotice={photoMatchNotice}
             onChange={setEditorRecipe}
             onSave={handleSaveUserRecipe}
             onExportQr={(r) => setQrExportRecipe(r)}
