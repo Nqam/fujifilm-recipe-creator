@@ -1,7 +1,7 @@
 ﻿{
     "id":  "fuji-pop-cyanotype",
     "name":  "Cyanotype",
-    "description":  "Cyanotype (Acros): ББ auto (R:-9, B:0), света 3, тени 3, монохромный тональный рисунок, зерно strong large, DR400. Создан для чёрно-белой фотографии.",
+    "description":  "Цветной цианотип (Eterna Bleach Bypass, Color -4, 2700K, R:-9 B:+9): выраженный глубокий сине-голубой монохромный эффект и на превью, и в камере.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,26 +12,26 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  9,
-    "simulation":  "ACROS",
+    "version":  10,
+    "simulation":  "ETERNA_BLEACH_BYPASS",
     "settings":  {
                      "dynamic_range":  "DR400",
                      "d_range_priority":  "OFF",
-                     "white_balance":  "AUTO",
-                     "wb_color_temp":  5500,
-                     "wb_shift_r":  0,
-                     "wb_shift_b":  0,
+                     "white_balance":  "COLOR_TEMP",
+                     "wb_color_temp":  2700,
+                     "wb_shift_r":  "-9",
+                     "wb_shift_b":  9,
                      "highlight":  3,
                      "shadow":  3,
-                     "color":  0,
+                     "color":  -4,
                      "sharpness":  -4,
                      "high_iso_nr":  -4,
                      "clarity":  0,
                      "grain_effect":  "STRONG_LARGE",
                      "color_chrome_effect":  "OFF",
                      "color_chrome_fx_blue":  "OFF",
-                     "mono_wc":  "-18",
-                     "mono_mg":  "-8"
+                     "mono_wc":  0,
+                     "mono_mg":  0
                  },
     "preview":  "assets/recipe-previews/black-and-white-06.jpg",
     "created_at":  "2026-11-27",

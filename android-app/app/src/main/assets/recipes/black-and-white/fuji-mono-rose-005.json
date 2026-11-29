@@ -1,7 +1,7 @@
 ﻿{
     "id":  "fuji-mono-rose-005",
     "name":  "Copper Rose Monochrome",
-    "description":  "Медно-розовый монохром с красным фильтром (ACROS + R, WC +12, MG +14): выраженный тёплый медно-пурпурный оттенок и высокий контраст.",
+    "description":  "Медно-розовый дуотон (Eterna Bleach Bypass, Color -4, 6800K, R:+9 B:+5): выразительный тёплый медно-пурпурный монохром и высокий контраст.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
@@ -12,26 +12,26 @@
                  "copper"
              ],
     "author":  "FujiRecipe Studio",
-    "version":  2,
-    "simulation":  "ACROS_R",
+    "version":  3,
+    "simulation":  "ETERNA_BLEACH_BYPASS",
     "settings":  {
                      "dynamic_range":  "DR400",
                      "d_range_priority":  "OFF",
-                     "white_balance":  "AUTO",
-                     "wb_color_temp":  5500,
-                     "wb_shift_r":  0,
-                     "wb_shift_b":  0,
+                     "white_balance":  "COLOR_TEMP",
+                     "wb_color_temp":  6800,
+                     "wb_shift_r":  9,
+                     "wb_shift_b":  5,
                      "highlight":  2,
                      "shadow":  3,
-                     "color":  0,
+                     "color":  -4,
                      "sharpness":  2,
                      "high_iso_nr":  -4,
                      "clarity":  1,
                      "grain_effect":  "STRONG_SMALL",
                      "color_chrome_effect":  "OFF",
                      "color_chrome_fx_blue":  "OFF",
-                     "mono_wc":  12,
-                     "mono_mg":  14
+                     "mono_wc":  0,
+                     "mono_mg":  0
                  },
     "preview":  "assets/recipe-previews/black-and-white-06.jpg",
     "created_at":  "2026-11-28",

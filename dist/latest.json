@@ -1,9 +1,9 @@
 ﻿{
-    "published_at":  "2026-11-29T11:22:17Z",
-    "version":  "1.3.21",
-    "release_notes":  "v1.3.21: усилены оттенки тонирования WC/MG (±12..±18) для цветных монохромных рецептов (Selenium, Amber, Platinum, Copper Rose, Cyanotype) и откалибрована цветопередача превью.",
-    "sha256":  "e7aead80dc507a376503504baf1bc6a8a7bb6488394f1c54ce2220134b8933c6",
-    "size_bytes":  108456736,
-    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.21/FujiRecipeManager-latest.apk",
-    "version_code":  55
+    "published_at":  "2026-11-29T11:27:25Z",
+    "version":  "1.3.22",
+    "release_notes":  "v1.3.22: цветные монохромные рецепты (Cyanotype, Selenium Darkroom, Amber Silver Gelatin, Cold Platinum Print, Copper Rose Monochrome) переведены на ETERNA_BLEACH_BYPASS (Color -4) + COLOR_TEMP + WB Shift для заметного цветного тонирования как на превью, так и в самой камере.",
+    "sha256":  "416b29f56512850ebcc07e79954545ef76b97f9c9c1841c9c1d50764e0537e6f",
+    "size_bytes":  108456816,
+    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.22/FujiRecipeManager-latest.apk",
+    "version_code":  56
 }
