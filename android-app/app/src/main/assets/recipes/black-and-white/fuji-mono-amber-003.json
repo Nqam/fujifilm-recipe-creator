@@ -1,33 +1,39 @@
-{
-  "id": "fuji-mono-amber-003",
-  "name": "Amber Silver Gelatin",
-  "description": "Тёплая серебряно-желатиновая печать на базе ACROS + жёлтый фильтр (WC +8, MG -2): благородный янтарный оттенок для портретов и улицы.",
-  "camera_models": ["Fujifilm X-M5"],
-  "category": "black-and-white",
-  "tags": ["monochrome", "acros", "warm"],
-  "author": "FujiRecipe Studio",
-  "version": 1,
-  "simulation": "ACROS_YE",
-  "settings": {
-    "dynamic_range": "DR200",
-    "d_range_priority": "OFF",
-    "white_balance": "AUTO",
-    "wb_color_temp": 5500,
-    "wb_shift_r": 0,
-    "wb_shift_b": 0,
-    "highlight": 0,
-    "shadow": 1,
-    "color": 0,
-    "sharpness": 0,
-    "high_iso_nr": -3,
-    "clarity": 0,
-    "grain_effect": "WEAK_SMALL",
-    "color_chrome_effect": "OFF",
-    "color_chrome_fx_blue": "OFF",
-    "mono_wc": 8,
-    "mono_mg": -2
-  },
-  "preview": "assets/recipe-previews/black-and-white-04.jpg",
-  "created_at": "2026-11-28",
-  "updated_at": "2026-11-28"
+﻿{
+    "id":  "fuji-mono-amber-003",
+    "name":  "Amber Silver Gelatin",
+    "description":  "Тёплая серебряно-желатиновая печать на базе ACROS + жёлтый фильтр (WC +16, MG -4): насыщенный янтарный оттенок для портретов и улицы.",
+    "camera_models":  [
+                          "Fujifilm X-M5"
+                      ],
+    "category":  "black-and-white",
+    "tags":  [
+                 "monochrome",
+                 "acros",
+                 "warm"
+             ],
+    "author":  "FujiRecipe Studio",
+    "version":  2,
+    "simulation":  "ACROS_YE",
+    "settings":  {
+                     "dynamic_range":  "DR200",
+                     "d_range_priority":  "OFF",
+                     "white_balance":  "AUTO",
+                     "wb_color_temp":  5500,
+                     "wb_shift_r":  0,
+                     "wb_shift_b":  0,
+                     "highlight":  0,
+                     "shadow":  1,
+                     "color":  0,
+                     "sharpness":  0,
+                     "high_iso_nr":  -3,
+                     "clarity":  0,
+                     "grain_effect":  "WEAK_SMALL",
+                     "color_chrome_effect":  "OFF",
+                     "color_chrome_fx_blue":  "OFF",
+                     "mono_wc":  16,
+                     "mono_mg":  "-4"
+                 },
+    "preview":  "assets/recipe-previews/black-and-white-04.jpg",
+    "created_at":  "2026-11-28",
+    "updated_at":  "2026-11-29"
 }

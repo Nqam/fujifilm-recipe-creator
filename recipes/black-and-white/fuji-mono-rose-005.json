@@ -1,33 +1,39 @@
-{
-  "id": "fuji-mono-rose-005",
-  "name": "Copper Rose Monochrome",
-  "description": "Выразительный монохром с красным фильтром и медно-пурпурным тонированием (ACROS + R, WC +5, MG +7): драматичное небо и высокий контраст.",
-  "camera_models": ["Fujifilm X-M5"],
-  "category": "black-and-white",
-  "tags": ["monochrome", "acros", "copper"],
-  "author": "FujiRecipe Studio",
-  "version": 1,
-  "simulation": "ACROS_R",
-  "settings": {
-    "dynamic_range": "DR400",
-    "d_range_priority": "OFF",
-    "white_balance": "AUTO",
-    "wb_color_temp": 5500,
-    "wb_shift_r": 0,
-    "wb_shift_b": 0,
-    "highlight": 2,
-    "shadow": 3,
-    "color": 0,
-    "sharpness": 2,
-    "high_iso_nr": -4,
-    "clarity": 1,
-    "grain_effect": "STRONG_SMALL",
-    "color_chrome_effect": "OFF",
-    "color_chrome_fx_blue": "OFF",
-    "mono_wc": 5,
-    "mono_mg": 7
-  },
-  "preview": "assets/recipe-previews/black-and-white-06.jpg",
-  "created_at": "2026-11-28",
-  "updated_at": "2026-11-28"
+﻿{
+    "id":  "fuji-mono-rose-005",
+    "name":  "Copper Rose Monochrome",
+    "description":  "Медно-розовый монохром с красным фильтром (ACROS + R, WC +12, MG +14): выраженный тёплый медно-пурпурный оттенок и высокий контраст.",
+    "camera_models":  [
+                          "Fujifilm X-M5"
+                      ],
+    "category":  "black-and-white",
+    "tags":  [
+                 "monochrome",
+                 "acros",
+                 "copper"
+             ],
+    "author":  "FujiRecipe Studio",
+    "version":  2,
+    "simulation":  "ACROS_R",
+    "settings":  {
+                     "dynamic_range":  "DR400",
+                     "d_range_priority":  "OFF",
+                     "white_balance":  "AUTO",
+                     "wb_color_temp":  5500,
+                     "wb_shift_r":  0,
+                     "wb_shift_b":  0,
+                     "highlight":  2,
+                     "shadow":  3,
+                     "color":  0,
+                     "sharpness":  2,
+                     "high_iso_nr":  -4,
+                     "clarity":  1,
+                     "grain_effect":  "STRONG_SMALL",
+                     "color_chrome_effect":  "OFF",
+                     "color_chrome_fx_blue":  "OFF",
+                     "mono_wc":  12,
+                     "mono_mg":  14
+                 },
+    "preview":  "assets/recipe-previews/black-and-white-06.jpg",
+    "created_at":  "2026-11-28",
+    "updated_at":  "2026-11-29"
 }

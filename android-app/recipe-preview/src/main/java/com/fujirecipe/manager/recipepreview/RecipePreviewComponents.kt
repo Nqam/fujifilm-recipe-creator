@@ -275,8 +275,8 @@ object PreviewBitmapLoader {
         val shadow = settings.shadow
         val isMono = simulation.isMonochrome
         val monoWeights = computeMonoFilterWeights(simulation)
-        val monoShiftX = (if (simulation == FilmSimulation.SEPIA) 14f else settings.monoWc.toFloat()) * 0.0022f
-        val monoShiftY = (if (simulation == FilmSimulation.SEPIA) 3f else settings.monoMg.toFloat()) * 0.0022f
+        val monoShiftX = (if (simulation == FilmSimulation.SEPIA) 14f else settings.monoWc.toFloat()) * 0.0032f
+        val monoShiftY = (if (simulation == FilmSimulation.SEPIA) 3f else settings.monoMg.toFloat()) * 0.0032f
         val midX = w / 2
 
         for (y in 0 until h) {
@@ -804,7 +804,7 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
         GLES20.glUniform1f(uGrainScaleLoc, grainScale)
         val monoWc = if (sim == FilmSimulation.SEPIA) 14f else s.monoWc.toFloat()
         val monoMg = if (sim == FilmSimulation.SEPIA) 3f else s.monoMg.toFloat()
-        GLES20.glUniform2f(uMonoShiftLoc, monoWc * 0.0022f, monoMg * 0.0022f)
+        GLES20.glUniform2f(uMonoShiftLoc, monoWc * 0.0032f, monoMg * 0.0032f)
         val monoWeights = computeMonoFilterWeights(sim)
         GLES20.glUniform3f(uMonoWeightsLoc, monoWeights[0], monoWeights[1], monoWeights[2])
 

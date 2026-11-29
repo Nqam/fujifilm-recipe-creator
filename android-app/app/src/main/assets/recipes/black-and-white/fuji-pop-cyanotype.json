@@ -12,7 +12,7 @@
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  8,
+    "version":  9,
     "simulation":  "ACROS",
     "settings":  {
                      "dynamic_range":  "DR400",
@@ -30,8 +30,8 @@
                      "grain_effect":  "STRONG_LARGE",
                      "color_chrome_effect":  "OFF",
                      "color_chrome_fx_blue":  "OFF",
-                     "mono_wc":  -14,
-                     "mono_mg":  -4
+                     "mono_wc":  "-18",
+                     "mono_mg":  "-8"
                  },
     "preview":  "assets/recipe-previews/black-and-white-06.jpg",
     "created_at":  "2026-11-27",
