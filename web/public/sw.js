@@ -1,4 +1,4 @@
-const CACHE_NAME = "fujirecipe-web-v29";
+const CACHE_NAME = "fujirecipe-web-v30";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -21,8 +21,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (url.origin === self.location.origin) {
+    const fetchReq = url.pathname.includes("/recipes/")
+      ? fetch(req, { cache: "no-store" })
+      : fetch(req);
     event.respondWith(
-      fetch(req)
+      fetchReq
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();

@@ -1,9 +1,9 @@
 ﻿{
-    "published_at":  "2026-11-29T11:27:25Z",
-    "version":  "1.3.22",
-    "release_notes":  "v1.3.22: цветные монохромные рецепты (Cyanotype, Selenium Darkroom, Amber Silver Gelatin, Cold Platinum Print, Copper Rose Monochrome) переведены на ETERNA_BLEACH_BYPASS (Color -4) + COLOR_TEMP + WB Shift для заметного цветного тонирования как на превью, так и в самой камере.",
-    "sha256":  "416b29f56512850ebcc07e79954545ef76b97f9c9c1841c9c1d50764e0537e6f",
+    "published_at":  "2026-11-29T11:33:40Z",
+    "version":  "1.3.23",
+    "release_notes":  "v1.3.23: отключён HTTP-кэш браузера/SW для recipes/*.json и исправлен тип wb_shift_r в Cyanotype (-9 как число вместо строки) для корректного обновления рецептов в веб- и Android-версиях.",
+    "sha256":  "21bf66c6146ff739fe61e3919def987f6c65cd6b60a5c37ac8a4f47282446ccd",
     "size_bytes":  108456816,
-    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.22/FujiRecipeManager-latest.apk",
-    "version_code":  56
+    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.23/FujiRecipeManager-latest.apk",
+    "version_code":  57
 }

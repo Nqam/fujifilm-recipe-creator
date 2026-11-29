@@ -19,7 +19,7 @@
                      "d_range_priority":  "OFF",
                      "white_balance":  "COLOR_TEMP",
                      "wb_color_temp":  2700,
-                     "wb_shift_r":  "-9",
+                     "wb_shift_r":  -9,
                      "wb_shift_b":  9,
                      "highlight":  3,
                      "shadow":  3,

@@ -147,13 +147,13 @@ export const App: React.FC = () => {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`${BASE_URL}recipes/index.json`);
+        const res = await fetch(`${BASE_URL}recipes/index.json?v=${encodeURIComponent(__APP_VERSION__)}`, { cache: "no-store" });
         if (!res.ok) throw new Error("index fetch failed");
         const index = (await res.json()) as RecipeIndex;
         const loaded = await Promise.all(
           index.recipes.map(async (entry) => {
             try {
-              const r = await fetch(`${BASE_URL}${entry.path}`);
+              const r = await fetch(`${BASE_URL}${entry.path}?v=${entry.version}`, { cache: "no-store" });
               if (!r.ok) return null;
               const data = (await r.json()) as Recipe;
               const recipe: Recipe = { ...data, preview: entry.preview || data.preview };
