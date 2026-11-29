@@ -1,7 +1,7 @@
 ﻿{
     "schema_version":  1,
-    "library_version":  17,
-    "updated_at":  "2026-11-28",
+    "library_version":  18,
+    "updated_at":  "2026-11-29",
     "recipes":  [
                     {
                         "id":  "fuji-classic-001",
@@ -215,13 +215,13 @@
                     {
                         "id":  "fuji-pop-bleach-bypass-2-2",
                         "name":  "Bleach Bypass 2/2",
-                        "category":  "black-and-white",
-                        "simulation":  "ACROS",
-                        "version":  7,
+                        "category":  "universal",
+                        "simulation":  "ETERNA_BLEACH_BYPASS",
+                        "version":  8,
                         "path":  "recipes/black-and-white/fuji-pop-bleach-bypass-2-2.json",
-                        "preview":  "assets/recipe-previews/black-and-white-05.jpg",
+                        "preview":  "assets/recipe-previews/universal-02.jpg",
                         "checksum":  "",
-                        "updated_at":  "2026-11-28"
+                        "updated_at":  "2026-11-29"
                     },
                     {
                         "id":  "fuji-pop-chrome-colour",
@@ -327,11 +327,11 @@
                         "name":  "Cyanotype",
                         "category":  "black-and-white",
                         "simulation":  "ACROS",
-                        "version":  7,
+                        "version":  8,
                         "path":  "recipes/black-and-white/fuji-pop-cyanotype.json",
                         "preview":  "assets/recipe-previews/black-and-white-06.jpg",
                         "checksum":  "",
-                        "updated_at":  "2026-11-28"
+                        "updated_at":  "2026-11-29"
                     },
                     {
                         "id":  "fuji-pop-docu-classic-chrome",
@@ -402,24 +402,24 @@
                     {
                         "id":  "fuji-pop-faded-color-vintage-2-2",
                         "name":  "Faded Color Vintage 2/2",
-                        "category":  "black-and-white",
-                        "simulation":  "ACROS",
-                        "version":  7,
+                        "category":  "universal",
+                        "simulation":  "CLASSIC_CHROME",
+                        "version":  8,
                         "path":  "recipes/black-and-white/fuji-pop-faded-color-vintage-2-2.json",
-                        "preview":  "assets/recipe-previews/black-and-white-08.jpg",
+                        "preview":  "assets/recipe-previews/universal-03.jpg",
                         "checksum":  "",
-                        "updated_at":  "2026-11-28"
+                        "updated_at":  "2026-11-29"
                     },
                     {
                         "id":  "fuji-pop-faded-monochrome",
                         "name":  "Faded Monochrome",
                         "category":  "black-and-white",
                         "simulation":  "ACROS",
-                        "version":  7,
+                        "version":  8,
                         "path":  "recipes/black-and-white/fuji-pop-faded-monochrome.json",
                         "preview":  "assets/recipe-previews/black-and-white-09.jpg",
                         "checksum":  "",
-                        "updated_at":  "2026-11-28"
+                        "updated_at":  "2026-11-29"
                     },
                     {
                         "id":  "fuji-pop-fujicolor-100-industrial",
@@ -525,11 +525,11 @@
                         "name":  "Kodachrome Monochrome",
                         "category":  "black-and-white",
                         "simulation":  "ACROS_R",
-                        "version":  7,
+                        "version":  8,
                         "path":  "recipes/black-and-white/fuji-pop-kodachrome-monochrome.json",
                         "preview":  "assets/recipe-previews/black-and-white-01.jpg",
                         "checksum":  "",
-                        "updated_at":  "2026-11-28"
+                        "updated_at":  "2026-11-29"
                     },
                     {
                         "id":  "fuji-pop-kodacolor",
@@ -624,11 +624,11 @@
                         "name":  "Kodak Tri-X 400",
                         "category":  "black-and-white",
                         "simulation":  "ACROS",
-                        "version":  7,
+                        "version":  8,
                         "path":  "recipes/black-and-white/fuji-pop-kodak-tri-x-400.json",
                         "preview":  "assets/recipe-previews/black-and-white-02.jpg",
                         "checksum":  "",
-                        "updated_at":  "2026-11-28"
+                        "updated_at":  "2026-11-29"
                     },
                     {
                         "id":  "fuji-pop-kodak-ultramax-400",

@@ -1,19 +1,19 @@
-{
+﻿{
     "id":  "fuji-pop-faded-color-vintage-2-2",
     "name":  "Faded Color Vintage 2/2",
     "description":  "Faded Color Vintage 2/2 (Acros): ББ auto (R:-5, B:5), света 4, тени 4, монохромный тональный рисунок, зерно weak small, DR200. Создан для чёрно-белой фотографии.",
     "camera_models":  [
                           "Fujifilm X-M5"
                       ],
-    "category":  "black-and-white",
+    "category":  "universal",
     "tags":  [
                  "black-and-white",
                  "acros",
                  "popular"
              ],
     "author":  "Ritchie Roesch",
-    "version":  7,
-    "simulation":  "ACROS",
+    "version":  8,
+    "simulation":  "CLASSIC_CHROME",
     "settings":  {
                      "dynamic_range":  "DR200",
                      "d_range_priority":  "OFF",
@@ -23,7 +23,7 @@
                      "wb_shift_b":  5,
                      "highlight":  4,
                      "shadow":  4,
-                     "color":  0,
+                     "color":  -3,
                      "sharpness":  1,
                      "high_iso_nr":  -4,
                      "clarity":  0,
@@ -33,7 +33,7 @@
                      "mono_wc":  0,
                      "mono_mg":  0
                  },
-    "preview":  "assets/recipe-previews/black-and-white-08.jpg",
+    "preview":  "assets/recipe-previews/universal-03.jpg",
     "created_at":  "2026-11-27",
-    "updated_at":  "2026-11-28"
+    "updated_at":  "2026-11-29"
 }
