@@ -9,8 +9,8 @@ import {
   type CameraSlotState,
   type ConnectedCamera,
 } from "../lib/camera";
-import { getCachedThumbnail, renderRecipeThumbnail } from "../lib/thumbRenderer";
 import { createNewRecipe, getScenePhotoPath, getSimInfo, type Recipe, type RecipeSettings } from "../types/recipe";
+import { FujiShaderPreview } from "./FujiShaderPreview";
 import { ScenePhotoPicker } from "./ScenePhotoPicker";
 
 interface Props {
@@ -29,38 +29,18 @@ const StaticSplitThumb: React.FC<{
   settings: RecipeSettings;
   alt: string;
   className?: string;
-}> = ({ imageUrl, simulation, settings, alt, className = "" }) => {
-  const [src, setSrc] = useState(
-    () => getCachedThumbnail(imageUrl, simulation, settings, true) || imageUrl
-  );
-
-  useEffect(() => {
-    let cancelled = false;
-    const cached = getCachedThumbnail(imageUrl, simulation, settings, true);
-    if (cached) {
-      setSrc(cached);
-      return;
-    }
-    setSrc(imageUrl);
-    renderRecipeThumbnail(imageUrl, simulation, settings, true).then((url) => {
-      if (!cancelled) setSrc(url);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [imageUrl, simulation, settings]);
-
-  return (
-    <div className={`slot-preview-wrap ${className}`}>
-      <div className="preview-stage">
-        <img src={src} alt={alt} className="preview-canvas" />
-        <div className="split-divider" style={{ left: "50%" }} />
-        <span className="preview-badge left">До</span>
-        <span className="preview-badge right">После</span>
-      </div>
-    </div>
-  );
-};
+}> = ({ imageUrl, simulation, settings, className = "" }) => (
+  <div className={`slot-preview-wrap ${className}`}>
+    <FujiShaderPreview
+      imageUrl={imageUrl}
+      simulation={simulation}
+      settings={settings}
+      splitMode
+      initialSplit={0.5}
+      interactiveSplit={false}
+    />
+  </div>
+);
 
 export const CameraView: React.FC<Props> = ({
   baseUrl,
