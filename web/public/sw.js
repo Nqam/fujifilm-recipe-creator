@@ -1,7 +1,13 @@
-const CACHE_NAME = "fujirecipe-web-v32";
+const CACHE_NAME = "fujirecipe-web-v33";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("activate", (event) => {
@@ -21,7 +27,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (url.origin === self.location.origin) {
-    const fetchReq = url.pathname.includes("/recipes/")
+    const fetchReq = req.mode === "navigate" || url.pathname.includes("/recipes/")
       ? fetch(req, { cache: "no-store" })
       : fetch(req);
     event.respondWith(

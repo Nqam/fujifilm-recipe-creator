@@ -10,6 +10,18 @@
   --danger: #ef4444;
   --success: #22c55e;
   --radius: 14px;
+  --topbar-pad-top: calc(10px + env(safe-area-inset-top, 0px));
+}
+
+@supports (-webkit-touch-callout: none) {
+  :root {
+    --topbar-pad-top: calc(env(safe-area-inset-top, 0px) + 18px);
+  }
+  @media (display-mode: standalone) {
+    :root {
+      --topbar-pad-top: calc(max(env(safe-area-inset-top, 0px), 44px) + 16px);
+    }
+  }
 }
 
 [data-theme="light"] {
@@ -49,8 +61,9 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  padding: var(--topbar-pad-top) 16px 10px;
   background: color-mix(in srgb, var(--surface) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
 }
@@ -372,6 +385,7 @@ html, body {
 .btn-lg { padding: 12px 20px; font-size: 15px; }
 
 .icon-btn {
+  position: relative;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
@@ -384,6 +398,27 @@ html, body {
 }
 .icon-btn.active { color: var(--accent); border-color: var(--accent); }
 .icon-btn.danger { color: var(--danger); }
+.icon-btn.has-update {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.icon-btn.has-update::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spin {
+  animation: spin 0.8s linear infinite;
+}
 
 .input, select.input, textarea.input {
   width: 100%;
@@ -833,8 +868,18 @@ html, body {
   gap: 12px;
 }
 
+.app-shell[data-view="mobile"] .topbar {
+  gap: 8px;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.app-shell[data-view="mobile"] .topbar .row-gap {
+  gap: 6px;
+}
+
 .app-shell[data-view="mobile"] .editor-preview-col {
-  top: calc(62px + env(safe-area-inset-top));
+  top: calc(53px + var(--topbar-pad-top));
   padding: 6px 0 8px;
   border-bottom: 1px solid var(--border);
 }

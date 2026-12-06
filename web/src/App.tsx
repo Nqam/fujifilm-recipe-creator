@@ -94,6 +94,7 @@ export const App: React.FC = () => {
   const [qrExportRecipe, setQrExportRecipe] = useState<Recipe | null>(null);
   const [showQrImport, setShowQrImport] = useState(false);
   const [updateAvailable, setUpdateAvailable] = useState(false);
+  const [updatingApp, setUpdatingApp] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [photoMatchNotice, setPhotoMatchNotice] = useState<string | null>(null);
   const [analyzingMyPhoto, setAnalyzingMyPhoto] = useState(false);
@@ -143,6 +144,8 @@ export const App: React.FC = () => {
         showToast(`Рецепт «${decoded.name}» импортирован из QR/ссылки`);
         window.history.replaceState({}, "", window.location.pathname);
       }
+    } else if (params.has("_v")) {
+      window.history.replaceState({}, "", window.location.pathname);
     }
   }, []);
 
@@ -284,6 +287,29 @@ export const App: React.FC = () => {
     setTab("camera");
   };
 
+  const handleForceRefresh = async () => {
+    if (updatingApp) return;
+    setUpdatingApp(true);
+    try {
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.update().catch(() => {})));
+        for (const r of regs) {
+          if (r.waiting) r.waiting.postMessage({ type: "SKIP_WAITING" });
+        }
+      }
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+    } catch {
+      // proceed to reload anyway
+    }
+    // Never touch localStorage: user recipes, favorites, theme, and viewMode remain intact.
+    const nextUrl = `${window.location.pathname}?_v=${Date.now()}`;
+    window.location.replace(nextUrl);
+  };
+
   return (
     <div className="app-shell" data-view={viewMode}>
       <header className="topbar">
@@ -322,6 +348,15 @@ export const App: React.FC = () => {
             </button>
           </div>
           <button
+            className={`icon-btn ${updateAvailable ? "has-update" : ""}`}
+            onClick={handleForceRefresh}
+            disabled={updatingApp}
+            title="Обновить приложение (рецепты и настройки сохранятся)"
+            aria-label="Обновить приложение"
+          >
+            <RefreshCw size={17} className={updatingApp ? "spin" : ""} />
+          </button>
+          <button
             className="icon-btn"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             title="Сменить тему"
@@ -334,8 +369,8 @@ export const App: React.FC = () => {
       {updateAvailable && (
         <div className="update-banner">
           <span>Доступна новая версия приложения на GitHub Pages.</span>
-          <button className="btn btn-primary btn-sm" onClick={() => window.location.reload()}>
-            <RefreshCw size={14} /> Обновить
+          <button className="btn btn-primary btn-sm" onClick={handleForceRefresh} disabled={updatingApp}>
+            <RefreshCw size={14} className={updatingApp ? "spin" : ""} /> Обновить
           </button>
         </div>
       )}
