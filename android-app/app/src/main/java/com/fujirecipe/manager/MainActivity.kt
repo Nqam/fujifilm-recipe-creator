@@ -3,6 +3,8 @@ package com.fujirecipe.manager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.hardware.usb.UsbManager
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
@@ -21,6 +23,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -180,6 +183,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == UsbManager.ACTION_USB_DEVICE_ATTACHED && ::cameraManager.isInitialized) {
+            cameraManager.scanAndConnect()
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         if (::cameraManager.isInitialized) {
@@ -253,7 +263,6 @@ fun FujiRecipeManagerApp(
 
     // Automatic startup non-blocking check: only runs when internet is available
     LaunchedEffect(Unit) {
-        repository.ensureSeededFromAssets()
         if (!isInternetAvailable(context)) {
             return@LaunchedEffect
         }
@@ -262,7 +271,8 @@ fun FujiRecipeManagerApp(
         appUpdater.checkLatestRelease(
             owner = userPrefs.githubOwner,
             repo = userPrefs.githubRepo,
-            installedVersionName = BuildConfig.VERSION_NAME
+            installedVersionName = BuildConfig.VERSION_NAME,
+            branch = userPrefs.githubBranch
         ).onSuccess { updateInfo ->
             if (updateInfo.isUpdateAvailable) {
                 availableAppUpdate = updateInfo
@@ -410,7 +420,15 @@ fun FujiRecipeManagerApp(
                                 Icon(tab.icon, contentDescription = tab.title)
                             }
                         },
-                        label = { Text(tab.title, fontSize = 11.sp) }
+                        label = {
+                            Text(
+                                text = tab.title,
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                            )
+                        }
                     )
                 }
             }
@@ -420,6 +438,7 @@ fun FujiRecipeManagerApp(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .imePadding()
                 .background(MaterialTheme.colorScheme.background)
         ) {
             when (currentTab) {
@@ -615,21 +634,8 @@ fun FujiRecipeManagerApp(
                                 transferError = null
 
                                 val ready = connectionState as? CameraConnectionState.ConnectedReady
-                                val beforeSlot = ready?.slots?.firstOrNull { it.slotNumber == slotNumber }
 
-                                // 1. Save automatic backup of original slot state before overwriting (Section 9.4)
-                                if (userPrefs.autoBackupSlotBeforeWrite && ready != null && beforeSlot != null) {
-                                    repository.recordSlotBackup(
-                                        slotNumber = slotNumber,
-                                        cameraModel = "${ready.deviceInfo.manufacturer} ${ready.deviceInfo.model}",
-                                        cameraSerial = ready.deviceInfo.serialNumber,
-                                        slotName = beforeSlot.customName,
-                                        rawProperties = beforeSlot.rawProperties,
-                                        decodedSettings = beforeSlot.settings
-                                    )
-                                }
-
-                                // 2. Write recipe & verify read-back
+                                // 1. Write recipe & verify read-back
                                 val writeRes = cameraManager.transferRecipeToSlot(
                                     slotNumber = slotNumber,
                                     recipe = recipe,
@@ -638,6 +644,17 @@ fun FujiRecipeManagerApp(
                                 )
 
                                 writeRes.onSuccess { report ->
+                                    if (userPrefs.autoBackupSlotBeforeWrite && ready != null) {
+                                        val before = report.beforeState
+                                        repository.recordSlotBackup(
+                                            slotNumber = slotNumber,
+                                            cameraModel = "${ready.deviceInfo.manufacturer} ${ready.deviceInfo.model}",
+                                            cameraSerial = ready.deviceInfo.serialNumber,
+                                            slotName = before.customName,
+                                            rawProperties = before.rawProperties,
+                                            decodedSettings = before.settings
+                                        )
+                                    }
                                     lastWriteReport = report
                                     val verifiedCount = report.fieldResults.count { it.matchedReadBack }
                                     repository.recordTransferHistory(
@@ -667,6 +684,8 @@ fun FujiRecipeManagerApp(
                         onRestoreBackup = { backup ->
                             scope.launch {
                                 isTransferring = true
+                                lastWriteReport = null
+                                transferError = null
                                 val json = Json { ignoreUnknownKeys = true }
                                 val rawMap = runCatching {
                                     json.decodeFromString<Map<String, Int>>(backup.rawPropertiesJson)
@@ -692,9 +711,27 @@ fun FujiRecipeManagerApp(
                                     settings = settings
                                 ).onSuccess { report ->
                                     lastWriteReport = report
+                                    repository.recordTransferHistory(
+                                        slotNumber = backup.slotNumber,
+                                        recipeId = "backup-${backup.backupId}",
+                                        recipeName = "Восстановление: ${backup.slotName}",
+                                        cameraModel = backup.cameraModel,
+                                        success = true,
+                                        verifiedReadBack = report.isFullyVerified,
+                                        detailsReport = "Слот C${backup.slotNumber} восстановлен из резервной копии."
+                                    )
                                     Toast.makeText(context, "Слот C${backup.slotNumber} восстановлен из резервной копии", Toast.LENGTH_SHORT).show()
                                 }.onFailure { err ->
                                     transferError = "Ошибка восстановления слота: ${err.message}"
+                                    repository.recordTransferHistory(
+                                        slotNumber = backup.slotNumber,
+                                        recipeId = "backup-${backup.backupId}",
+                                        recipeName = "Восстановление: ${backup.slotName}",
+                                        cameraModel = backup.cameraModel,
+                                        success = false,
+                                        verifiedReadBack = false,
+                                        detailsReport = "Ошибка восстановления: ${err.message}"
+                                    )
                                 }
                                 isTransferring = false
                             }
@@ -811,7 +848,8 @@ fun FujiRecipeManagerApp(
                                 appUpdater.checkLatestRelease(
                                     owner = userPrefs.githubOwner,
                                     repo = userPrefs.githubRepo,
-                                    installedVersionName = BuildConfig.VERSION_NAME
+                                    installedVersionName = BuildConfig.VERSION_NAME,
+                                    branch = userPrefs.githubBranch
                                 ).onSuccess { info ->
                                     availableAppUpdate = info
                                     appUpdateStatusMessage = if (info.isUpdateAvailable) {
@@ -1138,6 +1176,15 @@ fun SettingsScreen(
                     subtitle = simNote,
                     hasBadge = false,
                     onClick = { activeSection = SettingsSection.CAMERA_SAFETY }
+                )
+            }
+
+            item {
+                SettingsSectionRow(
+                    section = SettingsSection.GITHUB_REPO,
+                    subtitle = "${userPrefs.githubOwner}/${userPrefs.githubRepo} (${userPrefs.githubBranch})",
+                    hasBadge = false,
+                    onClick = { activeSection = SettingsSection.GITHUB_REPO }
                 )
             }
         }

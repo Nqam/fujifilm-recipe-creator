@@ -8,13 +8,21 @@ const VIEW_MODE_KEY = "fujirecipe_view_mode_v1";
 export type ViewMode = "desktop" | "mobile";
 
 export function loadViewMode(): ViewMode {
-  const saved = localStorage.getItem(VIEW_MODE_KEY);
-  if (saved === "desktop" || saved === "mobile") return saved;
+  try {
+    const saved = localStorage.getItem(VIEW_MODE_KEY);
+    if (saved === "desktop" || saved === "mobile") return saved;
+  } catch {
+    // ignore storage errors
+  }
   return typeof window !== "undefined" && window.innerWidth < 768 ? "mobile" : "desktop";
 }
 
 export function saveViewMode(mode: ViewMode): void {
-  localStorage.setItem(VIEW_MODE_KEY, mode);
+  try {
+    localStorage.setItem(VIEW_MODE_KEY, mode);
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export function loadUserRecipes(): Recipe[] {
@@ -29,7 +37,11 @@ export function loadUserRecipes(): Recipe[] {
 }
 
 export function saveUserRecipes(recipes: Recipe[]): void {
-  localStorage.setItem(USER_RECIPES_KEY, JSON.stringify(recipes));
+  try {
+    localStorage.setItem(USER_RECIPES_KEY, JSON.stringify(recipes));
+  } catch {
+    // ignore storage quota errors
+  }
 }
 
 export function loadFavorites(): Set<string> {
@@ -44,17 +56,29 @@ export function loadFavorites(): Set<string> {
 }
 
 export function saveFavorites(favs: Set<string>): void {
-  localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favs]));
+  try {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favs]));
+  } catch {
+    // ignore storage quota errors
+  }
 }
 
 export function loadTheme(): "dark" | "light" {
-  const saved = localStorage.getItem(THEME_KEY);
-  if (saved === "light" || saved === "dark") return saved;
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+  } catch {
+    // ignore storage errors
+  }
   return "dark";
 }
 
 export function saveTheme(theme: "dark" | "light"): void {
-  localStorage.setItem(THEME_KEY, theme);
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // ignore storage quota errors
+  }
 }
 
 export interface RemoteVersionInfo {

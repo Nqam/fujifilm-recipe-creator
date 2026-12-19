@@ -1,4 +1,4 @@
-const CACHE_NAME = "fujirecipe-web-v33";
+const CACHE_NAME = "fujirecipe-web-v34";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -35,11 +35,19 @@ self.addEventListener("fetch", (event) => {
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+            event.waitUntil(caches.open(CACHE_NAME).then((c) => c.put(req, copy)));
           }
           return res;
         })
-        .catch(() => caches.match(req))
+        .catch(async () => {
+          const hit = await caches.match(req, { ignoreSearch: true });
+          if (hit) return hit;
+          if (req.mode === "navigate") {
+            const shell = await caches.match("/fujifilm-recipe-creator/", { ignoreSearch: true });
+            if (shell) return shell;
+          }
+          return new Response("Offline", { status: 503, statusText: "Offline" });
+        })
     );
   }
 });

@@ -699,10 +699,19 @@ class FujiXm5CameraSession(val transport: PtpTransport) {
                 val writeResponses = mutableMapOf<BankProp, Int>()
                 var unchangedCount = 0
 
+                val modeChanged = listOf(
+                    BankProp.FILM_SIMULATION,
+                    BankProp.D_RANGE_PRIORITY,
+                    BankProp.WHITE_BALANCE
+                ).any { p ->
+                    val w = wantedMap[p]
+                    w != null && !BankCodec.isSemanticallyEqual(p, w, currentRaw[p.code])
+                }
+
                 for (prop in orderedProps) {
                     val wantedWire = wantedMap[prop] ?: continue
                     val currentWire = currentRaw[prop.code]
-                    if (BankCodec.isSemanticallyEqual(prop, wantedWire, currentWire)) {
+                    if (!modeChanged && BankCodec.isSemanticallyEqual(prop, wantedWire, currentWire)) {
                         unchangedCount++
                         continue
                     }

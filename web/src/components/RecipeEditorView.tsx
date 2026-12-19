@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { QrCode, RotateCcw, Save, Usb, Wand2 } from "lucide-react";
 import {
   COLOR_CHROME_OPTIONS,
@@ -17,7 +17,7 @@ import {
 } from "../types/recipe";
 import { FujiShaderPreview } from "./FujiShaderPreview";
 import { ScenePhotoPicker } from "./ScenePhotoPicker";
-import { analyzePhotoFileToRecipe, decodeImageFile } from "../lib/photoToRecipe";
+import { analyzePhotoFileToRecipe, decodeImageFileToPreviewUrl } from "../lib/photoToRecipe";
 
 interface Props {
   recipe: Recipe;
@@ -47,6 +47,16 @@ export const RecipeEditorView: React.FC<Props> = ({
   const [savedNotice, setSavedNotice] = useState(false);
   const [analyzingPhoto, setAnalyzingPhoto] = useState(false);
   const [photoMatchBanner, setPhotoMatchBanner] = useState<string | null>(initialMatchNotice || null);
+  const mountedRef = useRef(true);
+  const savedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (savedTimerRef.current !== null) clearTimeout(savedTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     setPhotoMatchBanner(initialMatchNotice || null);
@@ -59,7 +69,7 @@ export const RecipeEditorView: React.FC<Props> = ({
     setCustomPhoto(null);
     setSceneCat(nextCat);
     setPhotoIdx(1);
-  }, [recipe.id, recipe.category]);
+  }, [recipe.id]);
 
   useEffect(() => {
     return () => {
@@ -98,17 +108,31 @@ export const RecipeEditorView: React.FC<Props> = ({
 
   const handleCustomPhotoFile = async (file: File) => {
     try {
-      const decoded = await decodeImageFile(file, 1280);
-      setCustomPhoto(decoded.previewUrl);
+      const url = await decodeImageFileToPreviewUrl(file);
+      if (!mountedRef.current) {
+        URL.revokeObjectURL(url);
+        return;
+      }
+      setCustomPhoto(url);
     } catch {
-      setCustomPhoto(URL.createObjectURL(file));
+      setPhotoMatchBanner("Не удалось загрузить фото (поддерживаются JPEG, PNG, WebP, HEIC/HEIF).");
     }
   };
 
   const handleSave = () => {
-    onSave({ ...recipe, preview: sceneAsset, isUserCreated: true });
+    const savedPreview =
+      recipe.category === "black-and-white"
+        ? "assets/recipe-previews/black-and-white-01.jpg"
+        : sceneAsset;
+    onSave({ ...recipe, preview: savedPreview, isUserCreated: true });
     setSavedNotice(true);
-    setTimeout(() => setSavedNotice(false), 2000);
+    if (savedTimerRef.current !== null) clearTimeout(savedTimerRef.current);
+    savedTimerRef.current = window.setTimeout(() => setSavedNotice(false), 2000);
+  };
+
+  const handleReset = () => {
+    setPhotoMatchBanner(null);
+    onChange(createNewRecipe());
   };
 
   return (
@@ -164,7 +188,7 @@ export const RecipeEditorView: React.FC<Props> = ({
           <button className="btn btn-secondary" onClick={() => onSendToCamera(recipe)}>
             <Usb size={16} /> В камеру (ПК)
           </button>
-          <button className="btn btn-secondary" onClick={() => onChange(createNewRecipe())} title="Сбросить к новому рецепту">
+          <button className="btn btn-secondary" onClick={handleReset} title="Сбросить к новому рецепту">
             <RotateCcw size={16} /> Сброс
           </button>
         </div>
@@ -215,6 +239,7 @@ export const RecipeEditorView: React.FC<Props> = ({
             <select
               className="input"
               value={s.dynamic_range}
+              disabled={s.d_range_priority !== "OFF"}
               onChange={(e) => updateSettings("dynamic_range", e.target.value)}
             >
               {DYNAMIC_RANGE_OPTIONS.map((o) => (
@@ -267,8 +292,8 @@ export const RecipeEditorView: React.FC<Props> = ({
         <div className="sliders-grid">
           <SliderRow label="Сдвиг ББ: Красный (R)" value={s.wb_shift_r} min={-9} max={9} step={1} onChange={(v) => updateSettings("wb_shift_r", v)} />
           <SliderRow label="Сдвиг ББ: Синий (B)" value={s.wb_shift_b} min={-9} max={9} step={1} onChange={(v) => updateSettings("wb_shift_b", v)} />
-          <SliderRow label="Света (Highlight)" value={s.highlight} min={-2} max={4} step={0.5} onChange={(v) => updateSettings("highlight", v)} />
-          <SliderRow label="Тени (Shadow)" value={s.shadow} min={-2} max={4} step={0.5} onChange={(v) => updateSettings("shadow", v)} />
+          <SliderRow label="Света (Highlight)" value={s.highlight} min={-2} max={4} step={0.5} disabled={s.d_range_priority !== "OFF"} onChange={(v) => updateSettings("highlight", v)} />
+          <SliderRow label="Тени (Shadow)" value={s.shadow} min={-2} max={4} step={0.5} disabled={s.d_range_priority !== "OFF"} onChange={(v) => updateSettings("shadow", v)} />
           <SliderRow label="Цвет (Color)" value={s.color} min={-4} max={4} step={1} disabled={simInfo.isMonochrome} onChange={(v) => updateSettings("color", v)} />
           <SliderRow label="Резкость (Sharpness)" value={s.sharpness} min={-4} max={4} step={1} onChange={(v) => updateSettings("sharpness", v)} />
           <SliderRow label="Шумоподавление (NR)" value={s.high_iso_nr} min={-4} max={4} step={1} onChange={(v) => updateSettings("high_iso_nr", v)} />
@@ -352,7 +377,7 @@ export const RecipeEditorView: React.FC<Props> = ({
           <button className="btn btn-secondary" onClick={() => onSendToCamera(recipe)} title="В камеру">
             <Usb size={16} /> В камеру
           </button>
-          <button className="btn btn-secondary" onClick={() => onChange(createNewRecipe())} title="Сброс">
+          <button className="btn btn-secondary" onClick={handleReset} title="Сброс">
             <RotateCcw size={16} />
           </button>
         </div>
@@ -379,9 +404,9 @@ const SliderRow: React.FC<{
       <div className="slider-header">
         <span>{label}</span>
         <div className="slider-stepper">
-          <button type="button" className="step-btn" onClick={() => onChange(clampStep(value - step))}>−</button>
+          <button type="button" className="step-btn" disabled={disabled} onClick={() => onChange(clampStep(value - step))}>−</button>
           <strong>{value > 0 ? `+${value}` : value}</strong>
-          <button type="button" className="step-btn" onClick={() => onChange(clampStep(value + step))}>+</button>
+          <button type="button" className="step-btn" disabled={disabled} onClick={() => onChange(clampStep(value + step))}>+</button>
         </div>
       </div>
       <input
@@ -390,6 +415,7 @@ const SliderRow: React.FC<{
         max={max}
         step={step}
         value={value}
+        disabled={disabled}
         onChange={(e) => onChange(Number(e.target.value))}
       />
     </div>

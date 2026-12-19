@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Copy, Download, RefreshCw, Smartphone, Unplug, Usb } from "lucide-react";
 import { isBridgeRunning } from "../lib/bridge";
 import {
@@ -10,9 +10,9 @@ import {
   type ConnectedCamera,
 } from "../lib/camera";
 import { createNewRecipe, getScenePhotoPath, getSimInfo, type Recipe, type RecipeSettings } from "../types/recipe";
-import { FujiShaderPreview } from "./FujiShaderPreview";
 import { ScenePhotoPicker } from "./ScenePhotoPicker";
-import { decodeImageFile } from "../lib/photoToRecipe";
+import { decodeImageFileToPreviewUrl } from "../lib/photoToRecipe";
+import { getCachedThumbnail, renderRecipeThumbnail } from "../lib/thumbRenderer";
 
 interface Props {
   baseUrl: string;
@@ -30,18 +30,37 @@ const StaticSplitThumb: React.FC<{
   settings: RecipeSettings;
   alt: string;
   className?: string;
-}> = ({ imageUrl, simulation, settings, className = "" }) => (
-  <div className={`slot-preview-wrap ${className}`}>
-    <FujiShaderPreview
-      imageUrl={imageUrl}
-      simulation={simulation}
-      settings={settings}
-      splitMode
-      initialSplit={0.5}
-      interactiveSplit={false}
-    />
-  </div>
-);
+}> = ({ imageUrl, simulation, settings, alt, className = "" }) => {
+  const [thumbSrc, setThumbSrc] = useState<string>(
+    () => getCachedThumbnail(imageUrl, simulation, settings, true) || imageUrl
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    const cached = getCachedThumbnail(imageUrl, simulation, settings, true);
+    if (cached) {
+      setThumbSrc(cached);
+      return;
+    }
+    renderRecipeThumbnail(imageUrl, simulation, settings, true).then((url) => {
+      if (!cancelled) setThumbSrc(url);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [imageUrl, simulation, settings]);
+
+  return (
+    <div className={`slot-preview-wrap ${className}`}>
+      <div className="preview-stage">
+        <img src={thumbSrc} alt={alt} className="preview-canvas" />
+        <div className="split-divider" style={{ left: "50%" }} />
+        <span className="preview-badge left">До</span>
+        <span className="preview-badge right">После</span>
+      </div>
+    </div>
+  );
+};
 
 export const CameraView: React.FC<Props> = ({
   baseUrl,
@@ -58,14 +77,26 @@ export const CameraView: React.FC<Props> = ({
   const [bridgeDetected, setBridgeDetected] = useState(false);
   const [sceneCat, setSceneCat] = useState("universal");
   const [photoIdx, setPhotoIdx] = useState(1);
+  const [sceneOverridden, setSceneOverridden] = useState(false);
   const [customPhotoUrl, setCustomPhotoUrl] = useState<string | null>(null);
+  const mountedRef = useRef(true);
 
   const webUsbOk = isWebUsbSupported();
   const isWindows = typeof navigator !== "undefined" && /windows/i.test(navigator.userAgent);
 
   useEffect(() => {
-    isBridgeRunning().then(setBridgeDetected);
+    mountedRef.current = true;
+    isBridgeRunning().then((ok) => {
+      if (mountedRef.current) setBridgeDetected(ok);
+    });
+    return () => {
+      mountedRef.current = false;
+    };
   }, []);
+
+  useEffect(() => {
+    setSceneOverridden(false);
+  }, [selectedRecipeToWrite?.id]);
 
   useEffect(() => {
     return () => {
@@ -175,7 +206,7 @@ export const CameraView: React.FC<Props> = ({
           </div>
         </div>
 
-        {!webUsbOk && !bridgeDetected ? (
+        {!webUsbOk && !bridgeDetected && !isWindows ? (
           <div className="alert warning">
             <Smartphone size={20} />
             <div>
@@ -189,17 +220,28 @@ export const CameraView: React.FC<Props> = ({
         ) : !camera ? (
           <div className="camera-connect-box">
             <div className="row-gap wrap">
-              <button className="btn btn-primary btn-lg" onClick={handleConnect} disabled={busy}>
-                <Usb size={18} /> {busy ? "Подключение..." : bridgeDetected ? "Подключить через FujiBridge" : "Подключить Fujifilm по USB"}
-              </button>
+              {(webUsbOk || bridgeDetected) && (
+                <button className="btn btn-primary btn-lg" onClick={handleConnect} disabled={busy}>
+                  <Usb size={18} /> {busy ? "Подключение..." : bridgeDetected ? "Подключить через FujiBridge" : "Подключить Fujifilm по USB"}
+                </button>
+              )}
               {isWindows && !bridgeDetected && (
-                <a
-                  className="btn btn-secondary"
-                  href={`${import.meta.env.BASE_URL}FujiBridge.cmd`}
-                  download="FujiBridge.cmd"
-                >
-                  <Download size={16} /> Скачать FujiBridge для Windows
-                </a>
+                <>
+                  <a
+                    className="btn btn-secondary"
+                    href={`${import.meta.env.BASE_URL}FujiBridge.cmd`}
+                    download="FujiBridge.cmd"
+                  >
+                    <Download size={16} /> Скачать FujiBridge для Windows
+                  </a>
+                  <button
+                    className="btn btn-secondary"
+                    onClick={() => isBridgeRunning().then(setBridgeDetected)}
+                    disabled={busy}
+                  >
+                    <RefreshCw size={16} /> Проверить мост
+                  </button>
+                </>
               )}
             </div>
             {isWindows && (
@@ -259,18 +301,24 @@ export const CameraView: React.FC<Props> = ({
                 photoIndex={photoIdx}
                 onCategoryChange={(cat) => {
                   setCustomPhotoUrl(null);
+                  setSceneOverridden(true);
                   setSceneCat(cat);
                 }}
                 onPhotoIndexChange={(idx) => {
                   setCustomPhotoUrl(null);
+                  setSceneOverridden(true);
                   setPhotoIdx(idx);
                 }}
                 onCustomPhotoFile={async (file) => {
                   try {
-                    const decoded = await decodeImageFile(file, 1280);
-                    setCustomPhotoUrl(decoded.previewUrl);
+                    const url = await decodeImageFileToPreviewUrl(file);
+                    if (!mountedRef.current) {
+                      URL.revokeObjectURL(url);
+                      return;
+                    }
+                    setCustomPhotoUrl(url);
                   } catch {
-                    setCustomPhotoUrl(URL.createObjectURL(file));
+                    setError("Не удалось загрузить фото (поддерживаются JPEG, PNG, WebP, HEIC/HEIF).");
                   }
                 }}
               />
@@ -294,7 +342,12 @@ export const CameraView: React.FC<Props> = ({
             {selectedRecipeToWrite && (
               <div className="selected-recipe-preview">
                 <StaticSplitThumb
-                  imageUrl={customPhotoUrl || `${baseUrl}${selectedRecipeToWrite.preview || sceneAsset}`}
+                  imageUrl={
+                    customPhotoUrl ||
+                    (sceneOverridden
+                      ? `${baseUrl}${sceneAsset}`
+                      : `${baseUrl}${selectedRecipeToWrite.preview || sceneAsset}`)
+                  }
                   simulation={selectedRecipeToWrite.simulation}
                   settings={selectedRecipeToWrite.settings}
                   alt={selectedRecipeToWrite.name}

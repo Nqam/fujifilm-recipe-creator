@@ -73,6 +73,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -724,18 +725,38 @@ fun CompactRecipeCard(
     val firstPreviewAsset = remember(recipe.id, recipe.preview, primaryScene) {
         buildCategoryMatchedPreviewAssets(recipe, primaryScene).first()
     }
-    val baseBitmap = remember(firstPreviewAsset, primaryScene) {
-        PreviewBitmapLoader.loadBitmap(context, firstPreviewAsset, primaryScene, maxDimension = 360)
+    val initialThumb = remember(customThumbBitmap, firstPreviewAsset, recipe.filmSimulationEnum, recipe.settings, splitPreviewInLibrary) {
+        customThumbBitmap?.let {
+            PreviewBitmapLoader.getCachedStyledThumbnail(
+                source = it,
+                simulation = recipe.filmSimulationEnum,
+                settings = recipe.settings,
+                cacheKeyPrefix = "custom:${customPhotoUri}",
+                splitBeforeAfter = splitPreviewInLibrary
+            )
+        }
     }
-    val previewBitmap = customThumbBitmap ?: baseBitmap
-    val styledThumb = remember(previewBitmap, customPhotoUri, recipe.filmSimulationEnum, recipe.settings, splitPreviewInLibrary) {
-        PreviewBitmapLoader.renderStyledThumbnail(
-            source = previewBitmap,
-            simulation = recipe.filmSimulationEnum,
-            settings = recipe.settings,
-            cacheKeyPrefix = if (customThumbBitmap != null) "custom:${customPhotoUri}" else firstPreviewAsset,
-            splitBeforeAfter = splitPreviewInLibrary
-        )
+    val styledThumb by produceState<Bitmap?>(
+        initialValue = initialThumb,
+        key1 = customThumbBitmap,
+        key2 = firstPreviewAsset,
+        key3 = Triple(recipe.filmSimulationEnum, recipe.settings, splitPreviewInLibrary)
+    ) {
+        value = withContext(Dispatchers.Default) {
+            val previewBitmap = customThumbBitmap ?: PreviewBitmapLoader.loadBitmap(
+                context,
+                firstPreviewAsset,
+                primaryScene,
+                maxDimension = 360
+            )
+            PreviewBitmapLoader.renderStyledThumbnail(
+                source = previewBitmap,
+                simulation = recipe.filmSimulationEnum,
+                settings = recipe.settings,
+                cacheKeyPrefix = if (customThumbBitmap != null) "custom:${customPhotoUri}" else firstPreviewAsset,
+                splitBeforeAfter = splitPreviewInLibrary
+            )
+        }
     }
 
     Card(
@@ -758,13 +779,16 @@ fun CompactRecipeCard(
                 modifier = Modifier
                     .size(width = 120.dp, height = 80.dp)
                     .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
             ) {
-                Image(
-                    bitmap = styledThumb.asImageBitmap(),
-                    contentDescription = recipe.name,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
+                styledThumb?.let { bmp ->
+                    Image(
+                        bitmap = bmp.asImageBitmap(),
+                        contentDescription = recipe.name,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
                 if (recipe.isUserCreated) {
                     Surface(
                         color = Color(0xFFFF9124),
@@ -950,7 +974,7 @@ fun RecipeDetailScreen(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val activeCustom = customBitmap
                 val splitActive = splitPreviewInLibrary && !showOriginalPreview
-                if (activeCustom != null && !showOriginalPreview) {
+                if (activeCustom != null) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -961,6 +985,7 @@ fun RecipeDetailScreen(
                             bitmap = activeCustom,
                             simulation = recipe.filmSimulationEnum,
                             settings = recipe.settings,
+                            showBeforeOriginal = showOriginalPreview,
                             splitBeforeAfter = splitActive,
                             splitPosition = 0.5f,
                             modifier = Modifier.fillMaxSize()
@@ -1033,7 +1058,7 @@ fun RecipeDetailScreen(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp)
                     ) {
-                        Text(if (showOriginalPreview) "Показать моё фото" else "Показать оригинал")
+                        Text(if (showOriginalPreview) "Показать с рецептом" else "Показать оригинал")
                     }
                 }
             }

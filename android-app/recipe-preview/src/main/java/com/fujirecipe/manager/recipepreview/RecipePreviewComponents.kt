@@ -29,6 +29,7 @@ import android.view.WindowManager
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -237,6 +238,17 @@ object PreviewBitmapLoader {
      * Fast cached CPU thumbnail renderer for recipe list cards so scrolling doesn't spawn
      * dozens of GLSurfaceView/EGL contexts.
      */
+    fun getCachedStyledThumbnail(
+        source: Bitmap,
+        simulation: FilmSimulation,
+        settings: RecipeSettings,
+        cacheKeyPrefix: String,
+        splitBeforeAfter: Boolean = false
+    ): Bitmap? {
+        val key = "thumb_v2:$cacheKeyPrefix:${source.generationId}:${simulation.name}:${settings.hashCode()}:split:$splitBeforeAfter"
+        return cache.get(key)?.takeIf { !it.isRecycled }
+    }
+
     fun renderStyledThumbnail(
         source: Bitmap,
         simulation: FilmSimulation,
@@ -401,7 +413,7 @@ object PreviewBitmapLoader {
 
     private fun calculateInSampleSize(width: Int, height: Int, maxDim: Int): Int {
         var inSampleSize = 1
-        while ((width / inSampleSize) > maxDim * 2 || (height / inSampleSize) > maxDim * 2) {
+        while ((width / inSampleSize) > maxDim || (height / inSampleSize) > maxDim) {
             inSampleSize *= 2
         }
         return inSampleSize
@@ -752,16 +764,31 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
         val bmp: Bitmap?
         val shouldUpload: Boolean
+        val sim: FilmSimulation
+        val s: RecipeSettings
+        val bypass: Boolean
+        val splitMode: Boolean
+        val splitPos: Float
+        val fillCrop: Boolean
         synchronized(this) {
             bmp = bitmap
             shouldUpload = bitmapDirty
             if (shouldUpload && bmp != null && !bmp.isRecycled) {
                 bitmapDirty = false
             }
+            sim = simulation
+            s = settings
+            bypass = showBeforeOriginal
+            splitMode = splitBeforeAfter
+            splitPos = splitPosition
+            fillCrop = cropToFill
         }
         if (bmp == null || bmp.isRecycled) return
 
+        val prevCrop = cropToFill
+        cropToFill = fillCrop
         updateAspectQuad(bmp.width, bmp.height)
+        cropToFill = prevCrop
 
         if (shouldUpload) {
             GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textureId)
@@ -782,9 +809,6 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textureId)
         GLES20.glUniform1i(uTextureLoc, 0)
-
-        val sim = simulation
-        val s = settings
 
         // Compute Film Simulation look parameters (saturation, contrast, warmTint, magentaTint)
         val (baseSat, baseContrast, warmTint, magTint) = computeFilmSimParameters(sim)
@@ -813,9 +837,9 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
         }
         val grainScale = if (grainOpt.size == "LARGE") 160f else 310f
 
-        GLES20.glUniform1i(uBypassLoc, if (showBeforeOriginal) 1 else 0)
-        GLES20.glUniform1i(uSplitModeLoc, if (splitBeforeAfter) 1 else 0)
-        GLES20.glUniform1f(uSplitPosLoc, splitPosition.coerceIn(0.05f, 0.95f))
+        GLES20.glUniform1i(uBypassLoc, if (bypass) 1 else 0)
+        GLES20.glUniform1i(uSplitModeLoc, if (splitMode) 1 else 0)
+        GLES20.glUniform1f(uSplitPosLoc, splitPos.coerceIn(0.05f, 0.95f))
         GLES20.glUniform1i(uIsMonoLoc, if (sim.isMonochrome) 1 else 0)
         GLES20.glUniform1f(uSaturationLoc, colorFactor)
         GLES20.glUniform1f(uContrastLoc, baseContrast)
@@ -845,6 +869,8 @@ class FujiRecipeGlRenderer : GLSurfaceView.Renderer {
         GLES20.glAttachShader(program, vShader)
         GLES20.glAttachShader(program, fShader)
         GLES20.glLinkProgram(program)
+        GLES20.glDeleteShader(vShader)
+        GLES20.glDeleteShader(fShader)
         return program
     }
 
@@ -1061,7 +1087,6 @@ fun FujiGlShaderView(
         },
         update = { view ->
             glViewRef = view
-            view.requestRender()
         }
     )
 }
@@ -1246,6 +1271,7 @@ fun InteractiveRecipePreviewPanel(
                         }
                     }
                 } else if (!isFullscreen && compareRecipe != null) {
+                    BackHandler { compareRecipe = null }
                     val other = compareRecipe!!
                     Row(
                         modifier = Modifier.fillMaxSize(),
@@ -1753,8 +1779,7 @@ private fun FullscreenActionButtons(
             }
             DropdownMenu(
                 expanded = showCategoryMenu,
-                onDismissRequest = { showCategoryMenu = false },
-                properties = PopupProperties(focusable = false)
+                onDismissRequest = { showCategoryMenu = false }
             ) {
                 DropdownMenuItem(
                     text = {
@@ -1799,13 +1824,13 @@ private fun FullscreenActionButtons(
                 Icon(
                     Icons.Default.Tune,
                     contentDescription = "Настройки",
-                    tint = if (showSidePanel) Color.Black else Color.White,
+                    tint = if (showSidePanel) MaterialTheme.colorScheme.onPrimary else Color.White,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
                     "Настройки",
-                    color = if (showSidePanel) Color.Black else Color.White,
+                    color = if (showSidePanel) MaterialTheme.colorScheme.onPrimary else Color.White,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1
@@ -1826,13 +1851,13 @@ private fun DraggableSplitOverlay(
     val latestOnChange by rememberUpdatedState(onPositionChange)
     BoxWithConstraints(
         modifier = modifier.pointerInput(bitmap) {
-            val boxW = size.width.toFloat().coerceAtLeast(1f)
-            val boxH = size.height.toFloat().coerceAtLeast(1f)
-            val viewAspect = boxW / boxH
-            val bmpAspect = bitmap.width.toFloat() / bitmap.height.coerceAtLeast(1).toFloat()
-            val imgW = if (bmpAspect > viewAspect) boxW else boxH * bmpAspect
             detectHorizontalDragGestures { change, dragAmount ->
                 change.consume()
+                val boxW = size.width.toFloat().coerceAtLeast(1f)
+                val boxH = size.height.toFloat().coerceAtLeast(1f)
+                val viewAspect = boxW / boxH
+                val bmpAspect = bitmap.width.toFloat() / bitmap.height.coerceAtLeast(1).toFloat()
+                val imgW = if (bmpAspect > viewAspect) boxW else boxH * bmpAspect
                 val next = (latestSplitPos + dragAmount / imgW).coerceIn(0.05f, 0.95f)
                 latestOnChange(next)
             }
@@ -1940,6 +1965,22 @@ private fun FullscreenSidePanelBody(
                 onUpdateSettings?.invoke(simulation, settings.copy(whiteBalance = wbs[idx].jsonId))
             }
         )
+
+        if (curWb == WhiteBalanceMode.COLOR_TEMP) {
+            CompactFullscreenRow(
+                label = "Кельвин",
+                value = "${settings.wbColorTemp}K",
+                canStep = editable,
+                onPrev = {
+                    val nextK = (settings.wbColorTemp - 200).coerceIn(2500, 10000)
+                    onUpdateSettings?.invoke(simulation, settings.copy(wbColorTemp = nextK))
+                },
+                onNext = {
+                    val nextK = (settings.wbColorTemp + 200).coerceIn(2500, 10000)
+                    onUpdateSettings?.invoke(simulation, settings.copy(wbColorTemp = nextK))
+                }
+            )
+        }
 
         FullscreenIntSliderRow(
             label = "ББ сдвиг R",

@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, ChevronLeft, ChevronRight, Download, Edit3, Eye, QrCode, Usb, X } from "lucide-react";
 import {
+  D_RANGE_PRIORITY_OPTIONS,
+  DYNAMIC_RANGE_OPTIONS,
   getCategoryTitle,
   getChromeLabel,
   getGrainLabel,
@@ -53,7 +55,7 @@ export const RecipeDetailModal: React.FC<Props> = ({
   const [bypass, setBypass] = useState(false);
   const [splitMode, setSplitMode] = useState(true);
   const [slideIdx, setSlideIdx] = useState(0);
-  const touchStartX = useRef<number | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     setSlideIdx(0);
@@ -74,13 +76,16 @@ export const RecipeDetailModal: React.FC<Props> = ({
     a.href = url;
     a.download = `${recipe.id}.json`;
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+
+  const drLabel = DYNAMIC_RANGE_OPTIONS.find((o) => o.id === s.dynamic_range)?.label || s.dynamic_range;
+  const drpLabel = D_RANGE_PRIORITY_OPTIONS.find((o) => o.id === s.d_range_priority)?.label || s.d_range_priority;
 
   const rows: Array<[string, string]> = [
     ["Симуляция плёнки", sim.displayName],
-    ["Динамический диапазон", s.dynamic_range],
-    ["Приоритет D-Range", s.d_range_priority],
+    ["Динамический диапазон", drLabel],
+    ["Приоритет D-Range", drpLabel],
     ["Баланс белого", `${getWbLabel(s.white_balance)}${s.white_balance === "COLOR_TEMP" ? ` (${s.wb_color_temp}K)` : ""}`],
     ["Сдвиг ББ (R / B)", `R: ${s.wb_shift_r >= 0 ? `+${s.wb_shift_r}` : s.wb_shift_r}  ·  B: ${s.wb_shift_b >= 0 ? `+${s.wb_shift_b}` : s.wb_shift_b}`],
     ["Света (Highlight)", `${s.highlight >= 0 ? `+${s.highlight}` : s.highlight}`],
@@ -98,7 +103,7 @@ export const RecipeDetailModal: React.FC<Props> = ({
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="modal-card modal-large" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
@@ -116,14 +121,17 @@ export const RecipeDetailModal: React.FC<Props> = ({
         <div
           className="carousel-wrap"
           onTouchStart={(e) => {
-            touchStartX.current = e.touches[0].clientX;
+            touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
           }}
           onTouchEnd={(e) => {
-            if (touchStartX.current === null) return;
-            const dx = e.changedTouches[0].clientX - touchStartX.current;
-            touchStartX.current = null;
-            if (dx > 40) prevSlide();
-            else if (dx < -40) nextSlide();
+            if (!touchStart.current) return;
+            const dx = e.changedTouches[0].clientX - touchStart.current.x;
+            const dy = e.changedTouches[0].clientY - touchStart.current.y;
+            touchStart.current = null;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+              if (dx > 0) prevSlide();
+              else nextSlide();
+            }
           }}
         >
           <FujiShaderPreview

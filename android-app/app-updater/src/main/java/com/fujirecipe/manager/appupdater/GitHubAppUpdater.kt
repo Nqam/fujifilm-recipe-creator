@@ -349,14 +349,20 @@ class GitHubAppUpdater(private val context: Context) {
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
     fun compareSemanticVersions(v1: String, v2: String): Int {
-        val p1 = v1.split(".", "-").mapNotNull { it.toIntOrNull() }
-        val p2 = v2.split(".", "-").mapNotNull { it.toIntOrNull() }
-        val maxLen = maxOf(p1.size, p2.size)
+        val base1 = v1.substringBefore("-").split(".").mapNotNull { it.toIntOrNull() }
+        val base2 = v2.substringBefore("-").split(".").mapNotNull { it.toIntOrNull() }
+        val maxLen = maxOf(base1.size, base2.size)
         for (i in 0 until maxLen) {
-            val a = p1.getOrElse(i) { 0 }
-            val b = p2.getOrElse(i) { 0 }
+            val a = base1.getOrElse(i) { 0 }
+            val b = base2.getOrElse(i) { 0 }
             if (a != b) return a.compareTo(b)
         }
-        return 0
+        val pre1 = v1.contains("-")
+        val pre2 = v2.contains("-")
+        return when {
+            !pre1 && pre2 -> 1
+            pre1 && !pre2 -> -1
+            else -> v1.compareTo(v2)
+        }
     }
 }

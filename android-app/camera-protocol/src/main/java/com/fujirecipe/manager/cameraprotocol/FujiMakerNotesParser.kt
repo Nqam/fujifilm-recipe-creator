@@ -23,7 +23,18 @@ object FujiMakerNotesParser {
 
         if (isRaf) {
             val jpegOffset = readU32BE(prefix, 0x54).toLong()
-            if (jpegOffset <= prefixRead || jpegOffset > 64L * 1024L * 1024L) return null
+            if (jpegOffset < 16 || jpegOffset > 64L * 1024L * 1024L) return null
+            if (jpegOffset < prefixRead) {
+                val tailLen = prefixRead - jpegOffset.toInt()
+                val jpegHeader = ByteArray(256 * 1024)
+                System.arraycopy(prefix, jpegOffset.toInt(), jpegHeader, 0, tailLen)
+                val extra = ByteArray(jpegHeader.size - tailLen)
+                val extraRead = readFullyUpTo(stream, extra)
+                System.arraycopy(extra, 0, jpegHeader, tailLen, extraRead)
+                val totalLen = tailLen + extraRead
+                if (totalLen < 32) return null
+                return parseFromJpegBytes(jpegHeader, totalLen)
+            }
             var remainingToSkip = jpegOffset - prefixRead
             while (remainingToSkip > 0) {
                 val skipped = stream.skip(remainingToSkip)

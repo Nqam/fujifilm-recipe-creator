@@ -57,7 +57,6 @@ class GitHubRecipeSyncManager(
         currentLocalRecipes: List<Recipe>? = null
     ): Result<LibraryUpdateCheckResult> = withContext(Dispatchers.IO) {
         runCatching {
-            repository.ensureSeededFromAssets()
             val actualLocalRecipes = if (currentLocalRecipes.isNullOrEmpty()) {
                 repository.getAllRecipesOnce()
             } else {
@@ -133,6 +132,9 @@ class GitHubRecipeSyncManager(
                 validRecipes.add(recipe)
             }
 
+            if (entriesToDownload.isNotEmpty() && validRecipes.isEmpty()) {
+                throw IllegalStateException("Не удалось загрузить рецепты с GitHub")
+            }
             val mergedCount = repository.mergeSyncedGitHubRecipes(validRecipes)
             LibrarySyncResult(
                 downloadedRecipesCount = mergedCount,

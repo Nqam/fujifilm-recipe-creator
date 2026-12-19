@@ -37,12 +37,18 @@ export class BridgePtpClient implements IPtpClient {
   model = "Fujifilm Camera";
 
   async openSession(): Promise<void> {
-    const res = await fetch(`${BRIDGE_URL}/connect`);
-    const data = await res.json();
-    if (!res.ok || !data?.ok) {
-      throw new LatentError("UsbDisconnect", data?.error || "Bridge connection failed");
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    try {
+      const res = await fetch(`${BRIDGE_URL}/connect`, { signal: ctrl.signal });
+      const data = await res.json();
+      if (!res.ok || !data?.ok) {
+        throw new LatentError("UsbDisconnect", data?.error || "Bridge connection failed");
+      }
+      if (data.model) this.model = String(data.model);
+    } finally {
+      clearTimeout(timer);
     }
-    if (data.model) this.model = String(data.model);
   }
 
   async closeSession(): Promise<void> {
@@ -61,26 +67,33 @@ export class BridgePtpClient implements IPtpClient {
       dataBase64 = btoa(bin);
     }
     const expectRead = opcode === OP_GET_DEVICE_INFO || opcode === OP_GET_DEVICE_PROP_VALUE;
-    const res = await fetch(`${BRIDGE_URL}/command`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ opcode, params, dataBase64, expectRead }),
-    });
-    const out = await res.json();
-    if (!res.ok) {
-      throw new LatentError("PtpStall", out?.error || "Bridge command failed");
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    try {
+      const res = await fetch(`${BRIDGE_URL}/command`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ opcode, params, dataBase64, expectRead }),
+        signal: ctrl.signal,
+      });
+      const out = await res.json();
+      if (!res.ok) {
+        throw new LatentError("PtpStall", out?.error || "Bridge command failed");
+      }
+      let bytes = new Uint8Array(0);
+      if (out.dataBase64) {
+        const bin = atob(out.dataBase64);
+        bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      }
+      return {
+        code: Number(out.code ?? RESP_OK),
+        params: Array.isArray(out.params) ? out.params : [],
+        data: bytes,
+      };
+    } finally {
+      clearTimeout(timer);
     }
-    let bytes = new Uint8Array(0);
-    if (out.dataBase64) {
-      const bin = atob(out.dataBase64);
-      bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    }
-    return {
-      code: Number(out.code ?? RESP_OK),
-      params: Array.isArray(out.params) ? out.params : [],
-      data: bytes,
-    };
   }
 
   async getPropU16(propCode: number): Promise<number | null> {

@@ -24,13 +24,13 @@ namespace FujiBridge {
         public PROPERTYKEY(Guid g, uint p) { fmtid = g; pid = p; }
     }
 
-    [StructLayout(LayoutKind.Explicit, Size = 16)]
+    [StructLayout(LayoutKind.Explicit, Size = 24)]
     public struct PROPVARIANT {
         [FieldOffset(0)] public ushort vt;
         [FieldOffset(8)] public uint ulVal;
         [FieldOffset(8)] public IntPtr ptrVal;
         [FieldOffset(8)] public uint caub_cElems;
-        [FieldOffset(12)] public IntPtr caub_pElems;
+        [FieldOffset(16)] public IntPtr caub_pElems;
     }
 
     [ComImport, Guid("a1567595-4c2f-4574-a6fa-ecef917b9a40"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -232,8 +232,17 @@ namespace FujiBridge {
 
                     IPortableDeviceValues res1;
                     _device.SendCommand(0, cmdParams, out res1);
-                    string ctx;
-                    res1.GetStringValue(ref PROP_CTX, out ctx);
+                    string ctx = "";
+                    try { res1.GetStringValue(ref PROP_CTX, out ctx); } catch { ctx = ""; }
+                    if (string.IsNullOrEmpty(ctx)) {
+                        uint rc = 0x2002;
+                        try { res1.GetUnsignedIntegerValue(ref PROP_RESP_CODE, out rc); } catch { }
+                        return new Dictionary<string, object> {
+                            { "code", (int)rc },
+                            { "dataBase64", "" },
+                            { "params", new int[0] }
+                        };
+                    }
 
                     var wParams = NewValues();
                     wParams.SetGuidValue(ref WPD_PROPERTY_COMMON_COMMAND_CATEGORY, ref cat);

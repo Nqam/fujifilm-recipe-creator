@@ -717,6 +717,8 @@ fun RecipeEditorScreen(
                 if (a.grainEffect != b.grainEffect) add("Зерно: ${a.grainEffect} → ${b.grainEffect}")
                 if (a.colorChromeEffect != b.colorChromeEffect) add("Color Chrome: ${a.colorChromeEffect} → ${b.colorChromeEffect}")
                 if (a.colorChromeFxBlue != b.colorChromeFxBlue) add("FX Blue: ${a.colorChromeFxBlue} → ${b.colorChromeFxBlue}")
+                if (a.monoWc != b.monoWc) add("Моно WC: ${a.formatSigned(a.monoWc)} → ${b.formatSigned(b.monoWc)}")
+                if (a.monoMg != b.monoMg) add("Моно MG: ${a.formatSigned(a.monoMg)} → ${b.formatSigned(b.monoMg)}")
             }
         }
         AlertDialog(

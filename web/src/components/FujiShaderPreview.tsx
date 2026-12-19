@@ -178,14 +178,29 @@ export const FujiShaderPreview: React.FC<Props> = ({
 
     glRef.current = { gl, program, texture, uniforms, loadedSrc: "" };
 
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+    };
+    const onContextRestored = () => {
+      scheduleDraw();
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
+    canvas.addEventListener("webglcontextrestored", onContextRestored);
+
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => scheduleDraw()) : null;
+    ro?.observe(canvas);
+
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      ro?.disconnect();
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
       gl.deleteBuffer(buf);
       gl.deleteTexture(texture);
       gl.deleteProgram(program);
       glRef.current = null;
     };
-  }, []);
+  }, [scheduleDraw]);
 
   useEffect(() => {
     const ctx = glRef.current;

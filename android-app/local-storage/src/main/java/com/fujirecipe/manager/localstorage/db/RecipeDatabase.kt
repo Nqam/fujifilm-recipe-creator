@@ -113,6 +113,9 @@ interface RecipeDao {
     @Query("SELECT * FROM recipe_versions WHERE recipeId = :recipeId ORDER BY savedAtTimestamp DESC")
     suspend fun getVersionHistory(recipeId: String): List<RecipeVersionEntity>
 
+    @Query("DELETE FROM recipe_versions WHERE recipeId = :recipeId")
+    suspend fun deleteVersionsForRecipe(recipeId: String)
+
     // Slot Backups (1 per slot C1..C4)
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSlotBackup(backup: SlotBackupEntity): Long

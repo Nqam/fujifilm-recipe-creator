@@ -2,6 +2,7 @@ package com.fujirecipe.manager.recipetransfer
 
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -64,6 +65,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -124,11 +126,16 @@ fun CameraTransferScreen(
     onCopySlotToEditor: ((CameraSlotState) -> Unit)? = null,
     onDismissReport: () -> Unit
 ) {
-    var activeRecipe by remember(selectedRecipeForTransfer, allRecipes) {
+    var activeRecipe by remember(selectedRecipeForTransfer) {
         mutableStateOf(selectedRecipeForTransfer ?: allRecipes.firstOrNull())
     }
+    LaunchedEffect(allRecipes) {
+        if (activeRecipe == null && allRecipes.isNotEmpty()) {
+            activeRecipe = allRecipes.first()
+        }
+    }
     var targetSlot by remember { mutableIntStateOf(1) }
-    var customSlotName by remember(activeRecipe) {
+    var customSlotName by remember(activeRecipe?.id) {
         mutableStateOf(PtpStringCodec.sanitizeSlotName(activeRecipe?.name ?: "Classic Recipe"))
     }
     var showConfirmOverwriteDialog by remember { mutableStateOf(false) }
@@ -138,6 +145,15 @@ fun CameraTransferScreen(
     var slotPreviewScene by remember { mutableStateOf<TestSceneType?>(null) }
     var slotPreviewVariant by remember { mutableIntStateOf(0) }
     var useCustomSlotPreview by remember(customPhotoUri) { mutableStateOf(customPhotoUri != null) }
+    val transferContext = LocalContext.current
+    var hoistedCustomThumb by remember(customPhotoUri) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(customPhotoUri) {
+        hoistedCustomThumb = if (customPhotoUri != null) {
+            withContext(Dispatchers.IO) {
+                PreviewBitmapLoader.loadBitmapFromUri(transferContext, customPhotoUri, maxDimension = 360)
+            }
+        } else null
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -239,6 +255,7 @@ fun CameraTransferScreen(
                         isCameraConnected = readyState != null,
                         detailedSlotsMode = detailedSlotsMode,
                         customPhotoUri = if (useCustomSlotPreview) customPhotoUri else null,
+                        customBitmap = if (useCustomSlotPreview) hoistedCustomThumb else null,
                         overrideScene = slotPreviewScene,
                         previewVariantIndex = slotPreviewVariant,
                         onClick = { targetSlot = slotNum },
@@ -300,7 +317,7 @@ fun CameraTransferScreen(
                             onValueChange = { raw ->
                                 customSlotName = raw.filter { ch -> ch.code in 0x20..0x7E }.take(25)
                             },
-                            label = { Text("Название слота в камере (до 25 символов)") },
+                            label = { Text("Название слота (латиница, до 25 символов)") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -853,8 +870,15 @@ private fun ConnectionStatusCard(
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
+                            val deviceName = remember {
+                                listOf(Build.MANUFACTURER, Build.MODEL)
+                                    .filter { it.isNotBlank() }
+                                    .distinct()
+                                    .joinToString(" ")
+                                    .ifBlank { "Android" }
+                            }
                             Text(
-                                text = "Подключите камеру к Samsung Galaxy S26 Ultra кабелем USB Type-C (Data)",
+                                text = "Подключите камеру к $deviceName кабелем USB Type-C (Data)",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -959,6 +983,7 @@ private fun SlotCard(
     isCameraConnected: Boolean,
     detailedSlotsMode: Boolean = false,
     customPhotoUri: Uri? = null,
+    customBitmap: Bitmap? = null,
     overrideScene: TestSceneType? = null,
     previewVariantIndex: Int = 0,
     onClick: () -> Unit,
@@ -990,25 +1015,36 @@ private fun SlotCard(
                 else -> TestSceneType.PORTRAIT
             }
             val assetPath = scene.galleryAssets[previewVariantIndex % scene.galleryAssets.size]
-            val baseBitmap = remember(assetPath, scene) {
-                PreviewBitmapLoader.loadBitmap(context, assetPath, scene, maxDimension = 360)
+            val initialThumb = remember(customBitmap, assetPath, slotState.simulation, slotState.settings) {
+                customBitmap?.let {
+                    PreviewBitmapLoader.getCachedStyledThumbnail(
+                        source = it,
+                        simulation = slotState.simulation,
+                        settings = slotState.settings,
+                        cacheKeyPrefix = "slot$slotNumber:$assetPath:${customPhotoUri ?: ""}"
+                    )
+                }
             }
-            var customBitmap by remember(customPhotoUri) { mutableStateOf<Bitmap?>(null) }
-            LaunchedEffect(customPhotoUri) {
-                customBitmap = if (customPhotoUri != null) {
-                    withContext(Dispatchers.IO) {
-                        PreviewBitmapLoader.loadBitmapFromUri(context, customPhotoUri, maxDimension = 360)
-                    }
-                } else null
-            }
-            val sourceBitmap = customBitmap ?: baseBitmap
-            val styledThumb = remember(sourceBitmap, assetPath, customPhotoUri, slotState.simulation, slotState.settings) {
-                PreviewBitmapLoader.renderStyledThumbnail(
-                    source = sourceBitmap,
-                    simulation = slotState.simulation,
-                    settings = slotState.settings,
-                    cacheKeyPrefix = "slot$slotNumber:$assetPath:${customPhotoUri ?: ""}"
-                )
+            val styledThumb by produceState<Bitmap?>(
+                initialValue = initialThumb,
+                key1 = customBitmap,
+                key2 = assetPath,
+                key3 = Triple(slotState.simulation, slotState.settings, customPhotoUri)
+            ) {
+                value = withContext(Dispatchers.Default) {
+                    val sourceBitmap = customBitmap ?: PreviewBitmapLoader.loadBitmap(
+                        context,
+                        assetPath,
+                        scene,
+                        maxDimension = 360
+                    )
+                    PreviewBitmapLoader.renderStyledThumbnail(
+                        source = sourceBitmap,
+                        simulation = slotState.simulation,
+                        settings = slotState.settings,
+                        cacheKeyPrefix = "slot$slotNumber:$assetPath:${customPhotoUri ?: ""}"
+                    )
+                }
             }
 
             Row(
@@ -1022,13 +1058,16 @@ private fun SlotCard(
                     modifier = Modifier
                         .size(width = 120.dp, height = 80.dp)
                         .clip(RoundedCornerShape(10.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
                 ) {
-                    Image(
-                        bitmap = styledThumb.asImageBitmap(),
-                        contentDescription = slotState.customName,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    styledThumb?.let { bmp ->
+                        Image(
+                            bitmap = bmp.asImageBitmap(),
+                            contentDescription = slotState.customName,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                     Surface(
                         color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Black.copy(alpha = 0.72f),
                         shape = RoundedCornerShape(bottomEnd = 8.dp),

@@ -207,7 +207,7 @@ class AndroidUsbPtpTransport(
         while (offset < bytes.size) {
             val len = minOf(chunkSize, bytes.size - offset)
             val transferred = conn.bulkTransfer(ep, bytes, offset, len, 5000)
-            if (transferred < 0) return false
+            if (transferred <= 0) return false
             offset += transferred
         }
         return true
@@ -224,11 +224,12 @@ class AndroidUsbPtpTransport(
         out.write(buffer, 0, firstRead)
         val expectedLength = PtpContainer.peekTotalLength(out.toByteArray())
 
-        while (out.size() < expectedLength && out.size() < 10 * 1024 * 1024) {
+        while (out.size() < expectedLength && out.size() < 32 * 1024 * 1024) {
             val r = conn.bulkTransfer(ep, buffer, buffer.size, 5000)
             if (r <= 0) break
             out.write(buffer, 0, r)
         }
+        if (out.size() < expectedLength) return null
         return runCatching { PtpContainer.unpack(out.toByteArray()) }.getOrNull()
     }
 
@@ -302,9 +303,13 @@ class CameraConnectionManager(
                     scanAndConnect()
                 }
                 UsbManager.ACTION_USB_DEVICE_DETACHED -> {
-                    scope.launch {
-                        activeSession?.transport?.closeSession()
-                        activeSession = null
+                    val detached = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        intent.getParcelableExtra(UsbManager.EXTRA_DEVICE, UsbDevice::class.java)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        intent.getParcelableExtra(UsbManager.EXTRA_DEVICE)
+                    }
+                    if (detached == null || detached.vendorId == PtpConstants.FUJI_VENDOR_ID) {
                         scanAndConnect()
                     }
                 }
@@ -334,9 +339,10 @@ class CameraConnectionManager(
 
     fun close() {
         runCatching { context.unregisterReceiver(usbReceiver) }
-        scope.launch {
-            runCatching { activeSession?.transport?.closeSession() }
-            activeSession = null
+        val session = activeSession
+        activeSession = null
+        CoroutineScope(Dispatchers.IO).launch {
+            runCatching { session?.transport?.closeSession() }
         }
     }
 
@@ -440,7 +446,10 @@ class CameraConnectionManager(
             ?: return Result.failure(IllegalStateException("Камера не готова к обмену данными"))
 
         return session.readAllSlots().onSuccess { updatedSlots ->
-            _connectionState.value = current.copy(slots = updatedSlots)
+            val live = _connectionState.value
+            if (live is CameraConnectionState.ConnectedReady) {
+                _connectionState.value = live.copy(slots = updatedSlots)
+            }
         }
     }
 
@@ -469,7 +478,10 @@ class CameraConnectionManager(
 
         result.onSuccess {
             session.readAllSlots().onSuccess { updatedSlots ->
-                _connectionState.value = current.copy(slots = updatedSlots)
+                val live = _connectionState.value
+                if (live is CameraConnectionState.ConnectedReady) {
+                    _connectionState.value = live.copy(slots = updatedSlots)
+                }
             }
         }
         return result
@@ -494,7 +506,10 @@ class CameraConnectionManager(
         )
         result.onSuccess {
             session.readAllSlots().onSuccess { updatedSlots ->
-                _connectionState.value = current.copy(slots = updatedSlots)
+                val live = _connectionState.value
+                if (live is CameraConnectionState.ConnectedReady) {
+                    _connectionState.value = live.copy(slots = updatedSlots)
+                }
             }
         }
         return result

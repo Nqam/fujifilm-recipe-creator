@@ -1,9 +1,9 @@
 ﻿{
-    "published_at":  "2026-11-29T13:43:05Z",
-    "version":  "1.3.25",
-    "release_notes":  "v1.3.25: исправлены все найденные баги подключения камеры (USB мьютекс, проверка разрешений, отклик имени слота), адаптивность под узкие мобильные экраны (320-390dp/px), работа ползунков/undo, утечки ObjectURL/MediaStream, а также включена блокировка портретной ориентации везде, кроме полноэкранного превью.",
-    "sha256":  "cb7f7ee6d8b773e8ddc6252f776e45cb635fef6e9555624d4ed9e7f7387551ab",
-    "size_bytes":  108522356,
-    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.25/FujiRecipeManager-latest.apk",
-    "version_code":  59
+    "published_at":  "2026-12-19T07:01:45Z",
+    "version":  "1.3.26",
+    "release_notes":  "v1.3.26: масштабное ревью и исправление багов производительности, дизайна и функций (WebGL-контексты и общий thumbRenderer, троттлинг QR-сканера, FujiBridge 64-bit PROPVARIANT и PTP-ошибки, офлайн-PWA, фоновый рендер карточек Android, USB PTP 32MB/мьютекс/верификация, сохранность синхронизированных рецептов, imePadding и системные иконки темы).",
+    "sha256":  "f2b7e5d37649a011adac5850ebae1e44fb7cf6d11c3d7754502d59676bc384fb",
+    "size_bytes":  108555124,
+    "apk_url":  "https://github.com/Nqam/fujifilm-recipe-creator/releases/download/v1.3.26/FujiRecipeManager-latest.apk",
+    "version_code":  60
 }

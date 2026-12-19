@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Bookmark,
   Camera,
@@ -77,8 +77,13 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     if (!isWebUsbSupported()) return;
-    const onDisconnect = () => {
+    const onDisconnect = (ev: USBConnectionEvent) => {
       if (cameraRef.current && !cameraRef.current.viaBridge) {
+        const currentModel = cameraRef.current.model.toLowerCase();
+        const devName = (ev.device?.productName || "").toLowerCase();
+        if (devName && currentModel && !currentModel.includes(devName) && ev.device.vendorId !== 0x04cb) {
+          return;
+        }
         cameraRef.current.client.closeSession().catch(() => {});
         setCamera(null);
         showToast("Камера отключена от USB");
@@ -96,16 +101,22 @@ export const App: React.FC = () => {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [updatingApp, setUpdatingApp] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const [photoMatchNotice, setPhotoMatchNotice] = useState<string | null>(null);
   const [analyzingMyPhoto, setAnalyzingMyPhoto] = useState(false);
 
-  const showToast = (msg: string) => {
+  const showToast = useCallback((msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast(null), 3000);
-  };
+    if (toastTimerRef.current !== null) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 3000);
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute("content", theme === "light" ? "#f4f5f7" : "#121417");
+    }
     saveTheme(theme);
   }, [theme]);
 
@@ -114,16 +125,23 @@ export const App: React.FC = () => {
   }, [viewMode]);
 
   useEffect(() => {
+    saveUserRecipes(userRecipes);
+  }, [userRecipes]);
+
+  useEffect(() => {
+    saveFavorites(favorites);
+  }, [favorites]);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setDetailRecipe(null);
-        setQrExportRecipe(null);
-        setShowQrImport(false);
-      }
+      if (e.key !== "Escape") return;
+      if (qrExportRecipe) setQrExportRecipe(null);
+      else if (showQrImport) setShowQrImport(false);
+      else if (detailRecipe) setDetailRecipe(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [qrExportRecipe, showQrImport, detailRecipe]);
 
   const qrHandledRef = React.useRef(false);
 
@@ -135,19 +153,17 @@ export const App: React.FC = () => {
       qrHandledRef.current = true;
       const decoded = decodeRecipeFromString(window.location.href);
       if (decoded) {
-        setUserRecipes((prev) => {
-          const next = [decoded, ...prev];
-          saveUserRecipes(next);
-          return next;
-        });
+        setUserRecipes((prev) => [decoded, ...prev]);
         setDetailRecipe(decoded);
         showToast(`Рецепт «${decoded.name}» импортирован из QR/ссылки`);
-        window.history.replaceState({}, "", window.location.pathname);
+      } else {
+        showToast("Ссылка не содержит корректный рецепт");
       }
+      window.history.replaceState({}, "", window.location.pathname);
     } else if (params.has("_v")) {
       window.history.replaceState({}, "", window.location.pathname);
     }
-  }, []);
+  }, [showToast]);
 
   // Load recipe catalog from recipes/index.json
   useEffect(() => {
@@ -173,7 +189,7 @@ export const App: React.FC = () => {
         if (!cancelled) {
           const valid = loaded.filter((x): x is Recipe => x !== null);
           setCatalogRecipes(valid);
-          if (valid.length > 0 && !cameraRecipe) setCameraRecipe(valid[0]);
+          if (valid.length > 0) setCameraRecipe((prev) => prev ?? valid[0]);
         }
       } catch {
         // offline fallback
@@ -222,36 +238,36 @@ export const App: React.FC = () => {
     });
   }, [catalogRecipes, search, selectedCat, onlyFavs, favorites]);
 
-  const toggleFavorite = (id: string) => {
+  const toggleFavorite = useCallback((id: string) => {
     setFavorites((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
-      saveFavorites(next);
       return next;
     });
-  };
+  }, []);
 
-  const handleSaveUserRecipe = (recipe: Recipe) => {
+  const handleSaveUserRecipe = useCallback((recipe: Recipe) => {
     setUserRecipes((prev) => {
       const exists = prev.some((r) => r.id === recipe.id);
-      const next = exists
+      return exists
         ? prev.map((r) => (r.id === recipe.id ? recipe : r))
         : [{ ...recipe, isUserCreated: true }, ...prev];
-      saveUserRecipes(next);
-      return next;
     });
     showToast(`Рецепт «${recipe.name}» сохранён`);
-  };
+  }, [showToast]);
 
-  const handleDeleteUserRecipe = (id: string) => {
-    setUserRecipes((prev) => {
-      const next = prev.filter((r) => r.id !== id);
-      saveUserRecipes(next);
+  const handleDeleteUserRecipe = useCallback((id: string) => {
+    setUserRecipes((prev) => prev.filter((r) => r.id !== id));
+    setFavorites((prev) => {
+      if (!prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.delete(id);
       return next;
     });
+    setCameraRecipe((prev) => (prev?.id === id ? catalogRecipes[0] ?? null : prev));
     showToast("Рецепт удалён");
-  };
+  }, [catalogRecipes, showToast]);
 
   const handleImportJsonFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -270,7 +286,8 @@ export const App: React.FC = () => {
     e.target.value = "";
   };
 
-  const openInEditor = (r: Recipe) => {
+  const openInEditor = useCallback((r: Recipe) => {
+    setPhotoMatchNotice(null);
     setEditorRecipe({
       ...r,
       id: r.isUserCreated ? r.id : `user-${Date.now().toString(36)}`,
@@ -279,7 +296,7 @@ export const App: React.FC = () => {
     });
     setDetailRecipe(null);
     setTab("editor");
-  };
+  }, []);
 
   const openInCamera = (r: Recipe) => {
     setCameraRecipe(r);
@@ -291,6 +308,17 @@ export const App: React.FC = () => {
     if (updatingApp) return;
     setUpdatingApp(true);
     try {
+      if (!navigator.onLine) {
+        showToast("Нет сети — обновление отложено");
+        setUpdatingApp(false);
+        return;
+      }
+      const remote = await checkRemoteVersion(BASE_URL);
+      if (!remote) {
+        showToast("Нет связи с сервером — кэш сохранён");
+        setUpdatingApp(false);
+        return;
+      }
       if ("serviceWorker" in navigator) {
         const regs = await navigator.serviceWorker.getRegistrations();
         await Promise.all(regs.map((r) => r.update().catch(() => {})));
@@ -303,7 +331,9 @@ export const App: React.FC = () => {
         await Promise.all(keys.map((k) => caches.delete(k)));
       }
     } catch {
-      // proceed to reload anyway
+      showToast("Не удалось обновить приложение");
+      setUpdatingApp(false);
+      return;
     }
     // Never touch localStorage: user recipes, favorites, theme, and viewMode remain intact.
     const nextUrl = `${window.location.pathname}?_v=${Date.now()}`;
@@ -432,8 +462,8 @@ export const App: React.FC = () => {
                     recipe={r}
                     baseUrl={BASE_URL}
                     isFavorite={favorites.has(r.id)}
-                    onToggleFavorite={() => toggleFavorite(r.id)}
-                    onClick={() => setDetailRecipe(r)}
+                    onToggleFavorite={toggleFavorite}
+                    onSelect={setDetailRecipe}
                   />
                 ))}
               </div>
@@ -507,25 +537,11 @@ export const App: React.FC = () => {
                     recipe={r}
                     baseUrl={BASE_URL}
                     isFavorite={favorites.has(r.id)}
-                    onToggleFavorite={() => toggleFavorite(r.id)}
-                    onClick={() => setDetailRecipe(r)}
-                    extraActions={
-                      <div className="card-footer-actions" onClick={(e) => e.stopPropagation()}>
-                        <button className="btn btn-secondary btn-xs" onClick={() => setQrExportRecipe(r)}>
-                          <QrCode size={13} /> QR-код
-                        </button>
-                        <button className="btn btn-secondary btn-xs" onClick={() => openInEditor(r)}>
-                          Изменить
-                        </button>
-                        <button
-                          className="icon-btn danger"
-                          onClick={() => handleDeleteUserRecipe(r.id)}
-                          title="Удалить"
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    }
+                    onToggleFavorite={toggleFavorite}
+                    onSelect={setDetailRecipe}
+                    onExportQr={setQrExportRecipe}
+                    onEdit={openInEditor}
+                    onDelete={handleDeleteUserRecipe}
                   />
                 ))}
               </div>
@@ -605,6 +621,19 @@ const HorizontalScrollStrip: React.FC<{ children: React.ReactNode }> = ({ childr
     ref.current?.scrollBy({ left: delta, behavior: "smooth" });
   };
 
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
   return (
     <div className="chips-strip-wrap">
       <button
@@ -618,12 +647,6 @@ const HorizontalScrollStrip: React.FC<{ children: React.ReactNode }> = ({ childr
       <div
         ref={ref}
         className="chips-scroll"
-        onWheel={(e) => {
-          if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && ref.current) {
-            e.preventDefault();
-            ref.current.scrollLeft += e.deltaY;
-          }
-        }}
         onMouseDown={(e) => {
           if (!ref.current) return;
           dragState.current = {
@@ -644,6 +667,7 @@ const HorizontalScrollStrip: React.FC<{ children: React.ReactNode }> = ({ childr
         }}
         onMouseLeave={() => {
           dragState.current.down = false;
+          dragState.current.moved = false;
         }}
         onClickCapture={(e) => {
           if (dragState.current.moved) {
@@ -682,10 +706,12 @@ const RecipeCard: React.FC<{
   recipe: Recipe;
   baseUrl: string;
   isFavorite: boolean;
-  onToggleFavorite: () => void;
-  onClick: () => void;
-  extraActions?: React.ReactNode;
-}> = React.memo(({ recipe, baseUrl, isFavorite, onToggleFavorite, onClick, extraActions }) => {
+  onToggleFavorite: (id: string) => void;
+  onSelect: (r: Recipe) => void;
+  onExportQr?: (r: Recipe) => void;
+  onEdit?: (r: Recipe) => void;
+  onDelete?: (id: string) => void;
+}> = React.memo(({ recipe, baseUrl, isFavorite, onToggleFavorite, onSelect, onExportQr, onEdit, onDelete }) => {
   const sim = getSimInfo(recipe.simulation);
   const imgUrl = `${baseUrl}${recipe.preview || "assets/recipe-previews/universal-01.jpg"}`;
   const cardRef = React.useRef<HTMLElement | null>(null);
@@ -724,7 +750,7 @@ const RecipeCard: React.FC<{
   }, [imgUrl, recipe.simulation, recipe.settings]);
 
   return (
-    <article ref={cardRef} className="recipe-card" onClick={onClick}>
+    <article ref={cardRef} className="recipe-card" onClick={() => onSelect(recipe)}>
       <div className="recipe-card-media">
         <div className="preview-stage card-preview">
           <img src={thumbSrc} alt={recipe.name} className="preview-canvas" loading="lazy" />
@@ -736,7 +762,7 @@ const RecipeCard: React.FC<{
           className={`fav-pill ${isFavorite ? "active" : ""}`}
           onClick={(e) => {
             e.stopPropagation();
-            onToggleFavorite();
+            onToggleFavorite(recipe.id);
           }}
         >
           <Bookmark size={14} fill={isFavorite ? "currentColor" : "none"} />
@@ -751,7 +777,25 @@ const RecipeCard: React.FC<{
         <div className="card-specs muted">
           {recipe.settings.dynamic_range} · R{recipe.settings.wb_shift_r >= 0 ? `+${recipe.settings.wb_shift_r}` : recipe.settings.wb_shift_r} B{recipe.settings.wb_shift_b >= 0 ? `+${recipe.settings.wb_shift_b}` : recipe.settings.wb_shift_b} · H{recipe.settings.highlight >= 0 ? `+${recipe.settings.highlight}` : recipe.settings.highlight} S{recipe.settings.shadow >= 0 ? `+${recipe.settings.shadow}` : recipe.settings.shadow}
         </div>
-        {extraActions}
+        {(onExportQr || onEdit || onDelete) && (
+          <div className="card-footer-actions" onClick={(e) => e.stopPropagation()}>
+            {onExportQr && (
+              <button className="btn btn-secondary btn-xs" onClick={() => onExportQr(recipe)}>
+                <QrCode size={13} /> QR-код
+              </button>
+            )}
+            {onEdit && (
+              <button className="btn btn-secondary btn-xs" onClick={() => onEdit(recipe)}>
+                Изменить
+              </button>
+            )}
+            {onDelete && (
+              <button className="icon-btn danger" onClick={() => onDelete(recipe.id)} title="Удалить">
+                <Trash2 size={15} />
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </article>
   );

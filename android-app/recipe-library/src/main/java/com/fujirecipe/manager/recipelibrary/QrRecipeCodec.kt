@@ -33,8 +33,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import com.fujirecipe.manager.recipepreview.PreviewBitmapLoader
+import com.google.zxing.DecodeHintType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -105,32 +112,30 @@ object QrRecipeCodec {
 
     fun generateQrBitmap(content: String, sizePx: Int = 512): Bitmap {
         val matrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, sizePx, sizePx)
-        val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
-        for (x in 0 until sizePx) {
-            for (y in 0 until sizePx) {
-                bmp.setPixel(x, y, if (matrix[x, y]) AndroidColor.BLACK else AndroidColor.WHITE)
+        val pixels = IntArray(sizePx * sizePx)
+        for (y in 0 until sizePx) {
+            val rowOffset = y * sizePx
+            for (x in 0 until sizePx) {
+                pixels[rowOffset + x] = if (matrix[x, y]) AndroidColor.BLACK else AndroidColor.WHITE
             }
         }
-        return bmp
+        return Bitmap.createBitmap(pixels, sizePx, sizePx, Bitmap.Config.ARGB_8888)
     }
 
     fun decodeFromBitmap(context: Context, uri: Uri): String? {
         return try {
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-            val maxDim = maxOf(bounds.outWidth, bounds.outHeight).coerceAtLeast(1)
-            val sampleSize = (maxDim / 1024).coerceAtLeast(1)
-            val opts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-            context.contentResolver.openInputStream(uri)?.use { stream ->
-                val bmp = BitmapFactory.decodeStream(stream, null, opts) ?: return null
-                val w = bmp.width
-                val h = bmp.height
-                val pixels = IntArray(w * h)
-                bmp.getPixels(pixels, 0, w, 0, 0, w, h)
-                val source = RGBLuminanceSource(w, h, pixels)
-                val binary = BinaryBitmap(HybridBinarizer(source))
-                MultiFormatReader().decode(binary).text
-            }
+            val bmp = PreviewBitmapLoader.loadBitmapFromUri(context, uri, maxDimension = 1024) ?: return null
+            val w = bmp.width
+            val h = bmp.height
+            val pixels = IntArray(w * h)
+            bmp.getPixels(pixels, 0, w, 0, 0, w, h)
+            val source = RGBLuminanceSource(w, h, pixels)
+            val binary = BinaryBitmap(HybridBinarizer(source))
+            val hints = mapOf(
+                DecodeHintType.TRY_HARDER to true,
+                DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE)
+            )
+            MultiFormatReader().decode(binary, hints).text
         } catch (_: Exception) {
             null
         }
@@ -206,7 +211,11 @@ fun QrExportDialog(
 ) {
     val context = LocalContext.current
     val shareUrl = remember(recipe) { QrRecipeCodec.encodeToShareUrl(recipe) }
-    val qrBitmap = remember(shareUrl) { QrRecipeCodec.generateQrBitmap(shareUrl, 512) }
+    val qrBitmap by produceState<Bitmap?>(initialValue = null, key1 = shareUrl) {
+        value = withContext(Dispatchers.Default) {
+            QrRecipeCodec.generateQrBitmap(shareUrl, 512)
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -222,14 +231,18 @@ fun QrExportDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Image(
-                    bitmap = qrBitmap.asImageBitmap(),
-                    contentDescription = recipe.name,
-                    modifier = Modifier
-                        .size(220.dp)
-                        .background(androidx.compose.ui.graphics.Color.White, RoundedCornerShape(12.dp))
-                        .padding(8.dp)
-                )
+                if (qrBitmap != null) {
+                    Image(
+                        bitmap = qrBitmap!!.asImageBitmap(),
+                        contentDescription = recipe.name,
+                        modifier = Modifier
+                            .size(220.dp)
+                            .background(androidx.compose.ui.graphics.Color.White, RoundedCornerShape(12.dp))
+                            .padding(8.dp)
+                    )
+                } else {
+                    Text("Генерация QR…", style = MaterialTheme.typography.bodySmall)
+                }
                 Text(recipe.name, fontWeight = FontWeight.SemiBold)
             }
         },
@@ -254,6 +267,7 @@ fun QrImportDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var textInput by remember { mutableStateOf("") }
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
@@ -261,13 +275,17 @@ fun QrImportDialog(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
-            val decodedText = QrRecipeCodec.decodeFromBitmap(context, uri)
-            val recipe = decodedText?.let { QrRecipeCodec.decodeRecipe(it) }
-            if (recipe != null) {
-                onImport(recipe)
-                onDismiss()
-            } else {
-                errorMsg = "Не удалось распознать рецепт в QR-коде на изображении."
+            scope.launch {
+                val decodedText = withContext(Dispatchers.IO) {
+                    QrRecipeCodec.decodeFromBitmap(context, uri)
+                }
+                val recipe = decodedText?.let { QrRecipeCodec.decodeRecipe(it) }
+                if (recipe != null) {
+                    onImport(recipe)
+                    onDismiss()
+                } else {
+                    errorMsg = "Не удалось распознать рецепт в QR-коде на изображении."
+                }
             }
         }
     }

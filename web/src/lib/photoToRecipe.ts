@@ -35,16 +35,17 @@ export async function decodeImageFile(
   let renderBlob: Blob = file;
   let bitmap: ImageBitmap | null = null;
 
-  if (!isHeicFile(file)) {
-    try {
-      bitmap = await createImageBitmap(file);
-    } catch {
-      bitmap = null;
-    }
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    bitmap = null;
   }
 
   if (!bitmap) {
-    // Fallback / HEIC/HEIF conversion via heic2any (lazy-loaded)
+    if (!isHeicFile(file)) {
+      throw new Error("Unsupported or corrupt image file");
+    }
+    // HEIC/HEIF fallback via heic2any (lazy-loaded when browser lacks native HEIC)
     const mod = await import("heic2any");
     const heic2any = mod.default;
     const converted = await heic2any({
@@ -74,6 +75,30 @@ export async function decodeImageFile(
   const imgData = ctx.getImageData(0, 0, width, height);
   const previewUrl = withPreviewUrl ? URL.createObjectURL(renderBlob) : "";
   return { data: imgData.data, width, height, previewUrl };
+}
+
+/**
+ * Returns a browser-renderable ObjectURL for JPEG/PNG/WebP/HEIC without expensive pixel readback.
+ */
+export async function decodeImageFileToPreviewUrl(file: File): Promise<string> {
+  try {
+    const bmp = await createImageBitmap(file);
+    bmp.close();
+    return URL.createObjectURL(file);
+  } catch {
+    if (!isHeicFile(file)) {
+      throw new Error("Unsupported image file");
+    }
+    const mod = await import("heic2any");
+    const heic2any = mod.default;
+    const converted = await heic2any({
+      blob: file,
+      toType: "image/jpeg",
+      quality: 0.92,
+    });
+    const renderBlob = Array.isArray(converted) ? converted[0] : converted;
+    return URL.createObjectURL(renderBlob);
+  }
 }
 
 function clamp(v: number, min: number, max: number): number {

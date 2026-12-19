@@ -137,6 +137,9 @@ export class FujiPtpClient {
     }
     const view = new DataView(first.buffer, first.byteOffset, first.byteLength);
     const totalLen = view.getUint32(0, true);
+    if (totalLen < 12) {
+      throw new LatentError("PtpStall", "Invalid PTP container length");
+    }
     if (first.byteLength >= totalLen) {
       return first.slice(0, totalLen);
     }

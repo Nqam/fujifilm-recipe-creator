@@ -277,8 +277,8 @@ object PhotoToRecipeAnalyzer {
                 greenRatio > 0.42f -> "nature-landscape"
                 warmRatio > 0.52f && highWarmth > 0.05f -> "sunsets-sunrises"
                 p75 < 0.35f -> "night"
-                simulation == FilmSimulation.CLASSIC_NEG || simulation == FilmSimulation.ETERNA -> "cinematic"
-                simulation == FilmSimulation.NOSTALGIC_NEG -> "vintage"
+                simulation == FilmSimulation.CLASSIC_NEG || simulation == FilmSimulation.ETERNA -> "street"
+                simulation == FilmSimulation.NOSTALGIC_NEG -> "travel"
                 else -> "universal"
             }
 

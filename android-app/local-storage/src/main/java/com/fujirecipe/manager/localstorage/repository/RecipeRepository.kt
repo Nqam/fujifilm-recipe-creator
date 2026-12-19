@@ -14,6 +14,8 @@ import com.fujirecipe.manager.localstorage.model.RecipeValidator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -54,37 +56,41 @@ class RecipeRepository(
      * Ensures built-in offline recipes from assets/recipes/index.json are seeded into Room on first launch.
      * Never overwrites or deletes user-created recipes or favorite flags!
      */
+    private val seedMutex = Mutex()
+    @Volatile
+    private var seededOnce = false
+
     suspend fun ensureSeededFromAssets() = withContext(Dispatchers.IO) {
-        val existing = dao.getAllRecipesOnce().associateBy { it.id }
-        try {
-            val indexText = context.assets.open("recipes/index.json").bufferedReader().use { it.readText() }.trimStart('\uFEFF').trim()
-            val index = json.decodeFromString<RecipeLibraryIndex>(indexText)
-            val toInsert = mutableListOf<RecipeEntity>()
-            for (entry in index.recipes) {
-                val prev = existing[entry.id]
-                if (prev != null && (prev.isUserCreated || prev.version >= entry.version)) {
-                    continue
+        seedMutex.withLock {
+            if (seededOnce) return@withContext
+            val existing = dao.getAllRecipesOnce().associateBy { it.id }
+            try {
+                val indexText = context.assets.open("recipes/index.json").bufferedReader().use { it.readText() }.trimStart('\uFEFF').trim()
+                val index = json.decodeFromString<RecipeLibraryIndex>(indexText)
+                val toInsert = mutableListOf<RecipeEntity>()
+                for (entry in index.recipes) {
+                    val prev = existing[entry.id]
+                    if (prev != null && (prev.isUserCreated || prev.version >= entry.version)) {
+                        continue
+                    }
+                    val assetPath = entry.path.removePrefix("/")
+                    val recipeText = context.assets.open(assetPath).bufferedReader().use { it.readText() }
+                    val parsed = RecipeValidator.decodeAndMigrateJson(recipeText).getOrNull() ?: continue
+                    val merged = parsed.copy(
+                        isFavorite = prev?.isFavorite ?: parsed.isFavorite,
+                        isUserCreated = false
+                    )
+                    toInsert.add(merged.toEntity())
                 }
-                val assetPath = entry.path.removePrefix("/")
-                val recipeText = context.assets.open(assetPath).bufferedReader().use { it.readText() }
-                val parsed = RecipeValidator.decodeAndMigrateJson(recipeText).getOrNull() ?: continue
-                val merged = parsed.copy(
-                    isFavorite = prev?.isFavorite ?: parsed.isFavorite,
-                    isUserCreated = false
-                )
-                toInsert.add(merged.toEntity())
-            }
-            if (toInsert.isNotEmpty()) {
-                dao.upsertRecipes(toInsert)
-            }
-            val validIds = index.recipes.map { it.id }
-            if (validIds.isNotEmpty()) {
-                dao.deleteObsoleteBuiltInRecipes(validIds)
-            }
-        } catch (_: Exception) {
-            // If assets aren't present, fallback to built-in default catalog
-            if (existing.isEmpty()) {
-                dao.upsertRecipes(BuiltInRecipesCatalog.defaultRecipes().map { it.toEntity() })
+                if (toInsert.isNotEmpty()) {
+                    dao.upsertRecipes(toInsert)
+                }
+                seededOnce = true
+            } catch (_: Exception) {
+                // If assets aren't present, fallback to built-in default catalog
+                if (existing.isEmpty()) {
+                    dao.upsertRecipes(BuiltInRecipesCatalog.defaultRecipes().map { it.toEntity() })
+                }
             }
         }
     }
@@ -165,8 +171,9 @@ class RecipeRepository(
         val entry = dao.getDeletedRecipeById(recipeId)
             ?: return@withContext Result.failure(IllegalStateException("Рецепт не найден в корзине"))
         RecipeValidator.decodeAndMigrateJson(entry.recipeJson).map { restored ->
+            val maxVer = dao.getVersionHistory(restored.id).maxOfOrNull { it.versionNumber } ?: 0
             val saved = saveUserRecipe(
-                restored.copy(isUserCreated = true),
+                restored.copy(version = maxOf(restored.version, maxVer), isUserCreated = true),
                 "Восстановлен из корзины"
             )
             dao.removeDeletedRecipe(recipeId)
@@ -176,6 +183,7 @@ class RecipeRepository(
 
     suspend fun permanentlyDeleteFromTrash(recipeId: String) = withContext(Dispatchers.IO) {
         dao.removeDeletedRecipe(recipeId)
+        dao.deleteVersionsForRecipe(recipeId)
     }
 
     suspend fun clearBackupsAndHistory() = withContext(Dispatchers.IO) {
@@ -206,8 +214,8 @@ class RecipeRepository(
                     throw IllegalArgumentException(validation.errors.joinToString("\n"))
                 }
                 val existing = dao.getRecipeById(parsed.id)
-                val targetId = if (existing != null && !existing.isUserCreated) {
-                    "${parsed.id}-user-${System.currentTimeMillis() % 10000}"
+                val targetId = if (existing != null) {
+                    "${parsed.id}-imp-${System.currentTimeMillis() % 10000}"
                 } else {
                     parsed.id
                 }

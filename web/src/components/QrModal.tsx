@@ -16,25 +16,41 @@ interface ExportModalProps {
 
 export const QrExportModal: React.FC<ExportModalProps> = ({ recipe, onClose }) => {
   const [qrUrl, setQrUrl] = useState<string>("");
+  const [qrError, setQrError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
   const shareLink = encodeRecipeToQrUrl(recipe);
 
   useEffect(() => {
-    generateRecipeQrDataUrl(recipe).then(setQrUrl);
+    let cancelled = false;
+    setQrUrl("");
+    setQrError(null);
+    generateRecipeQrDataUrl(recipe)
+      .then((url) => {
+        if (!cancelled) setQrUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrError("Не удалось сгенерировать QR-код (слишком длинные данные).");
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [recipe]);
 
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(shareLink);
+      setCopyError(false);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // ignore clipboard permission errors
+      setCopyError(true);
+      setTimeout(() => setCopyError(false), 2500);
     }
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h3><QrCode size={18} /> Экспорт QR-кода</h3>
@@ -44,12 +60,18 @@ export const QrExportModal: React.FC<ExportModalProps> = ({ recipe, onClose }) =
           Отсканируйте QR-код на другом устройстве (iPhone или ПК) или через «Мои рецепты → Импорт QR».
         </p>
         <div className="qr-box">
-          {qrUrl ? <img src={qrUrl} alt={recipe.name} className="qr-image" /> : <div className="muted">Генерация QR…</div>}
+          {qrError ? (
+            <div className="alert error">{qrError}</div>
+          ) : qrUrl ? (
+            <img src={qrUrl} alt={recipe.name} className="qr-image" />
+          ) : (
+            <div className="muted">Генерация QR…</div>
+          )}
           <div className="qr-caption">{recipe.name}</div>
         </div>
         <div className="modal-actions wrap">
           <button className="btn btn-secondary" onClick={copyLink}>
-            <Copy size={16} /> {copied ? "Ссылка скопирована" : "Копировать ссылку"}
+            <Copy size={16} /> {copied ? "Ссылка скопирована" : copyError ? "Нет доступа к буферу" : "Копировать ссылку"}
           </button>
           {qrUrl && (
             <a className="btn btn-primary" href={qrUrl} download={`${recipe.name.replace(/\s+/g, "_")}_qr.png`}>
@@ -72,6 +94,7 @@ export const QrImportModal: React.FC<ImportModalProps> = ({ onImport, onClose })
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number>(0);
   const mountedRef = useRef(true);
+  const startingRef = useRef(false);
   const [scanning, setScanning] = useState(false);
   const [manualText, setManualText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -96,18 +119,61 @@ export const QrImportModal: React.FC<ImportModalProps> = ({ onImport, onClose })
     };
   }, []);
 
-  const handleDecoded = (raw: string) => {
+  const handleDecoded = (raw: string): boolean => {
     const recipe = decodeRecipeFromString(raw);
     if (!recipe) {
       setError("QR-код не содержит корректный рецепт FujiRecipe.");
-      return;
+      return false;
     }
     stopCamera();
     onImport(recipe);
     onClose();
+    return true;
   };
 
+  useEffect(() => {
+    if (!scanning || !streamRef.current || !videoRef.current) return;
+    const video = videoRef.current;
+    video.srcObject = streamRef.current;
+    video.play().catch(() => {});
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    let lastScanAt = 0;
+
+    const tick = (now: number) => {
+      if (!streamRef.current || !videoRef.current || !mountedRef.current) return;
+      const v = videoRef.current;
+      if (now - lastScanAt >= 200 && v.readyState >= v.HAVE_ENOUGH_DATA && ctx && v.videoWidth > 0) {
+        lastScanAt = now;
+        const scale = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight));
+        const tw = Math.max(1, Math.round(v.videoWidth * scale));
+        const th = Math.max(1, Math.round(v.videoHeight * scale));
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+        ctx.drawImage(v, 0, 0, tw, th);
+        const img = ctx.getImageData(0, 0, tw, th);
+        const code = jsQR(img.data, img.width, img.height);
+        if (code?.data && handleDecoded(code.data)) {
+          return;
+        }
+      }
+      rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+    };
+  }, [scanning]);
+
   const startCameraScan = async () => {
+    if (startingRef.current || scanning) return;
+    startingRef.current = true;
     setError(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -119,52 +185,32 @@ export const QrImportModal: React.FC<ImportModalProps> = ({ onImport, onClose })
       }
       streamRef.current = stream;
       setScanning(true);
-
-      setTimeout(() => {
-        if (!videoRef.current) return;
-        videoRef.current.srcObject = stream;
-        videoRef.current.play().catch(() => {});
-
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-
-        const tick = () => {
-          if (!streamRef.current || !videoRef.current) return;
-          const v = videoRef.current;
-          if (v.readyState === v.HAVE_ENOUGH_DATA && ctx) {
-            canvas.width = v.videoWidth;
-            canvas.height = v.videoHeight;
-            ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
-            const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const code = jsQR(img.data, img.width, img.height);
-            if (code?.data) {
-              handleDecoded(code.data);
-              return;
-            }
-          }
-          rafRef.current = requestAnimationFrame(tick);
-        };
-        rafRef.current = requestAnimationFrame(tick);
-      }, 100);
     } catch {
       setError("Нет доступа к камере. Можно загрузить фото QR-кода или вставить ссылку/JSON ниже.");
+    } finally {
+      startingRef.current = false;
     }
   };
 
   const handleImageFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     setError(null);
-    const data = await decodeQrFromImageFile(file);
-    if (!data) {
-      setError("Не удалось распознать QR-код на изображении.");
-      return;
+    try {
+      const data = await decodeQrFromImageFile(file);
+      if (!data) {
+        setError("Не удалось распознать QR-код на изображении.");
+        return;
+      }
+      handleDecoded(data);
+    } catch {
+      setError("Не удалось прочитать изображение.");
     }
-    handleDecoded(data);
   };
 
   return (
-    <div className="modal-backdrop" onClick={() => { stopCamera(); onClose(); }}>
+    <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => { stopCamera(); onClose(); }}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h3><QrCode size={18} /> Импорт из QR-кода</h3>
@@ -185,7 +231,7 @@ export const QrImportModal: React.FC<ImportModalProps> = ({ onImport, onClose })
             </button>
             <label className="btn btn-secondary" style={{ cursor: "pointer" }}>
               <Upload size={16} /> Загрузить фото QR
-              <input type="file" accept="image/*" hidden onChange={handleImageFile} />
+              <input type="file" accept="image/*,.heic,.heif" hidden onChange={handleImageFile} />
             </label>
           </div>
         )}

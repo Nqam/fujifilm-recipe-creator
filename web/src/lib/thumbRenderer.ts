@@ -2,10 +2,12 @@ import { buildShaderUniforms, FRAGMENT_SHADER, VERTEX_SHADER } from "./shader";
 import type { RecipeSettings } from "../types/recipe";
 
 const thumbCache = new Map<string, string>();
+const inFlight = new Map<string, Promise<string>>();
 let sharedCanvas: HTMLCanvasElement | null = null;
 let sharedGl: WebGLRenderingContext | null = null;
 let sharedProgram: WebGLProgram | null = null;
 let sharedTexture: WebGLTexture | null = null;
+let sharedUniforms: Record<string, WebGLUniformLocation | null> | null = null;
 
 function ensureGl(): boolean {
   if (sharedGl && sharedProgram && sharedTexture && !sharedGl.isContextLost()) {
@@ -66,6 +68,25 @@ function ensureGl(): boolean {
   sharedGl = gl;
   sharedProgram = program;
   sharedTexture = texture;
+  sharedUniforms = {
+    uTexture: gl.getUniformLocation(program, "uTexture"),
+    uBypass: gl.getUniformLocation(program, "uBypass"),
+    uSplitMode: gl.getUniformLocation(program, "uSplitMode"),
+    uSplitPos: gl.getUniformLocation(program, "uSplitPos"),
+    uIsMono: gl.getUniformLocation(program, "uIsMono"),
+    uSaturation: gl.getUniformLocation(program, "uSaturation"),
+    uContrast: gl.getUniformLocation(program, "uContrast"),
+    uWbGain: gl.getUniformLocation(program, "uWbGain"),
+    uHighlight: gl.getUniformLocation(program, "uHighlight"),
+    uShadow: gl.getUniformLocation(program, "uShadow"),
+    uClarity: gl.getUniformLocation(program, "uClarity"),
+    uColorChrome: gl.getUniformLocation(program, "uColorChrome"),
+    uColorChromeBlue: gl.getUniformLocation(program, "uColorChromeBlue"),
+    uGrainAmount: gl.getUniformLocation(program, "uGrainAmount"),
+    uGrainScale: gl.getUniformLocation(program, "uGrainScale"),
+    uMonoShift: gl.getUniformLocation(program, "uMonoShift"),
+    uMonoWeights: gl.getUniformLocation(program, "uMonoWeights"),
+  };
   return true;
 }
 
@@ -114,14 +135,16 @@ export function renderRecipeThumbnail(
   const key = `${imageUrl}|${simulation}|${JSON.stringify(settings)}|${splitMode}`;
   const cached = thumbCache.get(key);
   if (cached) return Promise.resolve(cached);
+  const existing = inFlight.get(key);
+  if (existing) return existing;
 
-  return new Promise((resolve) => {
+  const promise = new Promise<string>((resolve) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
       queue.push(() => {
         try {
-          if (!ensureGl() || !sharedCanvas || !sharedGl || !sharedProgram || !sharedTexture) {
+          if (!ensureGl() || !sharedCanvas || !sharedGl || !sharedProgram || !sharedTexture || !sharedUniforms) {
             resolve(imageUrl);
             scheduleNext();
             return;
@@ -135,6 +158,7 @@ export function renderRecipeThumbnail(
 
           const gl = sharedGl;
           const program = sharedProgram;
+          const locs = sharedUniforms;
           gl.viewport(0, 0, w, h);
           gl.useProgram(program);
           gl.activeTexture(gl.TEXTURE0);
@@ -142,23 +166,23 @@ export function renderRecipeThumbnail(
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
 
           const u = buildShaderUniforms(simulation, settings);
-          gl.uniform1i(gl.getUniformLocation(program, "uTexture"), 0);
-          gl.uniform1i(gl.getUniformLocation(program, "uBypass"), 0);
-          gl.uniform1i(gl.getUniformLocation(program, "uSplitMode"), splitMode ? 1 : 0);
-          gl.uniform1f(gl.getUniformLocation(program, "uSplitPos"), 0.5);
-          gl.uniform1i(gl.getUniformLocation(program, "uIsMono"), u.isMono);
-          gl.uniform1f(gl.getUniformLocation(program, "uSaturation"), u.saturation);
-          gl.uniform1f(gl.getUniformLocation(program, "uContrast"), u.contrast);
-          gl.uniform3fv(gl.getUniformLocation(program, "uWbGain"), u.wbGain);
-          gl.uniform1f(gl.getUniformLocation(program, "uHighlight"), u.highlight);
-          gl.uniform1f(gl.getUniformLocation(program, "uShadow"), u.shadow);
-          gl.uniform1f(gl.getUniformLocation(program, "uClarity"), u.clarity);
-          gl.uniform1f(gl.getUniformLocation(program, "uColorChrome"), u.colorChrome);
-          gl.uniform1f(gl.getUniformLocation(program, "uColorChromeBlue"), u.colorChromeBlue);
-          gl.uniform1f(gl.getUniformLocation(program, "uGrainAmount"), u.grainAmount);
-          gl.uniform1f(gl.getUniformLocation(program, "uGrainScale"), u.grainScale);
-          gl.uniform2fv(gl.getUniformLocation(program, "uMonoShift"), u.monoShift);
-          gl.uniform3fv(gl.getUniformLocation(program, "uMonoWeights"), u.monoWeights);
+          gl.uniform1i(locs.uTexture, 0);
+          gl.uniform1i(locs.uBypass, 0);
+          gl.uniform1i(locs.uSplitMode, splitMode ? 1 : 0);
+          gl.uniform1f(locs.uSplitPos, 0.5);
+          gl.uniform1i(locs.uIsMono, u.isMono);
+          gl.uniform1f(locs.uSaturation, u.saturation);
+          gl.uniform1f(locs.uContrast, u.contrast);
+          gl.uniform3fv(locs.uWbGain, u.wbGain);
+          gl.uniform1f(locs.uHighlight, u.highlight);
+          gl.uniform1f(locs.uShadow, u.shadow);
+          gl.uniform1f(locs.uClarity, u.clarity);
+          gl.uniform1f(locs.uColorChrome, u.colorChrome);
+          gl.uniform1f(locs.uColorChromeBlue, u.colorChromeBlue);
+          gl.uniform1f(locs.uGrainAmount, u.grainAmount);
+          gl.uniform1f(locs.uGrainScale, u.grainScale);
+          gl.uniform2fv(locs.uMonoShift, u.monoShift);
+          gl.uniform3fv(locs.uMonoWeights, u.monoWeights);
 
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
@@ -194,5 +218,10 @@ export function renderRecipeThumbnail(
     };
     img.onerror = () => resolve(imageUrl);
     img.src = imageUrl;
+  }).finally(() => {
+    inFlight.delete(key);
   });
+
+  inFlight.set(key, promise);
+  return promise;
 }
