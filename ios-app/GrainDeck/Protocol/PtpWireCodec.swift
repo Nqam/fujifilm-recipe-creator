@@ -41,6 +41,36 @@ enum PtpWireCodec {
     static let propHighIsoNR: UInt32 = 0xD1A1
     static let propClarity: UInt32 = 0xD1A2
 
+    // MARK: - Strict Security Allowlists (Prevents unauthorized PTP opcodes or firmware/file uploads)
+    static let maxPtpOutDataBytes = 64
+    static let allowedPtpOpcodes: Set<UInt16> = [
+        opGetDeviceInfo,
+        opGetDevicePropValue,
+        opSetDevicePropValue
+    ]
+    static let allowedWritableProperties: Set<UInt32> = [
+        propSlotSelector,
+        propSlotName,
+        propDynamicRange,
+        propDRangePriority,
+        propFilmSimulation,
+        propMonoWarmCool,
+        propMonoMagentaGreen,
+        propGrainEffect,
+        propColorChrome,
+        propColorChromeFxBlue,
+        propWhiteBalance,
+        propWbShiftR,
+        propWbShiftB,
+        propColorTempKelvin,
+        propHighlightTone,
+        propShadowTone,
+        propColor,
+        propSharpness,
+        propHighIsoNR,
+        propClarity
+    ]
+
     // Non-linear High ISO NR lookup table confirmed on X-M5 firmware 1.30
     static let nrEncodeMap: [Int: UInt16] = [
         -4: 0x8000,
@@ -132,12 +162,10 @@ enum PtpWireCodec {
 
     // MARK: - PTP UCS-2LE Strings (Slot Names & DeviceInfo)
 
-    static func encodePtpString(_ text: String, fallback: String = "Recipe") -> Data {
-        let asciiAllowed = text.unicodeScalars
-            .filter { $0.value >= 0x20 && $0.value <= 0x7E }
-            .map { Character($0) }
-        let cleaned = String(asciiAllowed).trimmingCharacters(in: .whitespacesAndNewlines)
-        let finalStr = String((cleaned.isEmpty ? fallback : cleaned).prefix(15))
+    static func encodePtpString(_ text: String, fallback: String = "Recipe", maxLength: Int = 25) -> Data {
+        let sanitized = InputSanitizer.sanitizeSlotName(text, maxLength: maxLength)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let finalStr = sanitized.isEmpty ? InputSanitizer.sanitizeSlotName(fallback, maxLength: maxLength) : sanitized
 
         let charCountWithNull = UInt8(finalStr.utf16.count + 1)
         var data = Data(capacity: 1 + Int(charCountWithNull) * 2)
@@ -191,7 +219,7 @@ enum PtpWireCodec {
                             (UInt32(data[off + 2]) << 16) |
                             (UInt32(data[off + 3]) << 24))
             off += 4
-            guard off + count * 2 <= data.count else { return nil }
+            guard count >= 0, count <= 4096, count * 2 <= data.count - off else { return nil }
             var set = Set<UInt16>()
             for i in 0..<count {
                 if let val = decodeUInt16LE(data, offset: off + i * 2) {
@@ -241,13 +269,44 @@ enum PtpWireCodec {
 
     // MARK: - Camera-Aware Dependency-Ordered Write Plan
 
+    static func fallbackSimulation(for sim: FilmSimulation, on profile: CameraModelProfile) -> FilmSimulation {
+        if profile.generation == .unknown || profile.supportedSimulations.contains(sim) {
+            return sim
+        }
+        let candidates: [FilmSimulation]
+        switch sim {
+        case .realaAce:
+            candidates = [.provia, .proNegStd]
+        case .nostalgicNeg:
+            candidates = [.classicNeg, .classicChrome, .astia, .provia]
+        case .classicNeg:
+            candidates = [.classicChrome, .proNegHi, .provia]
+        case .eternaBleachBypass:
+            candidates = [.eterna, .classicChrome, .proNegHi, .provia]
+        case .eterna:
+            candidates = [.proNegStd, .classicChrome, .provia]
+        default:
+            candidates = [.provia]
+        }
+        return candidates.first(where: { profile.supportedSimulations.contains($0) })
+            ?? profile.supportedSimulations.first
+            ?? .provia
+    }
+
+    static func effectiveWhiteBalance(for wb: WhiteBalanceMode, on profile: CameraModelProfile) -> WhiteBalanceMode {
+        if !profile.supportsAutoWbPriority && (wb == .autoWhitePriority || wb == .autoAmbiencePriority) {
+            return .auto
+        }
+        return wb
+    }
+
     static func buildWriteOperations(
         for recipe: FilmRecipe,
         profile: CameraModelProfile = CameraCatalog.unknownGeneric,
         supportedProps: Set<UInt16> = []
     ) -> (ops: [(prop: UInt32, value: UInt16, label: String)], skipped: [String]) {
         let s = recipe.settings
-        let sim = recipe.simulation
+        let sim = fallbackSimulation(for: recipe.simulation, on: profile)
         var ops: [(UInt32, UInt16, String)] = []
         var skipped: [String] = []
 
@@ -268,8 +327,8 @@ enum PtpWireCodec {
             ops.append((propDRangePriority, s.dRangePriority.ptpWire, "D-Range Priority"))
         }
 
-        if !profile.supportedSimulations.contains(sim) {
-            skipped.append("Film Simulation '\(sim.displayName)' may not exist on \(profile.modelKey)")
+        if sim != recipe.simulation {
+            skipped.append("Film Simulation '\(recipe.simulation.displayName)' → '\(sim.displayName)' (\(profile.modelKey))")
         }
         ops.append((propFilmSimulation, sim.ptpCode, "Film Simulation"))
 
@@ -289,9 +348,13 @@ enum PtpWireCodec {
             ops.append((propColorChromeFxBlue, s.colorChromeFxBlue.ptpWire, "Color Chrome FX Blue"))
         }
 
-        ops.append((propWhiteBalance, s.whiteBalance.ptpWire, "White Balance"))
+        let effectiveWb = effectiveWhiteBalance(for: s.whiteBalance, on: profile)
+        if effectiveWb != s.whiteBalance {
+            skipped.append("Auto WB Priority → Auto (\(profile.modelKey))")
+        }
+        ops.append((propWhiteBalance, effectiveWb.ptpWire, "White Balance"))
 
-        if s.whiteBalance == .colorTemp {
+        if effectiveWb == .colorTemp {
             let kelvin = UInt16(max(2500, min(10000, s.wbColorTemp)))
             ops.append((propColorTempKelvin, kelvin, "Color Temp (K)"))
         }
@@ -303,14 +366,19 @@ enum PtpWireCodec {
             ops.append((propDynamicRange, s.dynamicRange.ptpWire, "Dynamic Range"))
             let hi = profile.supportsHalfStepTone ? s.highlight : s.highlight.rounded()
             let sh = profile.supportsHalfStepTone ? s.shadow : s.shadow.rounded()
+            if !profile.supportsHalfStepTone && (abs(hi - s.highlight) > 0.01 || abs(sh - s.shadow) > 0.01) {
+                skipped.append("Highlight/Shadow rounded to whole steps (\(profile.modelKey))")
+            }
             ops.append((propHighlightTone, encodeTimes10(hi), "Highlight Tone"))
             ops.append((propShadowTone, encodeTimes10(sh), "Shadow Tone"))
         }
 
         if sim.isMonochrome {
-            if sim.supportsMonoToning && isSupported(propMonoWarmCool, true, "Mono Warm/Cool") {
+            if sim.supportsMonoToning && isSupported(propMonoWarmCool, profile.supportsMonoToning, "Mono Warm/Cool") {
                 ops.append((propMonoWarmCool, toUInt16BitPattern(s.monoWC * 10), "Mono Warm/Cool"))
-                ops.append((propMonoMagentaGreen, toUInt16BitPattern(s.monoMG * 10), "Mono Magenta/Green"))
+                if isSupported(propMonoMagentaGreen, profile.supportsMonoToning, "Mono Magenta/Green") {
+                    ops.append((propMonoMagentaGreen, toUInt16BitPattern(s.monoMG * 10), "Mono Magenta/Green"))
+                }
             }
         } else {
             ops.append((propColor, toUInt16BitPattern(s.color * 10), "Color"))
@@ -324,6 +392,43 @@ enum PtpWireCodec {
         }
 
         return (ops, skipped)
+    }
+
+    static func isSemanticallyEqual(
+        expected: FilmRecipe,
+        actual: CameraSlotState,
+        profile: CameraModelProfile
+    ) -> [String] {
+        var diffs: [String] = []
+        let expectedSim = fallbackSimulation(for: expected.simulation, on: profile)
+        if actual.simulation != expectedSim {
+            diffs.append("Film Simulation")
+        }
+        let exp = expected.settings
+        let act = actual.settings
+        let expectedWb = effectiveWhiteBalance(for: exp.whiteBalance, on: profile)
+        if act.whiteBalance != expectedWb { diffs.append("White Balance") }
+        if expectedWb == .colorTemp && abs(act.wbColorTemp - exp.wbColorTemp) > 10 {
+            diffs.append("Color Temp")
+        }
+        if act.wbShiftR != exp.wbShiftR { diffs.append("WB Shift R") }
+        if act.wbShiftB != exp.wbShiftB { diffs.append("WB Shift B") }
+        if exp.dRangePriority == .off || !profile.supportsDRangePriority {
+            if act.dynamicRange != exp.dynamicRange { diffs.append("Dynamic Range") }
+            let expHi = profile.supportsHalfStepTone ? exp.highlight : exp.highlight.rounded()
+            let expSh = profile.supportsHalfStepTone ? exp.shadow : exp.shadow.rounded()
+            if abs(act.highlight - expHi) > 0.55 { diffs.append("Highlight") }
+            if abs(act.shadow - expSh) > 0.55 { diffs.append("Shadow") }
+        }
+        if !expectedSim.isMonochrome && act.color != exp.color {
+            diffs.append("Color")
+        }
+        if act.sharpness != exp.sharpness { diffs.append("Sharpness") }
+        if act.highIsoNR != exp.highIsoNR { diffs.append("High ISO NR") }
+        if profile.supportsClarity && act.clarity != exp.clarity {
+            diffs.append("Clarity")
+        }
+        return diffs
     }
 
     static func hexString(_ data: Data, maxBytes: Int = 32) -> String {

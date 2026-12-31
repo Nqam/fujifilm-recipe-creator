@@ -12,12 +12,26 @@
 		10000000000000000000010B /* CameraModelProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000010B /* CameraModelProfile.swift */; };
 		100000000000000000000103 /* PtpWireCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000103 /* PtpWireCodec.swift */; };
 		100000000000000000000104 /* ImageCapturePtpSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000104 /* ImageCapturePtpSession.swift */; };
-		100000000000000000000105 /* CameraPocView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000105 /* CameraPocView.swift */; };
-		100000000000000000000106 /* RecipeCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000106 /* RecipeCatalogView.swift */; };
 		100000000000000000000107 /* LegalAboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000107 /* LegalAboutView.swift */; };
+		10000000000000000000010C /* GrainDeckTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000010C /* GrainDeckTheme.swift */; };
+		10000000000000000000010D /* FujiMakerNotesParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000010D /* FujiMakerNotesParser.swift */; };
+		10000000000000000000010E /* RecipeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000010E /* RecipeStore.swift */; };
+		100000000000000000000113 /* FujiShaderMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000113 /* FujiShaderMath.swift */; };
+		100000000000000000000114 /* FujiMetalPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000114 /* FujiMetalPreviewView.swift */; };
+		100000000000000000000115 /* PhotoToRecipeAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000115 /* PhotoToRecipeAnalyzer.swift */; };
+		100000000000000000000116 /* QrRecipeCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000116 /* QrRecipeCodec.swift */; };
+		100000000000000000000117 /* RecipeLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000117 /* RecipeLibraryView.swift */; };
+		100000000000000000000118 /* RecipeEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000118 /* RecipeEditorView.swift */; };
+		100000000000000000000119 /* CameraTransferView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000119 /* CameraTransferView.swift */; };
+		10000000000000000000011A /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000011A /* SettingsView.swift */; };
+		10000000000000000000011B /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000011B /* OnboardingView.swift */; };
 		100000000000000000000108 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000108 /* Assets.xcassets */; };
 		100000000000000000000109 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000109 /* PrivacyInfo.xcprivacy */; };
+		10000000000000000000011C /* Recipes in Resources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000011C /* Recipes */; };
+		10000000000000000000011D /* Previews in Resources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000011D /* Previews */; };
 		100000000000000000000110 /* ImageCaptureCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 200000000000000000000110 /* ImageCaptureCore.framework */; };
+		100000000000000000000111 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 200000000000000000000111 /* Metal.framework */; };
+		100000000000000000000112 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 200000000000000000000112 /* MetalKit.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -27,13 +41,28 @@
 		20000000000000000000010B /* CameraModelProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraModelProfile.swift; sourceTree = "<group>"; };
 		200000000000000000000103 /* PtpWireCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PtpWireCodec.swift; sourceTree = "<group>"; };
 		200000000000000000000104 /* ImageCapturePtpSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCapturePtpSession.swift; sourceTree = "<group>"; };
-		200000000000000000000105 /* CameraPocView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPocView.swift; sourceTree = "<group>"; };
-		200000000000000000000106 /* RecipeCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeCatalogView.swift; sourceTree = "<group>"; };
 		200000000000000000000107 /* LegalAboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalAboutView.swift; sourceTree = "<group>"; };
+		20000000000000000000010C /* GrainDeckTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrainDeckTheme.swift; sourceTree = "<group>"; };
+		20000000000000000000010D /* FujiMakerNotesParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FujiMakerNotesParser.swift; sourceTree = "<group>"; };
+		20000000000000000000010E /* RecipeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeStore.swift; sourceTree = "<group>"; };
+		20000000000000000000010F /* FujiRecipeShader.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = FujiRecipeShader.metal; sourceTree = "<group>"; };
+		200000000000000000000113 /* FujiShaderMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FujiShaderMath.swift; sourceTree = "<group>"; };
+		200000000000000000000114 /* FujiMetalPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FujiMetalPreviewView.swift; sourceTree = "<group>"; };
+		200000000000000000000115 /* PhotoToRecipeAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoToRecipeAnalyzer.swift; sourceTree = "<group>"; };
+		200000000000000000000116 /* QrRecipeCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QrRecipeCodec.swift; sourceTree = "<group>"; };
+		200000000000000000000117 /* RecipeLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeLibraryView.swift; sourceTree = "<group>"; };
+		200000000000000000000118 /* RecipeEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeEditorView.swift; sourceTree = "<group>"; };
+		200000000000000000000119 /* CameraTransferView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraTransferView.swift; sourceTree = "<group>"; };
+		20000000000000000000011A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		20000000000000000000011B /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		20000000000000000000011C /* Recipes */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Recipes; sourceTree = "<group>"; };
+		20000000000000000000011D /* Previews */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Previews; sourceTree = "<group>"; };
 		200000000000000000000108 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		200000000000000000000109 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		20000000000000000000010A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		200000000000000000000110 /* ImageCaptureCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ImageCaptureCore.framework; path = System/Library/Frameworks/ImageCaptureCore.framework; sourceTree = SDKROOT; };
+		200000000000000000000111 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		200000000000000000000112 /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -42,6 +71,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				100000000000000000000110 /* ImageCaptureCore.framework in Frameworks */,
+				100000000000000000000111 /* Metal.framework in Frameworks */,
+				100000000000000000000112 /* MetalKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -61,10 +92,15 @@
 			isa = PBXGroup;
 			children = (
 				400000000000000000000102 /* App */,
+				40000000000000000000010A /* Theme */,
 				400000000000000000000103 /* Models */,
 				400000000000000000000104 /* Protocol */,
+				40000000000000000000010B /* Storage */,
+				40000000000000000000010C /* Preview */,
+				40000000000000000000010D /* Sharing */,
 				400000000000000000000105 /* Camera */,
 				400000000000000000000106 /* Views */,
+				40000000000000000000010E /* Resources */,
 				200000000000000000000108 /* Assets.xcassets */,
 				200000000000000000000109 /* PrivacyInfo.xcprivacy */,
 				20000000000000000000010A /* Info.plist */,
@@ -93,6 +129,7 @@
 			isa = PBXGroup;
 			children = (
 				200000000000000000000103 /* PtpWireCodec.swift */,
+				20000000000000000000010D /* FujiMakerNotesParser.swift */,
 			);
 			path = Protocol;
 			sourceTree = "<group>";
@@ -108,17 +145,66 @@
 		400000000000000000000106 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				200000000000000000000105 /* CameraPocView.swift */,
-				200000000000000000000106 /* RecipeCatalogView.swift */,
+				200000000000000000000117 /* RecipeLibraryView.swift */,
+				200000000000000000000118 /* RecipeEditorView.swift */,
+				200000000000000000000119 /* CameraTransferView.swift */,
+				20000000000000000000011A /* SettingsView.swift */,
+				20000000000000000000011B /* OnboardingView.swift */,
 				200000000000000000000107 /* LegalAboutView.swift */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		40000000000000000000010A /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				20000000000000000000010C /* GrainDeckTheme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		40000000000000000000010B /* Storage */ = {
+			isa = PBXGroup;
+			children = (
+				20000000000000000000010E /* RecipeStore.swift */,
+			);
+			path = Storage;
+			sourceTree = "<group>";
+		};
+		40000000000000000000010C /* Preview */ = {
+			isa = PBXGroup;
+			children = (
+				20000000000000000000010F /* FujiRecipeShader.metal */,
+				200000000000000000000113 /* FujiShaderMath.swift */,
+				200000000000000000000114 /* FujiMetalPreviewView.swift */,
+				200000000000000000000115 /* PhotoToRecipeAnalyzer.swift */,
+			);
+			path = Preview;
+			sourceTree = "<group>";
+		};
+		40000000000000000000010D /* Sharing */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000116 /* QrRecipeCodec.swift */,
+			);
+			path = Sharing;
+			sourceTree = "<group>";
+		};
+		40000000000000000000010E /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				20000000000000000000011C /* Recipes */,
+				20000000000000000000011D /* Previews */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		400000000000000000000108 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 				200000000000000000000110 /* ImageCaptureCore.framework */,
+				200000000000000000000111 /* Metal.framework */,
+				200000000000000000000112 /* MetalKit.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -191,6 +277,8 @@
 			files = (
 				100000000000000000000108 /* Assets.xcassets in Resources */,
 				100000000000000000000109 /* PrivacyInfo.xcprivacy in Resources */,
+				10000000000000000000011C /* Recipes in Resources */,
+				10000000000000000000011D /* Previews in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -206,9 +294,19 @@
 				10000000000000000000010B /* CameraModelProfile.swift in Sources */,
 				100000000000000000000103 /* PtpWireCodec.swift in Sources */,
 				100000000000000000000104 /* ImageCapturePtpSession.swift in Sources */,
-				100000000000000000000105 /* CameraPocView.swift in Sources */,
-				100000000000000000000106 /* RecipeCatalogView.swift in Sources */,
 				100000000000000000000107 /* LegalAboutView.swift in Sources */,
+				10000000000000000000010C /* GrainDeckTheme.swift in Sources */,
+				10000000000000000000010D /* FujiMakerNotesParser.swift in Sources */,
+				10000000000000000000010E /* RecipeStore.swift in Sources */,
+				100000000000000000000113 /* FujiShaderMath.swift in Sources */,
+				100000000000000000000114 /* FujiMetalPreviewView.swift in Sources */,
+				100000000000000000000115 /* PhotoToRecipeAnalyzer.swift in Sources */,
+				100000000000000000000116 /* QrRecipeCodec.swift in Sources */,
+				100000000000000000000117 /* RecipeLibraryView.swift in Sources */,
+				100000000000000000000118 /* RecipeEditorView.swift in Sources */,
+				100000000000000000000119 /* CameraTransferView.swift in Sources */,
+				10000000000000000000011A /* SettingsView.swift in Sources */,
+				10000000000000000000011B /* OnboardingView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

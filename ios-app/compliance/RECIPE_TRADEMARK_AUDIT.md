@@ -1,103 +1,103 @@
 # Recipe Catalog Trademark & Attribution Audit
 
-- **Total recipe files scanned:** 91
+- **Total bundled recipes scanned (`catalog.json`):** 91
 - **Flagged for trademark / third-party name cleanup:** 0
 - **Clean-room ready:** 91
 
-> All 91 recipes in `recipes/` and `recipes/index.json` passed clean-room trademark & attribution verification (0 flagged).
+> All 91 bundled recipes in `ios-app/GrainDeck/Resources/Recipes/catalog.json` use clean-room original names and descriptions (0 third-party film stock trademarks or external creator attributions).
 
 ## Clean-Room Recipe Catalog
 
-| File | Name |
-| :--- | :--- |
-| `recipes/black-and-white/fuji-bw-012.json` | Silver Push 400 Mono |
-| `recipes/black-and-white/fuji-mono-amber-003.json` | Amber Silver Gelatin |
-| `recipes/black-and-white/fuji-mono-cyan-004.json` | Cold Platinum Print |
-| `recipes/black-and-white/fuji-mono-rose-005.json` | Copper Rose Monochrome |
-| `recipes/black-and-white/fuji-mono-selenium-002.json` | Selenium Darkroom |
-| `recipes/black-and-white/fuji-mono-sepia-001.json` | Warm Vintage Sepia |
-| `recipes/black-and-white/fuji-pop-acros.json` | Acros |
-| `recipes/black-and-white/fuji-pop-black-white-infrared.json` | Black & White Infrared |
-| `recipes/black-and-white/fuji-pop-bleach-bypass-2-2.json` | Bleach Bypass 2/2 |
-| `recipes/black-and-white/fuji-pop-cyanotype.json` | Cyanotype |
-| `recipes/black-and-white/fuji-pop-dramatic-monochrome.json` | Dramatic Monochrome |
-| `recipes/black-and-white/fuji-pop-faded-color-vintage-2-2.json` | Faded Color Vintage 2/2 |
-| `recipes/black-and-white/fuji-pop-faded-monochrome.json` | Faded Monochrome |
-| `recipes/black-and-white/fuji-pop-monochrome.json` | Monochrome |
-| `recipes/black-and-white/preset-acros-classic-400.json` | Acros Classic Grain 400 |
-| `recipes/black-and-white/preset-archival-slide-mono.json` | Archival Slide Monochrome |
-| `recipes/black-and-white/preset-high-speed-push-mono.json` | High-Speed Push 1600 Mono |
-| `recipes/black-and-white/preset-press-noir-400.json` | Press Noir 400 |
-| `recipes/cinematic/fuji-classic-001.json` | Classic Cinematic |
-| `recipes/cinematic/fuji-cool-010.json` | Tungsten 800T Night Cinema |
-| `recipes/cinematic/fuji-street-005.json` | Tokyo Neon Street |
-| `recipes/cinematic/fuji-urban-007.json` | Metropolis Bleach Architecture |
-| `recipes/color/fuji-land-001.json` | Velvia Alpine Vivid |
-| `recipes/color/fuji-land-002.json` | Nordic Mist Landscape |
-| `recipes/color/fuji-land-003.json` | Golden Valley Provia |
-| `recipes/color/fuji-land-004.json` | Warm Slide Horizon |
-| `recipes/color/fuji-nat-001.json` | True Daylight Ace |
-| `recipes/color/fuji-nat-002.json` | Botanical Soft |
-| `recipes/color/fuji-nat-003.json` | Clean Documentary |
-| `recipes/color/fuji-pop-analog-color.json` | Analog Color |
-| `recipes/color/fuji-pop-big-softy.json` | Big Softy |
-| `recipes/color/fuji-pop-bleach-bypass-1-2.json` | Bleach Bypass 1/2 |
-| `recipes/color/fuji-pop-bleach-bypass.json` | Bleach Bypass |
-| `recipes/color/fuji-pop-chrome-colour.json` | Chrome Colour |
-| `recipes/color/fuji-pop-classic-chrome.json` | Classic Chrome |
-| `recipes/color/fuji-pop-classic-neg-film.json` | Classic Neg Film |
-| `recipes/color/fuji-pop-classic-neg.json` | Classic Neg |
-| `recipes/color/fuji-pop-classic-negative-iv.json` | Classic Negative (IV) |
-| `recipes/color/fuji-pop-classic-slide.json` | Classic Slide |
-| `recipes/color/fuji-pop-classy-chrome.json` | Classy Chrome |
-| `recipes/color/fuji-pop-classy-neg.json` | Classy Neg |
-| `recipes/color/fuji-pop-cross-process-iv.json` | Cross Process (IV) |
-| `recipes/color/fuji-pop-docu-classic-chrome.json` | Docu Classic Chrome |
-| `recipes/color/fuji-pop-docu-classic-neg.json` | Docu Classic Neg |
-| `recipes/color/fuji-pop-faded-color-vintage-1-2.json` | Faded Color Vintage 1/2 |
-| `recipes/color/fuji-pop-faded-color.json` | Faded Color |
-| `recipes/color/fuji-portrait-004.json` | Warm Daylight Soft Skin |
-| `recipes/color/fuji-str-001.json` | Street Gritty Neg |
-| `recipes/color/fuji-str-002.json` | Rangefinder Street Chrome |
-| `recipes/color/fuji-str-003.json` | Tokyo Crosswalk |
-| `recipes/color/fuji-travel-008.json` | Mediterranean Sun Travel |
-| `recipes/color/fuji-trv-001.json` | Pacific Coast 200 |
-| `recipes/color/fuji-trv-002.json` | Kyoto Morning |
-| `recipes/color/fuji-trv-003.json` | Lisbon Tramway |
-| `recipes/color/fuji-trv-004.json` | Desert Roadtrip |
-| `recipes/color/fuji-trv-005.json` | EuroRail Diary |
-| `recipes/color/fuji-urb-001.json` | Neon Rain Night |
-| `recipes/color/fuji-urb-002.json` | Concrete & Steel |
-| `recipes/color/fuji-urb-003.json` | Rainy Asphalt |
-| `recipes/color/fuji-urb-004.json` | Metro Late Shift |
-| `recipes/color/fuji-warm-001.json` | Amber Sunset 400 |
-| `recipes/color/fuji-warm-002.json` | Mediterranean Gold |
-| `recipes/color/fuji-warm-003.json` | Honey Afternoon |
-| `recipes/color/preset-amber-street-night.json` | Amber Street Night |
-| `recipes/color/preset-classic-color-negative.json` | Classic Color Negative |
-| `recipes/color/preset-coastal-color-70s.json` | Coastal Color 70s |
-| `recipes/color/preset-dusk-print-800.json` | Dusk Print 800 |
-| `recipes/color/preset-everyday-print-100.json` | Everyday Print 100 |
-| `recipes/color/preset-faded-slide-200.json` | Faded Slide 200 |
-| `recipes/color/preset-golden-summer-200.json` | Golden Summer 200 |
-| `recipes/color/preset-industrial-100.json` | Industrial Daylight 100 |
-| `recipes/color/preset-lowlight-print-1600.json` | Low-Light Print 1600 |
-| `recipes/color/preset-retro-negative-160.json` | Retro Negative 160 |
-| `recipes/color/preset-soft-portrait-160.json` | Soft Portrait 160 |
-| `recipes/color/preset-sunny-consumer-400.json` | Sunny Consumer 400 |
-| `recipes/color/preset-true-color-100.json` | True Daylight 100 |
-| `recipes/color/preset-vintage-slide-64-ii.json` | Vintage Slide 64 II |
-| `recipes/color/preset-vintage-slide-64.json` | Vintage Slide 64 |
-| `recipes/color/preset-vivid-landscape-100.json` | Vivid Landscape 100 |
-| `recipes/color/preset-warm-portrait-400-classic.json` | Warm Portrait 400 Classic |
-| `recipes/color/preset-warm-portrait-400-pro.json` | Warm Portrait 400 Pro |
-| `recipes/natural/fuji-landscape-006.json` | Alpine Velvia Vivid |
-| `recipes/natural/fuji-muted-011.json` | Nordic Muted Pastel |
-| `recipes/natural/fuji-natural-003.json` | Reala Ace Everyday |
-| `recipes/portrait/fuji-port-001.json` | Amber Portrait Skin |
-| `recipes/portrait/fuji-port-002.json` | Astia Soft Studio |
-| `recipes/portrait/fuji-port-003.json` | PRO Neg Editorial |
-| `recipes/portrait/fuji-port-004.json` | Reala Ace Skin Tone |
-| `recipes/portrait/fuji-port-005.json` | Nostalgic Portrait 70s |
-| `recipes/vintage/fuji-vintage-002.json` | Retro Slide 64 Vintage |
-| `recipes/vintage/fuji-warm-009.json` | Golden Hour Nostalgic 70s |
+| ID | Name | Category |
+| :--- | :--- | :--- |
+| `fuji-landscape-006` | Alpine Vivid Slide | `nature-landscape` |
+| `fuji-port-001` | Amber Portrait Skin | `portrait` |
+| `fuji-mono-amber-003` | Amber Silver Gelatin | `black-and-white` |
+| `preset-amber-street-night` | Amber Street Night | `night` |
+| `fuji-warm-001` | Amber Sunset 400 | `sunsets-sunrises` |
+| `fuji-pop-analog-color` | Analog Color | `nature-landscape` |
+| `preset-archival-slide-mono` | Archival Slide Monochrome | `black-and-white` |
+| `fuji-pop-big-softy` | Big Softy | `interiors` |
+| `fuji-pop-black-white-infrared` | Black & White Infrared | `black-and-white` |
+| `fuji-pop-bleach-bypass` | Bleach Bypass | `city-architecture` |
+| `fuji-pop-bleach-bypass-1-2` | Bleach Bypass 1/2 | `city-architecture` |
+| `fuji-pop-bleach-bypass-2-2` | Bleach Bypass 2/2 | `universal` |
+| `fuji-nat-002` | Botanical Soft | `food-drinks` |
+| `fuji-pop-chrome-colour` | Chrome Colour | `universal` |
+| `fuji-classic-001` | Classic Cinematic | `universal` |
+| `preset-classic-color-negative` | Classic Color Negative | `universal` |
+| `fuji-pop-classic-slide` | Classic Slide | `nature-landscape` |
+| `fuji-pop-classy-chrome` | Classy Chrome | `universal` |
+| `fuji-pop-classy-neg` | Classy Neg | `street` |
+| `fuji-nat-003` | Clean Documentary | `interiors` |
+| `preset-coastal-color-70s` | Coastal Color 70s | `universal` |
+| `fuji-mono-cyan-004` | Cold Platinum Print | `black-and-white` |
+| `fuji-urb-002` | Concrete & Steel | `city-architecture` |
+| `fuji-trv-005` | Continental Rail Diary | `travel` |
+| `fuji-mono-rose-005` | Copper Rose Monochrome | `black-and-white` |
+| `fuji-pop-cross-process-iv` | Cross Process (IV) | `transport-tech` |
+| `fuji-pop-cyanotype` | Cyanotype | `black-and-white` |
+| `fuji-trv-004` | Desert Roadtrip | `travel` |
+| `fuji-pop-classic-chrome` | Documentary Chrome | `universal` |
+| `fuji-pop-dramatic-monochrome` | Dramatic Monochrome | `black-and-white` |
+| `preset-dusk-print-800` | Dusk Print 800 | `universal` |
+| `fuji-natural-003` | Everyday Natural Ace | `nature-landscape` |
+| `preset-everyday-print-100` | Everyday Print 100 | `universal` |
+| `fuji-pop-faded-color` | Faded Color | `universal` |
+| `fuji-pop-faded-color-vintage-1-2` | Faded Color Vintage 1/2 | `universal` |
+| `fuji-pop-faded-color-vintage-2-2` | Faded Color Vintage 2/2 | `universal` |
+| `fuji-pop-faded-monochrome` | Faded Monochrome | `black-and-white` |
+| `preset-faded-slide-200` | Faded Slide 200 | `universal` |
+| `fuji-pop-acros` | Fine Grain Silver Mono | `black-and-white` |
+| `fuji-warm-009` | Golden Hour Nostalgic 70s | `sunsets-sunrises` |
+| `preset-golden-summer-200` | Golden Summer 200 | `travel` |
+| `fuji-land-003` | Golden Valley Daylight | `nature-landscape` |
+| `fuji-pop-classic-neg` | Heritage Negative | `street` |
+| `fuji-pop-classic-negative-iv` | Heritage Negative IV | `street` |
+| `preset-high-speed-push-mono` | High-Speed Push 1600 Mono | `black-and-white` |
+| `fuji-warm-003` | Honey Afternoon | `food-drinks` |
+| `preset-industrial-100` | Industrial Daylight 100 | `universal` |
+| `fuji-trv-002` | Kyoto Morning | `travel` |
+| `fuji-trv-003` | Lisbon Tramway | `travel` |
+| `preset-lowlight-print-1600` | Low-Light Print 1600 | `universal` |
+| `fuji-warm-002` | Mediterranean Gold | `sunsets-sunrises` |
+| `fuji-travel-008` | Mediterranean Sun Travel | `travel` |
+| `fuji-urb-004` | Metro Late Shift | `night` |
+| `fuji-urban-007` | Metropolis Bleach Architecture | `city-architecture` |
+| `fuji-pop-monochrome` | Monochrome | `black-and-white` |
+| `fuji-port-004` | Natural Skin Tone | `portrait` |
+| `fuji-urb-001` | Neon Rain Night | `night` |
+| `fuji-land-002` | Nordic Mist Landscape | `nature-landscape` |
+| `fuji-muted-011` | Nordic Muted Pastel | `interiors` |
+| `fuji-port-005` | Nostalgic Portrait 70s | `portrait` |
+| `fuji-trv-001` | Pacific Coast 200 | `travel` |
+| `preset-press-noir-400` | Press Noir 400 | `black-and-white` |
+| `fuji-urb-003` | Rainy Asphalt | `night` |
+| `fuji-str-002` | Rangefinder Street Chrome | `street` |
+| `fuji-pop-docu-classic-chrome` | Reportage Muted Chrome | `transport-tech` |
+| `fuji-pop-docu-classic-neg` | Reportage Street Negative | `street` |
+| `preset-retro-negative-160` | Retro Negative 160 | `universal` |
+| `fuji-vintage-002` | Retro Slide 64 Vintage | `transport-tech` |
+| `fuji-mono-selenium-002` | Selenium Darkroom | `black-and-white` |
+| `preset-acros-classic-400` | Silver Fine Grain 400 | `black-and-white` |
+| `fuji-bw-012` | Silver Push 400 Mono | `black-and-white` |
+| `preset-soft-portrait-160` | Soft Portrait 160 | `portrait` |
+| `fuji-port-002` | Soft Studio Portrait | `portrait` |
+| `fuji-str-001` | Street Gritty Neg | `street` |
+| `fuji-port-003` | Studio Editorial Neutral | `portrait` |
+| `preset-sunny-consumer-400` | Sunny Consumer 400 | `travel` |
+| `fuji-str-003` | Tokyo Crosswalk | `street` |
+| `fuji-street-005` | Tokyo Neon Street | `street` |
+| `preset-true-color-100` | True Daylight 100 | `universal` |
+| `fuji-nat-001` | True Daylight Ace | `nature-landscape` |
+| `fuji-cool-010` | Tungsten 800T Night Cinema | `night` |
+| `fuji-pop-classic-neg-film` | Vintage Print Negative | `sunsets-sunrises` |
+| `preset-vintage-slide-64` | Vintage Slide 64 | `universal` |
+| `preset-vintage-slide-64-ii` | Vintage Slide 64 II | `transport-tech` |
+| `preset-vivid-landscape-100` | Vivid Landscape 100 | `travel` |
+| `fuji-land-001` | Vivid Mountain Slide | `nature-landscape` |
+| `fuji-portrait-004` | Warm Daylight Soft Skin | `portrait` |
+| `preset-warm-portrait-400-classic` | Warm Portrait 400 Classic | `portrait` |
+| `preset-warm-portrait-400-pro` | Warm Portrait 400 Pro | `portrait` |
+| `fuji-land-004` | Warm Slide Horizon | `nature-landscape` |
+| `fuji-mono-sepia-001` | Warm Vintage Sepia | `black-and-white` |

@@ -4,6 +4,14 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>es</string>
+		<string>ja</string>
+		<string>ru</string>
+		<string>zh-Hans</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>GrainDeck</string>
 	<key>CFBundleExecutable</key>
@@ -24,10 +32,17 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+		<string>metal</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>GrainDeck uses the camera to scan recipe QR codes for quick import.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>GrainDeck accesses your photo library so you can preview custom color recipes on your own photos.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>GrainDeck saves exported recipe QR code cards to your photo library when you choose Save Image.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

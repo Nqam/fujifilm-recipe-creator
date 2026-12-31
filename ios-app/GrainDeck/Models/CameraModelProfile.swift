@@ -26,6 +26,21 @@ struct CameraModelProfile: Identifiable, Equatable {
     let usbMenuHint: String
 
     var id: String { modelKey }
+
+    var supportsAutoWbPriority: Bool {
+        generation != .xProcessor3 && generation != .gfxClassic
+    }
+
+    var supportsMonoToning: Bool {
+        generation != .xProcessor3 && generation != .gfxClassic
+    }
+
+    var maxSlotNameLength: Int {
+        switch generation {
+        case .xProcessor5, .gfxModern: return 25
+        default: return 15
+        }
+    }
 }
 
 enum CameraCatalog {
@@ -218,5 +233,175 @@ enum CameraCatalog {
             supportedSimulations: xProc3Simulations,
             usbMenuHint: classicHint
         )
+    }
+}
+
+// MARK: - Recipe Camera Compatibility & Parameter Restrictions
+
+struct RecipeParameterRestriction: Identifiable {
+    let id: String
+    let parameterName: String
+    let valueLabel: String
+    let isPartialLimitation: Bool
+    let supportedModels: [String]
+    let unsupportedModels: [String]
+    let note: String
+}
+
+struct RecipeCompatibilityReport {
+    let fullyCompatibleModels: [CameraModelProfile]
+    let partiallyCompatibleModels: [CameraModelProfile]
+    let restrictions: [RecipeParameterRestriction]
+}
+
+enum RecipeCompatibilityAnalyzer {
+    static func analyze(_ recipe: FilmRecipe, lang: AppLanguage) -> RecipeCompatibilityReport {
+        let profiles = CameraCatalog.allProfiles
+        let s = recipe.settings
+        var restrictions: [RecipeParameterRestriction] = []
+
+        func check(
+            id: String,
+            name: String,
+            value: String,
+            isPartialLimitation: Bool = false,
+            noteRu: String,
+            noteEn: String,
+            predicate: (CameraModelProfile) -> Bool
+        ) {
+            let ok = profiles.filter(predicate).map(\.modelKey)
+            let bad = profiles.filter { !predicate($0) }.map(\.modelKey)
+            guard !bad.isEmpty else { return }
+            restrictions.append(
+                RecipeParameterRestriction(
+                    id: id,
+                    parameterName: name,
+                    valueLabel: value,
+                    isPartialLimitation: isPartialLimitation,
+                    supportedModels: ok,
+                    unsupportedModels: bad,
+                    note: L10n.tr(noteRu, noteEn, lang: lang)
+                )
+            )
+        }
+
+        check(
+            id: "sim",
+            name: L10n.tr("Симуляция плёнки", "Film Simulation", lang: lang),
+            value: recipe.simulation.displayName,
+            isPartialLimitation: false,
+            noteRu: "Профиль «\(recipe.simulation.displayName)» не поддерживается на указанных ниже камерах (при записи будет заменён на ближайшую совместимую симуляцию).",
+            noteEn: "Film simulation '\(recipe.simulation.displayName)' is not available on the cameras listed below (falls back to the closest supported simulation on write)."
+        ) { $0.supportedSimulations.contains(recipe.simulation) }
+
+        if s.clarity != 0 {
+            check(
+                id: "clarity",
+                name: "Clarity",
+                value: "\(s.clarity > 0 ? "+" : "")\(s.clarity)",
+                isPartialLimitation: false,
+                noteRu: "Параметр Clarity не поддерживается на указанных ниже камерах и будет пропущен при записи.",
+                noteEn: "Clarity is not supported on the cameras listed below and will be skipped when writing."
+            ) { $0.supportsClarity }
+        }
+
+        if !recipe.simulation.isMonochrome && s.colorChromeEffect != .off {
+            check(
+                id: "cc",
+                name: "Color Chrome Effect",
+                value: s.colorChromeEffect.label,
+                isPartialLimitation: false,
+                noteRu: "Color Chrome Effect не поддерживается на указанных ниже камерах и будет пропущен при записи.",
+                noteEn: "Color Chrome Effect is not supported on the cameras listed below and will be skipped when writing."
+            ) { $0.supportsColorChrome }
+        }
+
+        if !recipe.simulation.isMonochrome && s.colorChromeFxBlue != .off {
+            check(
+                id: "ccb",
+                name: "Color Chrome FX Blue",
+                value: s.colorChromeFxBlue.label,
+                isPartialLimitation: false,
+                noteRu: "Color Chrome FX Blue не поддерживается на указанных ниже камерах и будет пропущен при записи.",
+                noteEn: "Color Chrome FX Blue is not supported on the cameras listed below and will be skipped when writing."
+            ) { $0.supportsColorChromeFxBlue }
+        }
+
+        if s.grainEffect != .off {
+            check(
+                id: "grain_size",
+                name: "Grain Effect (Size)",
+                value: s.grainEffect.label,
+                isPartialLimitation: true,
+                noteRu: "На указанных ниже камерах выбор размера зерна (Small/Large) недоступен — применяется только сила зерна (Weak/Strong).",
+                noteEn: "Grain size selection (Small/Large) is unavailable on the cameras listed below; only roughness (Weak/Strong) is applied."
+            ) { $0.supportsGrainSize }
+        }
+
+        let hasHalfStep = abs(s.highlight.truncatingRemainder(dividingBy: 1.0)) > 0.01
+            || abs(s.shadow.truncatingRemainder(dividingBy: 1.0)) > 0.01
+        if hasHalfStep {
+            check(
+                id: "half_step",
+                name: "Highlight / Shadow (±0.5)",
+                value: String(format: "H %+.1f / S %+.1f", s.highlight, s.shadow),
+                isPartialLimitation: true,
+                noteRu: "На указанных ниже камерах шаг 0.5 для светов и теней не поддерживается — значения автоматически округляются до целых.",
+                noteEn: "Half-step (0.5) Highlight/Shadow tuning is not supported on the cameras listed below; values are rounded to whole steps."
+            ) { $0.supportsHalfStepTone }
+        }
+
+        if s.dRangePriority != .off {
+            check(
+                id: "dr_prio",
+                name: "D-Range Priority",
+                value: s.dRangePriority.label,
+                isPartialLimitation: false,
+                noteRu: "D-Range Priority не поддерживается на указанных ниже камерах и будет пропущен при записи.",
+                noteEn: "D-Range Priority is not supported on the cameras listed below and will be skipped when writing."
+            ) { $0.supportsDRangePriority }
+        }
+
+        if s.whiteBalance == .autoWhitePriority || s.whiteBalance == .autoAmbiencePriority {
+            check(
+                id: "wb_prio",
+                name: L10n.tr("Приоритет авто ББ", "Auto WB Priority", lang: lang),
+                value: s.whiteBalance.label,
+                isPartialLimitation: true,
+                noteRu: "На указанных ниже камерах приоритет авто-ББ (White/Ambience) не поддерживается — при записи используется обычный Auto.",
+                noteEn: "Auto WB Priority (White/Ambience) is not supported on the cameras listed below; standard Auto WB is written instead."
+            ) { $0.supportsAutoWbPriority }
+        }
+
+        if recipe.simulation.isMonochrome && recipe.simulation.supportsMonoToning && (s.monoWC != 0 || s.monoMG != 0) {
+            check(
+                id: "mono_tone",
+                name: "Monochromatic Color (WC/MG)",
+                value: "WC \(s.monoWC) / MG \(s.monoMG)",
+                isPartialLimitation: false,
+                noteRu: "Тонирование Ч/Б (WC/MG) не поддерживается на указанных ниже камерах и будет пропущено при записи.",
+                noteEn: "Monochromatic Color (WC/MG) toning is not supported on the cameras listed below and will be skipped when writing."
+            ) { $0.supportsMonoToning }
+        }
+
+        let fullyCompatible = profiles.filter { profile in
+            restrictions.allSatisfy { $0.supportedModels.contains(profile.modelKey) }
+        }
+        let partiallyCompatible = profiles.filter { profile in
+            !restrictions.allSatisfy { $0.supportedModels.contains(profile.modelKey) }
+        }
+
+        return RecipeCompatibilityReport(
+            fullyCompatibleModels: fullyCompatible,
+            partiallyCompatibleModels: partiallyCompatible,
+            restrictions: restrictions
+        )
+    }
+
+    static func warnings(for recipe: FilmRecipe, on profile: CameraModelProfile, lang: AppLanguage) -> [String] {
+        let report = analyze(recipe, lang: lang)
+        return report.restrictions
+            .filter { !$0.supportedModels.contains(profile.modelKey) }
+            .map { "\($0.parameterName) (\($0.valueLabel))" }
     }
 }

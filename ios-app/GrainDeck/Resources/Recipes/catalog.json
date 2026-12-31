@@ -1,0 +1,3516 @@
+[
+  {
+    "id": "fuji-classic-001",
+    "name": "Classic Cinematic",
+    "description": "Classic Cinematic (Classic Chrome): ББ daylight (R:2, B:-3), света -1, тени 2, насыщенность -2, чёткость -2, зерно weak small, DR200. Создан для повседневных универсальных сюжетов.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "cinematic",
+      "street",
+      "warm"
+    ],
+    "author": "Studio Collection",
+    "version": 6,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 2,
+      "wb_shift_b": -3,
+      "highlight": -1,
+      "shadow": 2,
+      "color": -2,
+      "sharpness": -1,
+      "high_iso_nr": -4,
+      "clarity": -2,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-01.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-vintage-002",
+    "name": "Retro Slide 64 Vintage",
+    "description": "Retro Slide 64 Vintage (Classic Chrome): ББ daylight (R:2, B:-5), света 0.5, тени 2, насыщенность 2, зерно weak small, DR200. Создан для автомобилей и техники.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "transport-tech",
+    "tags": [
+      "vintage",
+      "warm"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 2,
+      "wb_shift_b": -5,
+      "highlight": 0.5,
+      "shadow": 2,
+      "color": 2,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "transport-tech-01.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-natural-003",
+    "name": "Everyday Natural Ace",
+    "description": "Everyday Natural Ace (Reala Ace): ББ auto_white_priority (R:1, B:-1), света -0.5, тени 0.5, насыщенность 1, DR200. Создан для природы, гор и пейзажей.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "nature-landscape",
+    "tags": [
+      "natural",
+      "reala-ace",
+      "daily"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "REALA_ACE",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO_WHITE_PRIORITY",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 1,
+      "wb_shift_b": -1,
+      "highlight": -0.5,
+      "shadow": 0.5,
+      "color": 1,
+      "sharpness": 0,
+      "high_iso_nr": -3,
+      "clarity": 0,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "nature-landscape-01.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-portrait-004",
+    "name": "Warm Daylight Soft Skin",
+    "description": "Warm Daylight Soft Skin (Classic Neg.): ББ color_temp (R:2, B:-4), света -1.5, тени -0.5, насыщенность 1, зерно weak small, DR400. Создан для портретов и естественного тона кожи.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "portrait",
+    "tags": [
+      "warm"
+    ],
+    "author": "Studio Collection",
+    "version": 6,
+    "simulation": "CLASSIC_NEG",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "COLOR_TEMP",
+      "wb_color_temp": 5200,
+      "wb_shift_r": 2,
+      "wb_shift_b": -4,
+      "highlight": -1.5,
+      "shadow": -0.5,
+      "color": 1,
+      "sharpness": -2,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "portrait-01.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-street-005",
+    "name": "Tokyo Neon Street",
+    "description": "Tokyo Neon Street (Classic Neg.): ББ auto (R:1, B:-3), света -1, тени 1.5, насыщенность 2, зерно strong small, DR200. Создан для уличной и репортажной съёмки.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "street",
+    "tags": [
+      "street",
+      "classic-neg",
+      "tokyo"
+    ],
+    "author": "Studio Collection",
+    "version": 6,
+    "simulation": "CLASSIC_NEG",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 1,
+      "wb_shift_b": -3,
+      "highlight": -1,
+      "shadow": 1.5,
+      "color": 2,
+      "sharpness": 0,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "STRONG_SMALL",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "STRONG",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "street-01.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-landscape-006",
+    "name": "Alpine Vivid Slide",
+    "description": "Alpine Vivid Slide (Velvia): ББ daylight (R:0, B:-1), света -1, тени 0.5, насыщенность 1, чёткость 1, DR400. Создан для природы, гор и пейзажей.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "nature-landscape",
+    "tags": [
+      "landscape",
+      "velvia",
+      "nature"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "VELVIA",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": -1,
+      "highlight": -1,
+      "shadow": 0.5,
+      "color": 1,
+      "sharpness": 1,
+      "high_iso_nr": -2,
+      "clarity": 1,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "STRONG",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "nature-landscape-02.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-urban-007",
+    "name": "Metropolis Bleach Architecture",
+    "description": "Metropolis Bleach Architecture (Bleach Bypass): ББ auto (R:-2, B:2), света 0.5, тени 1.5, насыщенность -2, зерно weak small, DR200. Создан для архитектурной и городской съёмки.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "city-architecture",
+    "tags": [
+      "urban",
+      "architecture",
+      "bleach-bypass"
+    ],
+    "author": "Studio Collection",
+    "version": 6,
+    "simulation": "ETERNA_BLEACH_BYPASS",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -2,
+      "wb_shift_b": 2,
+      "highlight": 0.5,
+      "shadow": 1.5,
+      "color": -2,
+      "sharpness": 2,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "city-architecture-01.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-travel-008",
+    "name": "Mediterranean Sun Travel",
+    "description": "Mediterranean Sun Travel (Astia): ББ daylight (R:2, B:-3), света -1, тени 0, насыщенность 2, зерно weak small, DR400. Создан для путешествий, пляжей и национальных парков.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "travel",
+    "tags": [
+      "travel",
+      "astia",
+      "summer"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "ASTIA",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 2,
+      "wb_shift_b": -3,
+      "highlight": -1,
+      "shadow": 0,
+      "color": 2,
+      "sharpness": 0,
+      "high_iso_nr": -3,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "STRONG",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "travel-01.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-warm-009",
+    "name": "Golden Hour Nostalgic 70s",
+    "description": "Golden Hour Nostalgic 70s (Nostalgic Neg.): ББ shade (R:3, B:-5), света -1.5, тени 0.5, насыщенность 2, зерно weak large, DR400. Создан для закатов, рассветов и золотого часа.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "sunsets-sunrises",
+    "tags": [
+      "warm",
+      "golden-hour",
+      "nostalgic-neg"
+    ],
+    "author": "Studio Collection",
+    "version": 6,
+    "simulation": "NOSTALGIC_NEG",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "SHADE",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 3,
+      "wb_shift_b": -5,
+      "highlight": -1.5,
+      "shadow": 0.5,
+      "color": 2,
+      "sharpness": -1,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_LARGE",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "sunsets-sunrises-01.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-cool-010",
+    "name": "Tungsten 800T Night Cinema",
+    "description": "Tungsten 800T Night Cinema (Eterna): ББ color_temp (R:-2, B:4), света -1, тени 1.5, насыщенность 3, зерно weak large, DR400. Создан для ночных улиц и искусственного света.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "night",
+    "tags": [
+      "cool",
+      "night"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "ETERNA",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "COLOR_TEMP",
+      "wb_color_temp": 3400,
+      "wb_shift_r": -2,
+      "wb_shift_b": 4,
+      "highlight": -1,
+      "shadow": 1.5,
+      "color": 3,
+      "sharpness": -1,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_LARGE",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "STRONG",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "night-01.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-muted-011",
+    "name": "Nordic Muted Pastel",
+    "description": "Nordic Muted Pastel (Eterna): ББ daylight (R:1, B:-2), света -2, тени -1, насыщенность -3, зерно weak small, DR400. Создан для интерьеров и мягкого оконного света.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "interiors",
+    "tags": [
+      "muted",
+      "pastel",
+      "minimalism"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "ETERNA",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 1,
+      "wb_shift_b": -2,
+      "highlight": -2,
+      "shadow": -1,
+      "color": -3,
+      "sharpness": -1,
+      "high_iso_nr": -3,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "interiors-01.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-bw-012",
+    "name": "Silver Push 400 Mono",
+    "description": "Silver Push 400 Mono (Acros + Ye): ББ auto (R:0, B:0), света 1, тени 2.5, монохромный тональный рисунок, зерно strong large, DR200. Создан для чёрно-белой фотографии.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "black-and-white",
+    "tags": [
+      "black-and-white",
+      "acros"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "ACROS_YE",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": 1,
+      "shadow": 2.5,
+      "color": 0,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "STRONG_LARGE",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 2,
+      "mono_mg": 0
+    },
+    "preview": "black-and-white-01.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-acros",
+    "name": "Fine Grain Silver Mono",
+    "description": "Fine Grain Silver Mono (Acros): ББ auto (R:0, B:0), света -2, тени 0, монохромный тональный рисунок, DR100. Создан для чёрно-белой фотографии.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "black-and-white",
+    "tags": [
+      "black-and-white",
+      "acros",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 7,
+    "simulation": "ACROS",
+    "settings": {
+      "dynamic_range": "DR100",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": -2,
+      "shadow": 0,
+      "color": 0,
+      "sharpness": 0,
+      "high_iso_nr": 0,
+      "clarity": 0,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "black-and-white-02.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-acros-classic-400",
+    "name": "Silver Fine Grain 400",
+    "description": "Silver Fine Grain 400 (Acros): ББ auto (R:1, B:0), света -2, тени 4, монохромный тональный рисунок, зерно weak small, DR400. Создан для чёрно-белой фотографии.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "black-and-white",
+    "tags": [
+      "black-and-white",
+      "acros",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 7,
+    "simulation": "ACROS",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 1,
+      "wb_shift_b": 0,
+      "highlight": -2,
+      "shadow": 4,
+      "color": 0,
+      "sharpness": 4,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "black-and-white-03.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-analog-color",
+    "name": "Analog Color",
+    "description": "Analog Color (PRO Neg. Std): ББ daylight (R:-3, B:1), света 3, тени 0, насыщенность -1, зерно strong large, DR200. Создан для природы, гор и пейзажей.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "nature-landscape",
+    "tags": [
+      "natural",
+      "pro-neg-std",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 7,
+    "simulation": "PRO_NEG_STD",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -3,
+      "wb_shift_b": 1,
+      "highlight": 3,
+      "shadow": 0,
+      "color": -1,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "STRONG_LARGE",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "nature-landscape-03.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-big-softy",
+    "name": "Big Softy",
+    "description": "Big Softy (PRO Neg. Std): ББ auto (R:0, B:0), света -1, тени 0, насыщенность -2, зерно weak small, DR100. Создан для интерьеров и мягкого оконного света.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "interiors",
+    "tags": [
+      "natural",
+      "pro-neg-std",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 7,
+    "simulation": "PRO_NEG_STD",
+    "settings": {
+      "dynamic_range": "DR100",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": -1,
+      "shadow": 0,
+      "color": -2,
+      "sharpness": 0,
+      "high_iso_nr": -2,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "interiors-02.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-black-white-infrared",
+    "name": "Black & White Infrared",
+    "description": "Black & White Infrared (Acros + R): ББ auto (R:-5, B:9), света 4, тени 3, монохромный тональный рисунок, чёткость 5, DR200. Создан для чёрно-белой фотографии.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "black-and-white",
+    "tags": [
+      "black-and-white",
+      "acros-r",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 7,
+    "simulation": "ACROS_R",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -5,
+      "wb_shift_b": 9,
+      "highlight": 4,
+      "shadow": 3,
+      "color": 0,
+      "sharpness": -4,
+      "high_iso_nr": -4,
+      "clarity": 5,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "black-and-white-04.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-bleach-bypass",
+    "name": "Bleach Bypass",
+    "description": "Bleach Bypass (Classic Neg.): ББ daylight (R:-1, B:1), света 2, тени 4, насыщенность -4, чёткость 3, DR100. Создан для архитектурной и городской съёмки.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "city-architecture",
+    "tags": [
+      "cinematic",
+      "classic-neg",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_NEG",
+    "settings": {
+      "dynamic_range": "DR100",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -1,
+      "wb_shift_b": 1,
+      "highlight": 2,
+      "shadow": 4,
+      "color": -4,
+      "sharpness": -1,
+      "high_iso_nr": -4,
+      "clarity": 3,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "STRONG",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "city-architecture-02.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-bleach-bypass-1-2",
+    "name": "Bleach Bypass 1/2",
+    "description": "Bleach Bypass 1/2 (Classic Chrome): ББ auto (R:-1, B:3), света 3, тени 4, насыщенность 2, зерно strong large, DR200. Создан для архитектурной и городской съёмки.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "city-architecture",
+    "tags": [
+      "cinematic",
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -1,
+      "wb_shift_b": 3,
+      "highlight": 3,
+      "shadow": 4,
+      "color": 2,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "STRONG_LARGE",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "city-architecture-03.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-bleach-bypass-2-2",
+    "name": "Bleach Bypass 2/2",
+    "description": "Bleach Bypass 2/2 (Acros): ББ auto (R:-1, B:3), света 3, тени 4, монохромный тональный рисунок, зерно strong large, DR200. Создан для чёрно-белой фотографии.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "black-and-white",
+      "acros",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "ETERNA_BLEACH_BYPASS",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -1,
+      "wb_shift_b": 3,
+      "highlight": 3,
+      "shadow": 4,
+      "color": -2,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "STRONG_LARGE",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-02.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-chrome-colour",
+    "name": "Chrome Colour",
+    "description": "Chrome Colour (Classic Chrome): ББ auto (R:0, B:0), света -2, тени 2, насыщенность 0, DR100. Создан для повседневных универсальных сюжетов.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "vintage",
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR100",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": -2,
+      "shadow": 2,
+      "color": 0,
+      "sharpness": 2,
+      "high_iso_nr": 0,
+      "clarity": 0,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-03.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-classic-chrome",
+    "name": "Documentary Chrome",
+    "description": "Documentary Chrome (Classic Chrome): ББ auto (R:0, B:0), света 0, тени 0, насыщенность -1, DR200. Создан для повседневных универсальных сюжетов.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "vintage",
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": 0,
+      "shadow": 0,
+      "color": -1,
+      "sharpness": 0,
+      "high_iso_nr": 0,
+      "clarity": 0,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-04.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-classic-neg",
+    "name": "Heritage Negative",
+    "description": "Heritage Negative (Classic Neg.): ББ auto (R:0, B:0), света -2, тени -2, насыщенность 0, AUTO. Создан для уличной и репортажной съёмки.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "street",
+    "tags": [
+      "street",
+      "classic-neg",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_NEG",
+    "settings": {
+      "dynamic_range": "AUTO",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": -2,
+      "shadow": -2,
+      "color": 0,
+      "sharpness": 0,
+      "high_iso_nr": 0,
+      "clarity": 0,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "street-02.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-classic-neg-film",
+    "name": "Vintage Print Negative",
+    "description": "Vintage Print Negative (Classic Neg.): ББ auto (R:4, B:-4), света 1, тени 0, насыщенность 3, чёткость 2, DR200. Создан для закатов, рассветов и золотого часа.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "sunsets-sunrises",
+    "tags": [
+      "warm",
+      "classic-neg",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_NEG",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 4,
+      "wb_shift_b": -4,
+      "highlight": 1,
+      "shadow": 0,
+      "color": 3,
+      "sharpness": 0,
+      "high_iso_nr": -4,
+      "clarity": 2,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "sunsets-sunrises-02.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-classic-negative-iv",
+    "name": "Heritage Negative IV",
+    "description": "Heritage Negative IV (PRO Neg. Hi): ББ auto (R:-2, B:4), света 2, тени 2, насыщенность -2, зерно weak small, DR400. Создан для уличной и репортажной съёмки.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "street",
+    "tags": [
+      "pro-neg-hi",
+      "popular",
+      "street"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "PRO_NEG_HI",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -2,
+      "wb_shift_b": 4,
+      "highlight": 2,
+      "shadow": 2,
+      "color": -2,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "street-03.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-classic-slide",
+    "name": "Classic Slide",
+    "description": "Classic Slide (Classic Chrome): ББ daylight (R:-2, B:3), света 1, тени 2, насыщенность 0, зерно weak small, DR400. Создан для природы, гор и пейзажей.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "nature-landscape",
+    "tags": [
+      "landscape",
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 7,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -2,
+      "wb_shift_b": 3,
+      "highlight": 1,
+      "shadow": 2,
+      "color": 0,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "nature-landscape-04.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-classy-chrome",
+    "name": "Classy Chrome",
+    "description": "Classy Chrome (Classic Chrome): ББ daylight (R:0, B:0), света -1, тени -1, насыщенность 0, зерно weak small, DR400. Создан для повседневных универсальных сюжетов.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "vintage",
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": -1,
+      "shadow": -1,
+      "color": 0,
+      "sharpness": 0,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "STRONG",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-05.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-classy-neg",
+    "name": "Classy Neg",
+    "description": "Classy Neg (Classic Neg.): ББ auto (R:0, B:0), света -2, тени -2, насыщенность 2, зерно weak small, DR400. Создан для уличной и репортажной съёмки.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "street",
+    "tags": [
+      "street",
+      "classic-neg",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_NEG",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": -2,
+      "shadow": -2,
+      "color": 2,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "STRONG",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "street-04.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-cross-process-iv",
+    "name": "Cross Process (IV)",
+    "description": "Cross Process (IV) (Classic Chrome): ББ auto (R:-8, B:-3), света 4, тени -1, насыщенность 3, зерно weak small, DR400. Создан для автомобилей и техники.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "transport-tech",
+    "tags": [
+      "vintage",
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 7,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -8,
+      "wb_shift_b": -3,
+      "highlight": 4,
+      "shadow": -1,
+      "color": 3,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "transport-tech-02.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-cyanotype",
+    "name": "Cyanotype",
+    "description": "Холодный цианотип (Acros, WC:-18, MG:-4): глубокий сине-голубой монохромный дуотон и на превью, и в камере.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "black-and-white",
+    "tags": [
+      "black-and-white",
+      "acros",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 10,
+    "simulation": "ACROS",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": 3,
+      "shadow": 3,
+      "color": 0,
+      "sharpness": -4,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "STRONG_LARGE",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": -18,
+      "mono_mg": -4
+    },
+    "preview": "black-and-white-05.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-docu-classic-chrome",
+    "name": "Reportage Muted Chrome",
+    "description": "Reportage Muted Chrome (Classic Chrome): ББ auto (R:0, B:0), света 1, тени 0, насыщенность 2, чёткость 2, AUTO. Создан для автомобилей и техники.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "transport-tech",
+    "tags": [
+      "vintage",
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 7,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "AUTO",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": 1,
+      "shadow": 0,
+      "color": 2,
+      "sharpness": 0,
+      "high_iso_nr": -2,
+      "clarity": 2,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "transport-tech-03.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-docu-classic-neg",
+    "name": "Reportage Street Negative",
+    "description": "Reportage Street Negative (Classic Neg.): ББ auto (R:0, B:0), света -1, тени 0, насыщенность -1, чёткость 2, AUTO. Создан для уличной и репортажной съёмки.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "street",
+    "tags": [
+      "street",
+      "classic-neg",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_NEG",
+    "settings": {
+      "dynamic_range": "AUTO",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": -1,
+      "shadow": 0,
+      "color": -1,
+      "sharpness": 0,
+      "high_iso_nr": -2,
+      "clarity": 2,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "street-05.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-dramatic-monochrome",
+    "name": "Dramatic Monochrome",
+    "description": "Dramatic Monochrome (Monochrome): ББ auto (R:0, B:0), света 4, тени 4, монохромный тональный рисунок, зерно strong large, DR200. Создан для чёрно-белой фотографии.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "black-and-white",
+    "tags": [
+      "black-and-white",
+      "monochrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 7,
+    "simulation": "MONOCHROME",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": 4,
+      "shadow": 4,
+      "color": 0,
+      "sharpness": 3,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "STRONG_LARGE",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "black-and-white-06.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-faded-slide-200",
+    "name": "Faded Slide 200",
+    "description": "Faded Slide 200 (Classic Chrome): ББ auto (R:4, B:8), света 0, тени 2, насыщенность -2, зерно strong large, DR200. Создан для повседневных универсальных сюжетов.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "muted",
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 4,
+      "wb_shift_b": 8,
+      "highlight": 0,
+      "shadow": 2,
+      "color": -2,
+      "sharpness": -4,
+      "high_iso_nr": 2,
+      "clarity": 0,
+      "grain_effect": "STRONG_LARGE",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-06.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-faded-color",
+    "name": "Faded Color",
+    "description": "Faded Color (Classic Chrome): ББ auto (R:0, B:0), света 3, тени 4, насыщенность 4, зерно strong large, DR100. Создан для повседневных универсальных сюжетов.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "vintage",
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR100",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": 3,
+      "shadow": 4,
+      "color": 4,
+      "sharpness": 2,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "STRONG_LARGE",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-07.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-faded-color-vintage-1-2",
+    "name": "Faded Color Vintage 1/2",
+    "description": "Faded Color Vintage 1/2 (PRO Neg. Hi): ББ auto (R:-5, B:5), света 4, тени 4, насыщенность 4, зерно weak small, DR200. Создан для повседневных универсальных сюжетов.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "vintage",
+      "pro-neg-hi",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "PRO_NEG_HI",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -5,
+      "wb_shift_b": 5,
+      "highlight": 4,
+      "shadow": 4,
+      "color": 4,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-08.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-faded-color-vintage-2-2",
+    "name": "Faded Color Vintage 2/2",
+    "description": "Faded Color Vintage 2/2 (Acros): ББ auto (R:-5, B:5), света 4, тени 4, монохромный тональный рисунок, зерно weak small, DR200. Создан для чёрно-белой фотографии.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "black-and-white",
+      "acros",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -5,
+      "wb_shift_b": 5,
+      "highlight": 4,
+      "shadow": 4,
+      "color": -3,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-09.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-faded-monochrome",
+    "name": "Faded Monochrome",
+    "description": "Faded Monochrome (Acros): ББ auto (R:0, B:0), света 4, тени 4, монохромный тональный рисунок, зерно strong large, DR100. Создан для чёрно-белой фотографии.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "black-and-white",
+    "tags": [
+      "black-and-white",
+      "acros",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "ACROS",
+    "settings": {
+      "dynamic_range": "DR100",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": 4,
+      "shadow": 4,
+      "color": 0,
+      "sharpness": 2,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "STRONG_LARGE",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 4,
+      "mono_mg": 1
+    },
+    "preview": "black-and-white-07.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-industrial-100",
+    "name": "Industrial Daylight 100",
+    "description": "Industrial Daylight 100 (PRO Neg. Std): ББ auto (R:8, B:-8), света 1, тени 2, насыщенность 1, зерно weak small, DR400. Создан для повседневных универсальных сюжетов.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "vintage",
+      "pro-neg-std",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "PRO_NEG_STD",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 8,
+      "wb_shift_b": -8,
+      "highlight": 1,
+      "shadow": 2,
+      "color": 1,
+      "sharpness": 2,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-10.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-true-color-100",
+    "name": "True Daylight 100",
+    "description": "True Daylight 100 (Classic Neg.): ББ auto (R:2, B:-2), света -2, тени -1, насыщенность 2, AUTO. Создан для повседневных универсальных сюжетов.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "vintage",
+      "classic-neg",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_NEG",
+    "settings": {
+      "dynamic_range": "AUTO",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 2,
+      "wb_shift_b": -2,
+      "highlight": -2,
+      "shadow": -1,
+      "color": 2,
+      "sharpness": -2,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "STRONG",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-01.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-everyday-print-100",
+    "name": "Everyday Print 100",
+    "description": "Everyday Print 100 (Classic Neg.): ББ daylight (R:0, B:-1), света -1, тени -2, насыщенность 1, чёткость -2, зерно weak small, AUTO. Создан для повседневных универсальных сюжетов.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "vintage",
+      "classic-neg",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_NEG",
+    "settings": {
+      "dynamic_range": "AUTO",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": -1,
+      "highlight": -1,
+      "shadow": -2,
+      "color": 1,
+      "sharpness": -2,
+      "high_iso_nr": -4,
+      "clarity": -2,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-02.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-lowlight-print-1600",
+    "name": "Low-Light Print 1600",
+    "description": "Low-Light Print 1600 (Classic Neg.): ББ daylight (R:3, B:1), света 0, тени 2, насыщенность -3, чёткость -4, DR400. Создан для повседневных универсальных сюжетов.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "vintage",
+      "classic-neg",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_NEG",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 3,
+      "wb_shift_b": 1,
+      "highlight": 0,
+      "shadow": 2,
+      "color": -3,
+      "sharpness": -1,
+      "high_iso_nr": -4,
+      "clarity": -4,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "STRONG",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-03.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-dusk-print-800",
+    "name": "Dusk Print 800",
+    "description": "Dusk Print 800 (Classic Neg.): ББ daylight (R:-1, B:-3), света -1, тени 1, насыщенность -1, чёткость -4, DR400. Создан для повседневных универсальных сюжетов.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "vintage",
+      "classic-neg",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_NEG",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -1,
+      "wb_shift_b": -3,
+      "highlight": -1,
+      "shadow": 1,
+      "color": -1,
+      "sharpness": -1,
+      "high_iso_nr": -4,
+      "clarity": -4,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-04.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-high-speed-push-mono",
+    "name": "High-Speed Push 1600 Mono",
+    "description": "High-Speed Push 1600 Mono (Acros): ББ auto (R:0, B:0), света 3, тени 4, монохромный тональный рисунок, зерно strong large, AUTO. Создан для чёрно-белой фотографии.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "black-and-white",
+    "tags": [
+      "black-and-white",
+      "acros",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 7,
+    "simulation": "ACROS",
+    "settings": {
+      "dynamic_range": "AUTO",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": 3,
+      "shadow": 4,
+      "color": 0,
+      "sharpness": -2,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "STRONG_LARGE",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "black-and-white-08.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-amber-street-night",
+    "name": "Amber Street Night",
+    "description": "Amber Street Night (PRO Neg. Hi): ББ auto (R:-1, B:4), света 1, тени 0, насыщенность 2, зерно weak small, DR400. Создан для ночных улиц и искусственного света.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "night",
+    "tags": [
+      "pro-neg-hi",
+      "popular",
+      "urban"
+    ],
+    "author": "Studio Collection",
+    "version": 7,
+    "simulation": "PRO_NEG_HI",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -1,
+      "wb_shift_b": 4,
+      "highlight": 1,
+      "shadow": 0,
+      "color": 2,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "night-02.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-vintage-slide-64",
+    "name": "Vintage Slide 64",
+    "description": "Vintage Slide 64 (Classic Chrome): ББ daylight (R:2, B:-5), света 1, тени 2, насыщенность 0, зерно weak small, DR400. Создан для повседневных универсальных сюжетов.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "vintage",
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 2,
+      "wb_shift_b": -5,
+      "highlight": 1,
+      "shadow": 2,
+      "color": 0,
+      "sharpness": 2,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-05.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-vintage-slide-64-ii",
+    "name": "Vintage Slide 64 II",
+    "description": "Vintage Slide 64 II (Classic Chrome): ББ daylight (R:2, B:-5), света 0, тени 0, насыщенность 2, чёткость 3, зерно weak small, DR200. Создан для автомобилей и техники.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "transport-tech",
+    "tags": [
+      "vintage",
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 7,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 2,
+      "wb_shift_b": -5,
+      "highlight": 0,
+      "shadow": 0,
+      "color": 2,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 3,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "transport-tech-04.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-archival-slide-mono",
+    "name": "Archival Slide Monochrome",
+    "description": "Archival Slide Monochrome (Acros + R): ББ auto (R:0, B:9), света 4, тени -2, монохромный тональный рисунок, зерно strong large, DR200. Создан для чёрно-белой фотографии.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "black-and-white",
+    "tags": [
+      "black-and-white",
+      "acros-r",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "ACROS_R",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 9,
+      "highlight": 4,
+      "shadow": -2,
+      "color": 0,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "STRONG_LARGE",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": -3,
+      "mono_mg": 1
+    },
+    "preview": "black-and-white-09.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-classic-color-negative",
+    "name": "Classic Color Negative",
+    "description": "Classic Color Negative (Classic Chrome): ББ auto (R:-1, B:-4), света -1, тени 2, насыщенность -2, зерно strong large, DR400. Создан для повседневных универсальных сюжетов.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "muted",
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -1,
+      "wb_shift_b": -4,
+      "highlight": -1,
+      "shadow": 2,
+      "color": -2,
+      "sharpness": 2,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "STRONG_LARGE",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-06.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-retro-negative-160",
+    "name": "Retro Negative 160",
+    "description": "Retro Negative 160 (Classic Chrome): ББ auto (R:6, B:3), света -1, тени 3, насыщенность -4, зерно strong large, DR200. Создан для повседневных универсальных сюжетов.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "muted",
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 6,
+      "wb_shift_b": 3,
+      "highlight": -1,
+      "shadow": 3,
+      "color": -4,
+      "sharpness": -4,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "STRONG_LARGE",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-07.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-coastal-color-70s",
+    "name": "Coastal Color 70s",
+    "description": "Coastal Color 70s (Classic Chrome): ББ auto (R:-1, B:-4), света -1, тени 2, насыщенность 0, зерно strong large, DR400. Создан для повседневных универсальных сюжетов.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "universal",
+    "tags": [
+      "vintage",
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -1,
+      "wb_shift_b": -4,
+      "highlight": -1,
+      "shadow": 2,
+      "color": 0,
+      "sharpness": 2,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "STRONG_LARGE",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "universal-08.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-vivid-landscape-100",
+    "name": "Vivid Landscape 100",
+    "description": "Vivid Landscape 100 (Classic Chrome): ББ auto (R:3, B:0), света 1, тени -2, насыщенность 4, чёткость 3, AUTO. Создан для путешествий, пляжей и национальных парков.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "travel",
+    "tags": [
+      "vintage",
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 7,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "AUTO",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 3,
+      "wb_shift_b": 0,
+      "highlight": 1,
+      "shadow": -2,
+      "color": 4,
+      "sharpness": 0,
+      "high_iso_nr": -4,
+      "clarity": 3,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "travel-02.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-golden-summer-200",
+    "name": "Golden Summer 200",
+    "description": "Golden Summer 200 (Classic Chrome): ББ daylight (R:4, B:-5), света -2, тени 1, насыщенность 3, зерно strong large, AUTO. Создан для путешествий, пляжей и национальных парков.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "travel",
+    "tags": [
+      "vintage",
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 7,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "AUTO",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 4,
+      "wb_shift_b": -5,
+      "highlight": -2,
+      "shadow": 1,
+      "color": 3,
+      "sharpness": -2,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "STRONG_LARGE",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "travel-03.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-soft-portrait-160",
+    "name": "Soft Portrait 160",
+    "description": "Soft Portrait 160 (Classic Chrome): ББ daylight (R:4, B:-5), света -2, тени -2, насыщенность 1, зерно weak small, AUTO. Создан для портретов и естественного тона кожи.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "portrait",
+    "tags": [
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "AUTO",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 4,
+      "wb_shift_b": -5,
+      "highlight": -2,
+      "shadow": -2,
+      "color": 1,
+      "sharpness": -2,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "portrait-02.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-warm-portrait-400-classic",
+    "name": "Warm Portrait 400 Classic",
+    "description": "Warm Portrait 400 Classic (Classic Chrome): ББ daylight (R:4, B:-5), света -1, тени -1, насыщенность 2, зерно strong large, AUTO. Создан для портретов и естественного тона кожи.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "portrait",
+    "tags": [
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "AUTO",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 4,
+      "wb_shift_b": -5,
+      "highlight": -1,
+      "shadow": -1,
+      "color": 2,
+      "sharpness": -2,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "STRONG_LARGE",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "portrait-03.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-warm-portrait-400-pro",
+    "name": "Warm Portrait 400 Pro",
+    "description": "Warm Portrait 400 Pro (Classic Chrome): ББ daylight (R:3, B:-5), света -1, тени -2, насыщенность 2, чёткость 2, зерно strong large, AUTO. Создан для портретов и естественного тона кожи.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "portrait",
+    "tags": [
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "AUTO",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 3,
+      "wb_shift_b": -5,
+      "highlight": -1,
+      "shadow": -2,
+      "color": 2,
+      "sharpness": -2,
+      "high_iso_nr": -4,
+      "clarity": 2,
+      "grain_effect": "STRONG_LARGE",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "portrait-04.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-press-noir-400",
+    "name": "Press Noir 400",
+    "description": "Press Noir 400 (Acros): ББ daylight (R:9, B:-9), света 0, тени 3, монохромный тональный рисунок, чёткость 4, DR200. Создан для чёрно-белой фотографии.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "black-and-white",
+    "tags": [
+      "black-and-white",
+      "acros",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 8,
+    "simulation": "ACROS",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 9,
+      "wb_shift_b": -9,
+      "highlight": 0,
+      "shadow": 3,
+      "color": 0,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 4,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 2,
+      "mono_mg": 0
+    },
+    "preview": "black-and-white-10.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "preset-sunny-consumer-400",
+    "name": "Sunny Consumer 400",
+    "description": "Sunny Consumer 400 (Classic Chrome): ББ auto (R:1, B:-5), света 1, тени 1, насыщенность 4, чёткость 3, AUTO. Создан для путешествий, пляжей и национальных парков.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "travel",
+    "tags": [
+      "vintage",
+      "classic-chrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 7,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "AUTO",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 1,
+      "wb_shift_b": -5,
+      "highlight": 1,
+      "shadow": 1,
+      "color": 4,
+      "sharpness": 0,
+      "high_iso_nr": -4,
+      "clarity": 3,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "travel-04.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-pop-monochrome",
+    "name": "Monochrome",
+    "description": "Monochrome (Monochrome): ББ auto (R:0, B:0), света -2, тени 0, монохромный тональный рисунок, DR100. Создан для чёрно-белой фотографии.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "black-and-white",
+    "tags": [
+      "black-and-white",
+      "monochrome",
+      "popular"
+    ],
+    "author": "Studio Collection",
+    "version": 7,
+    "simulation": "MONOCHROME",
+    "settings": {
+      "dynamic_range": "DR100",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": -2,
+      "shadow": 0,
+      "color": 0,
+      "sharpness": 0,
+      "high_iso_nr": 0,
+      "clarity": 0,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "black-and-white-01.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-port-001",
+    "name": "Amber Portrait Skin",
+    "description": "Amber Portrait Skin (Classic Chrome): ББ daylight (R:2, B:-4), света -1.5, тени -0.5, насыщенность 1, чёткость -1, зерно weak small, DR200. Создан для портретов и естественного тона кожи.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "portrait",
+    "tags": [
+      "classic-chrome",
+      "people"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 2,
+      "wb_shift_b": -4,
+      "highlight": -1.5,
+      "shadow": -0.5,
+      "color": 1,
+      "sharpness": -1,
+      "high_iso_nr": -4,
+      "clarity": -1,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "portrait-05.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-port-002",
+    "name": "Soft Studio Portrait",
+    "description": "Soft Studio Portrait (Astia): ББ auto_white_priority (R:1, B:-1), света -1, тени -1, насыщенность 0, DR200. Создан для портретов и естественного тона кожи.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "portrait",
+    "tags": [
+      "astia",
+      "people"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "ASTIA",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO_WHITE_PRIORITY",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 1,
+      "wb_shift_b": -1,
+      "highlight": -1,
+      "shadow": -1,
+      "color": 0,
+      "sharpness": 0,
+      "high_iso_nr": -3,
+      "clarity": 0,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "portrait-06.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-port-003",
+    "name": "Studio Editorial Neutral",
+    "description": "Studio Editorial Neutral (PRO Neg. Hi): ББ color_temp (R:1, B:-2), света -0.5, тени 1, насыщенность 0, зерно weak small, DR400. Создан для портретов и естественного тона кожи.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "portrait",
+    "tags": [
+      "pro-neg-hi",
+      "people"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "PRO_NEG_HI",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "COLOR_TEMP",
+      "wb_color_temp": 5400,
+      "wb_shift_r": 1,
+      "wb_shift_b": -2,
+      "highlight": -0.5,
+      "shadow": 1,
+      "color": 0,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "portrait-07.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-port-004",
+    "name": "Natural Skin Tone",
+    "description": "Natural Skin Tone (Reala Ace): ББ auto_ambience_priority (R:1, B:-2), света -0.5, тени 0, насыщенность 1, DR200. Создан для портретов и естественного тона кожи.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "portrait",
+    "tags": [
+      "reala-ace",
+      "people"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "REALA_ACE",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO_AMBIENCE_PRIORITY",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 1,
+      "wb_shift_b": -2,
+      "highlight": -0.5,
+      "shadow": 0,
+      "color": 1,
+      "sharpness": 0,
+      "high_iso_nr": -3,
+      "clarity": 0,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "portrait-08.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-port-005",
+    "name": "Nostalgic Portrait 70s",
+    "description": "Nostalgic Portrait 70s (Nostalgic Neg.): ББ daylight (R:3, B:-3), света -1.5, тени 0.5, насыщенность 1, чёткость -1, зерно weak large, DR400. Создан для портретов и естественного тона кожи.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "portrait",
+    "tags": [
+      "nostalgic-neg",
+      "people"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "NOSTALGIC_NEG",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 3,
+      "wb_shift_b": -3,
+      "highlight": -1.5,
+      "shadow": 0.5,
+      "color": 1,
+      "sharpness": -1,
+      "high_iso_nr": -4,
+      "clarity": -1,
+      "grain_effect": "WEAK_LARGE",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "portrait-09.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-str-001",
+    "name": "Street Gritty Neg",
+    "description": "Street Gritty Neg (Classic Neg.): ББ auto (R:1, B:-2), света 1, тени 1.5, насыщенность 1, чёткость 2, зерно weak small, DR200. Создан для уличной и репортажной съёмки.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "street",
+    "tags": [
+      "street",
+      "classic-neg"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "CLASSIC_NEG",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 1,
+      "wb_shift_b": -2,
+      "highlight": 1,
+      "shadow": 1.5,
+      "color": 1,
+      "sharpness": 1,
+      "high_iso_nr": -3,
+      "clarity": 2,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "street-06.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-str-002",
+    "name": "Rangefinder Street Chrome",
+    "description": "Rangefinder Street Chrome (Classic Chrome): ББ daylight (R:2, B:-3), света -0.5, тени 1, насыщенность -1, чёткость 1, зерно weak small, DR400. Создан для уличной и репортажной съёмки.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "street",
+    "tags": [
+      "street",
+      "classic-chrome"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 2,
+      "wb_shift_b": -3,
+      "highlight": -0.5,
+      "shadow": 1,
+      "color": -1,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 1,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "street-07.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-str-003",
+    "name": "Tokyo Crosswalk",
+    "description": "Tokyo Crosswalk (Reala Ace): ББ auto (R:-1, B:1), света 0.5, тени 0.5, насыщенность 2, чёткость 1, DR200. Создан для уличной и репортажной съёмки.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "street",
+    "tags": [
+      "street",
+      "reala-ace"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "REALA_ACE",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -1,
+      "wb_shift_b": 1,
+      "highlight": 0.5,
+      "shadow": 0.5,
+      "color": 2,
+      "sharpness": 1,
+      "high_iso_nr": -3,
+      "clarity": 1,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "street-08.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-land-001",
+    "name": "Vivid Mountain Slide",
+    "description": "Vivid Mountain Slide (Velvia): ББ daylight (R:0, B:0), света -1, тени 0.5, насыщенность 2, чёткость 1, DR200. Создан для природы, гор и пейзажей.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "nature-landscape",
+    "tags": [
+      "landscape",
+      "velvia"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "VELVIA",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": -1,
+      "shadow": 0.5,
+      "color": 2,
+      "sharpness": 1,
+      "high_iso_nr": -3,
+      "clarity": 1,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "STRONG",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "nature-landscape-05.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-land-002",
+    "name": "Nordic Mist Landscape",
+    "description": "Nordic Mist Landscape (Reala Ace): ББ color_temp (R:-1, B:2), света -1.5, тени -0.5, насыщенность 0, чёткость 1, DR400. Создан для природы, гор и пейзажей.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "nature-landscape",
+    "tags": [
+      "landscape",
+      "reala-ace"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "REALA_ACE",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "COLOR_TEMP",
+      "wb_color_temp": 5800,
+      "wb_shift_r": -1,
+      "wb_shift_b": 2,
+      "highlight": -1.5,
+      "shadow": -0.5,
+      "color": 0,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 1,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "nature-landscape-06.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-land-003",
+    "name": "Golden Valley Daylight",
+    "description": "Golden Valley Daylight (Provia): ББ daylight (R:2, B:-2), света -1, тени 0, насыщенность 1, DR200. Создан для природы, гор и пейзажей.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "nature-landscape",
+    "tags": [
+      "landscape",
+      "provia"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "PROVIA",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 2,
+      "wb_shift_b": -2,
+      "highlight": -1,
+      "shadow": 0,
+      "color": 1,
+      "sharpness": 0,
+      "high_iso_nr": -3,
+      "clarity": 0,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "nature-landscape-07.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-land-004",
+    "name": "Warm Slide Horizon",
+    "description": "Warm Slide Horizon (Classic Chrome): ББ daylight (R:3, B:-3), света -0.5, тени 1, насыщенность 2, зерно weak small, DR400. Создан для природы, гор и пейзажей.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "nature-landscape",
+    "tags": [
+      "landscape",
+      "classic-chrome"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 3,
+      "wb_shift_b": -3,
+      "highlight": -0.5,
+      "shadow": 1,
+      "color": 2,
+      "sharpness": 0,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "nature-landscape-08.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-urb-001",
+    "name": "Neon Rain Night",
+    "description": "Neon Rain Night (Eterna): ББ color_temp (R:-2, B:4), света -1, тени 1, насыщенность 2, чёткость -1, DR400. Создан для ночных улиц и искусственного света.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "night",
+    "tags": [
+      "urban",
+      "eterna"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "ETERNA",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "COLOR_TEMP",
+      "wb_color_temp": 4200,
+      "wb_shift_r": -2,
+      "wb_shift_b": 4,
+      "highlight": -1,
+      "shadow": 1,
+      "color": 2,
+      "sharpness": 0,
+      "high_iso_nr": -3,
+      "clarity": -1,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "STRONG",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "night-03.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-urb-002",
+    "name": "Concrete & Steel",
+    "description": "Concrete & Steel (Bleach Bypass): ББ auto (R:-1, B:2), света 1, тени 1.5, насыщенность -2, чёткость 2, зерно weak small, DR200. Создан для архитектурной и городской съёмки.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "city-architecture",
+    "tags": [
+      "urban",
+      "eterna-bleach-bypass"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "ETERNA_BLEACH_BYPASS",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -1,
+      "wb_shift_b": 2,
+      "highlight": 1,
+      "shadow": 1.5,
+      "color": -2,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 2,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "city-architecture-04.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-urb-003",
+    "name": "Rainy Asphalt",
+    "description": "Rainy Asphalt (Classic Neg.): ББ color_temp (R:-2, B:3), света -0.5, тени 1, насыщенность -1, чёткость 1, зерно weak small, DR400. Создан для ночных улиц и искусственного света.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "night",
+    "tags": [
+      "urban",
+      "classic-neg"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "CLASSIC_NEG",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "COLOR_TEMP",
+      "wb_color_temp": 4700,
+      "wb_shift_r": -2,
+      "wb_shift_b": 3,
+      "highlight": -0.5,
+      "shadow": 1,
+      "color": -1,
+      "sharpness": 0,
+      "high_iso_nr": -3,
+      "clarity": 1,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "night-04.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-urb-004",
+    "name": "Metro Late Shift",
+    "description": "Metro Late Shift (PRO Neg. Hi): ББ fluorescent_2 (R:-1, B:2), света 0, тени 1.5, насыщенность 0, зерно weak large, DR400. Создан для ночных улиц и искусственного света.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "night",
+    "tags": [
+      "urban",
+      "pro-neg-hi"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "PRO_NEG_HI",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "FLUORESCENT_2",
+      "wb_color_temp": 5500,
+      "wb_shift_r": -1,
+      "wb_shift_b": 2,
+      "highlight": 0,
+      "shadow": 1.5,
+      "color": 0,
+      "sharpness": 0,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_LARGE",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "night-05.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-warm-001",
+    "name": "Amber Sunset 400",
+    "description": "Amber Sunset 400 (Nostalgic Neg.): ББ daylight (R:4, B:-5), света -1.5, тени -0.5, насыщенность 2, зерно weak small, DR200. Создан для закатов, рассветов и золотого часа.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "sunsets-sunrises",
+    "tags": [
+      "warm",
+      "nostalgic-neg"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "NOSTALGIC_NEG",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 4,
+      "wb_shift_b": -5,
+      "highlight": -1.5,
+      "shadow": -0.5,
+      "color": 2,
+      "sharpness": -1,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "sunsets-sunrises-03.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-warm-002",
+    "name": "Mediterranean Gold",
+    "description": "Mediterranean Gold (Classic Chrome): ББ shade (R:3, B:-4), света -1, тени -0.5, насыщенность 2, зерно weak small, DR200. Создан для закатов, рассветов и золотого часа.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "sunsets-sunrises",
+    "tags": [
+      "warm",
+      "classic-chrome"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "SHADE",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 3,
+      "wb_shift_b": -4,
+      "highlight": -1,
+      "shadow": -0.5,
+      "color": 2,
+      "sharpness": 0,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "sunsets-sunrises-04.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-warm-003",
+    "name": "Honey Afternoon",
+    "description": "Honey Afternoon (Astia): ББ color_temp (R:3, B:-4), света -1, тени -1, насыщенность 1, чёткость -1, DR200. Создан для съёмки еды, кофе и сервировки.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "food-drinks",
+    "tags": [
+      "warm",
+      "astia"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "ASTIA",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "COLOR_TEMP",
+      "wb_color_temp": 6200,
+      "wb_shift_r": 3,
+      "wb_shift_b": -4,
+      "highlight": -1,
+      "shadow": -1,
+      "color": 1,
+      "sharpness": -1,
+      "high_iso_nr": -4,
+      "clarity": -1,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "food-drinks-01.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-trv-001",
+    "name": "Pacific Coast 200",
+    "description": "Pacific Coast 200 (Classic Chrome): ББ daylight (R:2, B:-3), света -1.5, тени 0, насыщенность 2, зерно weak small, DR400. Создан для путешествий, пляжей и национальных парков.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "travel",
+    "tags": [
+      "travel",
+      "classic-chrome"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 2,
+      "wb_shift_b": -3,
+      "highlight": -1.5,
+      "shadow": 0,
+      "color": 2,
+      "sharpness": 0,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "WEAK",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "travel-05.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-trv-002",
+    "name": "Kyoto Morning",
+    "description": "Kyoto Morning (Reala Ace): ББ auto (R:1, B:-1), света -1, тени -0.5, насыщенность 1, DR200. Создан для путешествий, пляжей и национальных парков.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "travel",
+    "tags": [
+      "travel",
+      "reala-ace"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "REALA_ACE",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 1,
+      "wb_shift_b": -1,
+      "highlight": -1,
+      "shadow": -0.5,
+      "color": 1,
+      "sharpness": 0,
+      "high_iso_nr": -3,
+      "clarity": 0,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "travel-06.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-trv-003",
+    "name": "Lisbon Tramway",
+    "description": "Lisbon Tramway (Nostalgic Neg.): ББ daylight (R:3, B:-3), света -1, тени 0.5, насыщенность 2, зерно weak small, DR200. Создан для путешествий, пляжей и национальных парков.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "travel",
+    "tags": [
+      "travel",
+      "nostalgic-neg"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "NOSTALGIC_NEG",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 3,
+      "wb_shift_b": -3,
+      "highlight": -1,
+      "shadow": 0.5,
+      "color": 2,
+      "sharpness": 0,
+      "high_iso_nr": -4,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "travel-07.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-trv-004",
+    "name": "Desert Roadtrip",
+    "description": "Desert Roadtrip (Classic Neg.): ББ color_temp (R:3, B:-4), света -1.5, тени 0.5, насыщенность 1, чёткость 1, зерно weak small, DR400. Создан для путешествий, пляжей и национальных парков.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "travel",
+    "tags": [
+      "travel",
+      "classic-neg"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "CLASSIC_NEG",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "COLOR_TEMP",
+      "wb_color_temp": 6000,
+      "wb_shift_r": 3,
+      "wb_shift_b": -4,
+      "highlight": -1.5,
+      "shadow": 0.5,
+      "color": 1,
+      "sharpness": 0,
+      "high_iso_nr": -4,
+      "clarity": 1,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "STRONG",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "travel-08.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-trv-005",
+    "name": "Continental Rail Diary",
+    "description": "Continental Rail Diary (Provia): ББ auto (R:1, B:-2), света -0.5, тени 0, насыщенность 1, зерно weak small, DR200. Создан для путешествий, пляжей и национальных парков.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "travel",
+    "tags": [
+      "travel",
+      "provia"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "PROVIA",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 1,
+      "wb_shift_b": -2,
+      "highlight": -0.5,
+      "shadow": 0,
+      "color": 1,
+      "sharpness": 0,
+      "high_iso_nr": -3,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "travel-09.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-nat-001",
+    "name": "True Daylight Ace",
+    "description": "True Daylight Ace (Reala Ace): ББ auto (R:0, B:0), света -0.5, тени 0, насыщенность 0, DR200. Создан для природы, гор и пейзажей.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "nature-landscape",
+    "tags": [
+      "natural",
+      "reala-ace"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "REALA_ACE",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": -0.5,
+      "shadow": 0,
+      "color": 0,
+      "sharpness": 0,
+      "high_iso_nr": -2,
+      "clarity": 0,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "nature-landscape-09.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-nat-002",
+    "name": "Botanical Soft",
+    "description": "Botanical Soft (Astia): ББ daylight (R:0, B:-1), света -1, тени -0.5, насыщенность 1, чёткость -1, DR200. Создан для съёмки еды, кофе и сервировки.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "food-drinks",
+    "tags": [
+      "natural",
+      "astia"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "ASTIA",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": -1,
+      "highlight": -1,
+      "shadow": -0.5,
+      "color": 1,
+      "sharpness": -1,
+      "high_iso_nr": -3,
+      "clarity": -1,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "WEAK",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "food-drinks-02.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-nat-003",
+    "name": "Clean Documentary",
+    "description": "Clean Documentary (PRO Neg. Std): ББ auto (R:1, B:-1), света -0.5, тени -0.5, насыщенность 0, DR200. Создан для интерьеров и мягкого оконного света.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "interiors",
+    "tags": [
+      "natural",
+      "pro-neg-std"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "PRO_NEG_STD",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 1,
+      "wb_shift_b": -1,
+      "highlight": -0.5,
+      "shadow": -0.5,
+      "color": 0,
+      "sharpness": 0,
+      "high_iso_nr": -2,
+      "clarity": 0,
+      "grain_effect": "OFF",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "interiors-03.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-mono-sepia-001",
+    "name": "Warm Vintage Sepia",
+    "description": "Классическая тёплая сепия в стиле архивных отпечатков: мягкие света -1, глубокие тени +1.5, крупное деликатное зерно и лёгкое смягчение чёткости.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "black-and-white",
+    "tags": [
+      "monochrome",
+      "sepia",
+      "vintage"
+    ],
+    "author": "Studio Collection",
+    "version": 1,
+    "simulation": "SEPIA",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "DAYLIGHT",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": -1,
+      "shadow": 1.5,
+      "color": 0,
+      "sharpness": -1,
+      "high_iso_nr": -3,
+      "clarity": -2,
+      "grain_effect": "WEAK_LARGE",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 0,
+      "mono_mg": 0
+    },
+    "preview": "black-and-white-02.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-mono-selenium-002",
+    "name": "Selenium Darkroom",
+    "description": "Холодный селеновый дуотон (Acros, WC:-8, MG:+10): благородный сине-фиолетовый оттенок тёмной комнаты и плотные тени.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "black-and-white",
+    "tags": [
+      "monochrome",
+      "acros",
+      "selenium"
+    ],
+    "author": "Studio Collection",
+    "version": 3,
+    "simulation": "ACROS",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": 1.5,
+      "shadow": 2.5,
+      "color": 0,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 1,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": -8,
+      "mono_mg": 10
+    },
+    "preview": "black-and-white-03.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-mono-amber-003",
+    "name": "Amber Silver Gelatin",
+    "description": "Тёплый янтарный дуотон (Acros + Ye, WC:+16, MG:+2): выраженный золотисто-янтарный монохром для портретов и улицы.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "black-and-white",
+    "tags": [
+      "monochrome",
+      "acros",
+      "warm"
+    ],
+    "author": "Studio Collection",
+    "version": 3,
+    "simulation": "ACROS_YE",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": 0,
+      "shadow": 1,
+      "color": 0,
+      "sharpness": 0,
+      "high_iso_nr": -3,
+      "clarity": 0,
+      "grain_effect": "WEAK_SMALL",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 16,
+      "mono_mg": 2
+    },
+    "preview": "black-and-white-04.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-mono-cyan-004",
+    "name": "Cold Platinum Print",
+    "description": "Холодный платиново-бирюзовый дуотон (Monochrome, WC:-14, MG:-6): прохладный стальной монохром и высокая чёткость.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "black-and-white",
+    "tags": [
+      "monochrome",
+      "cool",
+      "platinum"
+    ],
+    "author": "Studio Collection",
+    "version": 3,
+    "simulation": "MONOCHROME",
+    "settings": {
+      "dynamic_range": "DR200",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": -0.5,
+      "shadow": 1.5,
+      "color": 0,
+      "sharpness": 1,
+      "high_iso_nr": -4,
+      "clarity": 2,
+      "grain_effect": "STRONG_SMALL",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": -14,
+      "mono_mg": -6
+    },
+    "preview": "black-and-white-05.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  },
+  {
+    "id": "fuji-mono-rose-005",
+    "name": "Copper Rose Monochrome",
+    "description": "Медно-розовый дуотон (Acros + R, WC:+12, MG:+14): выразительный тёплый медно-пурпурный монохром и высокий контраст.",
+    "camera_models": [
+      "Fujifilm X-M5"
+    ],
+    "category": "black-and-white",
+    "tags": [
+      "monochrome",
+      "acros",
+      "copper"
+    ],
+    "author": "Studio Collection",
+    "version": 3,
+    "simulation": "ACROS_R",
+    "settings": {
+      "dynamic_range": "DR400",
+      "d_range_priority": "OFF",
+      "white_balance": "AUTO",
+      "wb_color_temp": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": 2,
+      "shadow": 3,
+      "color": 0,
+      "sharpness": 2,
+      "high_iso_nr": -4,
+      "clarity": 1,
+      "grain_effect": "STRONG_SMALL",
+      "color_chrome_effect": "OFF",
+      "color_chrome_fx_blue": "OFF",
+      "mono_wc": 12,
+      "mono_mg": 14
+    },
+    "preview": "black-and-white-06.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
+  }
+]

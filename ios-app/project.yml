@@ -18,6 +18,12 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: GrainDeck
+        excludes:
+          - Resources
+      - path: GrainDeck/Resources/Recipes
+        type: folder
+      - path: GrainDeck/Resources/Previews
+        type: folder
     info:
       path: GrainDeck/Info.plist
     settings:
@@ -29,6 +35,8 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
     dependencies:
       - sdk: ImageCaptureCore.framework
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
 schemes:
   GrainDeck:
     build:
