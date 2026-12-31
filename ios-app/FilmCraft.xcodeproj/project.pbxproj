@@ -1,0 +1,319 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		100000000000000000000101 /* FilmCraftApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000101 /* FilmCraftApp.swift */; };
+		100000000000000000000102 /* RecipeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000102 /* RecipeModels.swift */; };
+		100000000000000000000103 /* PtpWireCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000103 /* PtpWireCodec.swift */; };
+		100000000000000000000104 /* ImageCapturePtpSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000104 /* ImageCapturePtpSession.swift */; };
+		100000000000000000000105 /* CameraPocView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000105 /* CameraPocView.swift */; };
+		100000000000000000000106 /* RecipeCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000106 /* RecipeCatalogView.swift */; };
+		100000000000000000000107 /* LegalAboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000107 /* LegalAboutView.swift */; };
+		100000000000000000000108 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000108 /* Assets.xcassets */; };
+		100000000000000000000109 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000109 /* PrivacyInfo.xcprivacy */; };
+		100000000000000000000110 /* ImageCaptureCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 200000000000000000000110 /* ImageCaptureCore.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		200000000000000000000100 /* FilmCraft.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FilmCraft.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		200000000000000000000101 /* FilmCraftApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilmCraftApp.swift; sourceTree = "<group>"; };
+		200000000000000000000102 /* RecipeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeModels.swift; sourceTree = "<group>"; };
+		200000000000000000000103 /* PtpWireCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PtpWireCodec.swift; sourceTree = "<group>"; };
+		200000000000000000000104 /* ImageCapturePtpSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCapturePtpSession.swift; sourceTree = "<group>"; };
+		200000000000000000000105 /* CameraPocView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPocView.swift; sourceTree = "<group>"; };
+		200000000000000000000106 /* RecipeCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeCatalogView.swift; sourceTree = "<group>"; };
+		200000000000000000000107 /* LegalAboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalAboutView.swift; sourceTree = "<group>"; };
+		200000000000000000000108 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		200000000000000000000109 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		20000000000000000000010A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		200000000000000000000110 /* ImageCaptureCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ImageCaptureCore.framework; path = System/Library/Frameworks/ImageCaptureCore.framework; sourceTree = SDKROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		300000000000000000000101 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000000000110 /* ImageCaptureCore.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		400000000000000000000100 = {
+			isa = PBXGroup;
+			children = (
+				400000000000000000000101 /* FilmCraft */,
+				400000000000000000000108 /* Frameworks */,
+				400000000000000000000109 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		400000000000000000000101 /* FilmCraft */ = {
+			isa = PBXGroup;
+			children = (
+				400000000000000000000102 /* App */,
+				400000000000000000000103 /* Models */,
+				400000000000000000000104 /* Protocol */,
+				400000000000000000000105 /* Camera */,
+				400000000000000000000106 /* Views */,
+				200000000000000000000108 /* Assets.xcassets */,
+				200000000000000000000109 /* PrivacyInfo.xcprivacy */,
+				20000000000000000000010A /* Info.plist */,
+			);
+			path = FilmCraft;
+			sourceTree = "<group>";
+		};
+		400000000000000000000102 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000101 /* FilmCraftApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		400000000000000000000103 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000102 /* RecipeModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		400000000000000000000104 /* Protocol */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000103 /* PtpWireCodec.swift */,
+			);
+			path = Protocol;
+			sourceTree = "<group>";
+		};
+		400000000000000000000105 /* Camera */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000104 /* ImageCapturePtpSession.swift */,
+			);
+			path = Camera;
+			sourceTree = "<group>";
+		};
+		400000000000000000000106 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000105 /* CameraPocView.swift */,
+				200000000000000000000106 /* RecipeCatalogView.swift */,
+				200000000000000000000107 /* LegalAboutView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		400000000000000000000108 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000110 /* ImageCaptureCore.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		400000000000000000000109 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				200000000000000000000100 /* FilmCraft.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		500000000000000000000100 /* FilmCraft */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 600000000000000000000102 /* Build configuration list for PBXNativeTarget "FilmCraft" */;
+			buildPhases = (
+				700000000000000000000101 /* Sources */,
+				300000000000000000000101 /* Frameworks */,
+				700000000000000000000102 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FilmCraft;
+			productName = FilmCraft;
+			productReference = 200000000000000000000100 /* FilmCraft.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		500000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					500000000000000000000100 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = 600000000000000000000101 /* Build configuration list for PBXProject "FilmCraft" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 400000000000000000000100;
+			productRefGroup = 400000000000000000000109 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				500000000000000000000100 /* FilmCraft */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		700000000000000000000102 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000000000108 /* Assets.xcassets in Resources */,
+				100000000000000000000109 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		700000000000000000000101 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000000000101 /* FilmCraftApp.swift in Sources */,
+				100000000000000000000102 /* RecipeModels.swift in Sources */,
+				100000000000000000000103 /* PtpWireCodec.swift in Sources */,
+				100000000000000000000104 /* ImageCapturePtpSession.swift in Sources */,
+				100000000000000000000105 /* CameraPocView.swift in Sources */,
+				100000000000000000000106 /* RecipeCatalogView.swift in Sources */,
+				100000000000000000000107 /* LegalAboutView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		800000000000000000000101 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		800000000000000000000102 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		800000000000000000000103 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FilmCraft/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nqam.filmcraft;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		800000000000000000000104 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FilmCraft/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nqam.filmcraft;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		600000000000000000000101 /* Build configuration list for PBXProject "FilmCraft" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				800000000000000000000101 /* Debug */,
+				800000000000000000000102 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		600000000000000000000102 /* Build configuration list for PBXNativeTarget "FilmCraft" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				800000000000000000000103 /* Debug */,
+				800000000000000000000104 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 500000000000000000000001 /* Project object */;
+}

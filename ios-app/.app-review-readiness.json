@@ -1,0 +1,21 @@
+{
+  "build": "0.1.0 (1)",
+  "checked_on": "2026-12-31",
+  "enforce": false,
+  "checks": {
+    "demo_account": "n/a",
+    "live_backend": "n/a",
+    "review_notes": "todo",
+    "screenshots_match_build": "todo",
+    "account_deletion_device_test": "n/a",
+    "privacy_labels_match_runtime": "pass",
+    "iap_reachable_by_reviewer": "n/a"
+  },
+  "notes": {
+    "demo_account": "N/A. No user accounts or login in FilmCraft.",
+    "live_backend": "N/A. App works 100% offline locally and communicates only via local USB-C PTP.",
+    "account_deletion_device_test": "N/A. No user accounts are created or stored.",
+    "iap_reachable_by_reviewer": "N/A. Free utility without In-App Purchases in Stage 1 PoC.",
+    "review_notes": "Draft prepared in ios-app/compliance/REVIEW-NOTES-DRAFT.md; hardware demo video on iPad mini 7 + X-M5 pending live test."
+  }
+}
