@@ -6,6 +6,7 @@ struct CameraPocView: View {
     @State private var selectedSlot: Int = 4
     @State private var selectedRecipe: FilmRecipe = SampleRecipes.builtIn[0]
     @State private var copiedBanner = false
+    @State private var showSupportedCameras = false
 
     var body: some View {
         NavigationStack {
@@ -16,19 +17,24 @@ struct CameraPocView: View {
                 if !session.slots.isEmpty {
                     slotsSection
                 }
+                supportedCamerasSection
                 diagnosticLogSection
             }
             .navigationTitle("Camera USB PoC")
+            .onChange(of: session.maxDetectedSlots) { newMax in
+                if newMax >= 1 {
+                    selectedSlot = newMax
+                }
+            }
         }
     }
 
     private var setupSection: some View {
-        Section("1. Camera Menu Setup (X-M5)") {
+        Section("1. Camera Menu Setup") {
             VStack(alignment: .leading, spacing: 6) {
-                Label("MENU/OK → Network/USB Setting → CONNECTION MODE → USB RAW CONV./BACKUP RESTORE", systemImage: "1.circle.fill")
-                Label("USB POWER SUPPLY/COMM SETTING → AUTO", systemImage: "2.circle.fill")
-                Label("Top Film Simulation dial → C (Custom)", systemImage: "3.circle.fill")
-                Label("Connect iPad / iPhone and camera with a USB-C data cable", systemImage: "4.circle.fill")
+                Label(session.detectedProfile.usbMenuHint, systemImage: "1.circle.fill")
+                Label("If your camera has a top Film Simulation / Custom dial, set it to C (or C1–C7)", systemImage: "2.circle.fill")
+                Label("Connect iPad / iPhone and camera with a USB-C data cable", systemImage: "3.circle.fill")
             }
             .font(.footnote)
             .foregroundStyle(.secondary)
@@ -40,8 +46,13 @@ struct CameraPocView: View {
         Section("2. Connection Status") {
             LabeledContent("Camera", value: session.discoveredCameraName ?? "Not detected")
             if let model = session.deviceModel {
-                LabeledContent("DeviceInfo Model", value: model)
+                LabeledContent("Detected Profile", value: "\(session.detectedProfile.displayName) (\(model))")
+                LabeledContent("Generation", value: session.detectedProfile.generation.rawValue)
             }
+            if let fw = session.deviceFirmware {
+                LabeledContent("Firmware", value: fw)
+            }
+            LabeledContent("Custom Slots", value: "C1–C\(session.maxDetectedSlots)")
             LabeledContent("PTP Commands") {
                 Text(session.supportsPtpCommands ? "Supported" : "Unknown / No")
                     .foregroundStyle(session.supportsPtpCommands ? .green : .secondary)
@@ -70,12 +81,12 @@ struct CameraPocView: View {
             Button {
                 Task { await session.runSafeReadOnlyProbe() }
             } label: {
-                Label("Read Slots C1–C4 (Safe Read-Only)", systemImage: "arrow.down.doc")
+                Label("Read Slots C1–C\(session.maxDetectedSlots) (Safe Read-Only)", systemImage: "arrow.down.doc")
             }
             .disabled(session.isBusy || session.discoveredCameraName == nil)
 
             Picker("Target Slot", selection: $selectedSlot) {
-                ForEach(1...4, id: \.self) { slot in
+                ForEach(1...max(session.maxDetectedSlots, 4), id: \.self) { slot in
                     Text("C\(slot)").tag(slot)
                 }
             }
@@ -103,7 +114,7 @@ struct CameraPocView: View {
     }
 
     private var slotsSection: some View {
-        Section("4. Live Camera Slots (C1–C4)") {
+        Section("4. Live Camera Slots (C1–C\(session.maxDetectedSlots))") {
             ForEach(session.slots) { slot in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
@@ -125,6 +136,28 @@ struct CameraPocView: View {
                         .foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 2)
+            }
+        }
+    }
+
+    private var supportedCamerasSection: some View {
+        Section("Supported Cameras (28+ Models)") {
+            DisclosureGroup("View Fujifilm X / GFX Compatibility", isExpanded: $showSupportedCameras) {
+                ForEach(CameraCatalog.allProfiles) { profile in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(profile.displayName)
+                                .font(.subheadline)
+                            Text(profile.generation.rawValue)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text("C1–C\(profile.defaultMaxSlots)")
+                            .font(.caption)
+                            .foregroundStyle(Color.accentColor)
+                    }
+                }
             }
         }
     }

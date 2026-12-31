@@ -32,6 +32,10 @@ final class ImageCapturePtpSession: NSObject, ObservableObject {
     @Published private(set) var isBusy = false
     @Published private(set) var discoveredCameraName: String?
     @Published private(set) var deviceModel: String?
+    @Published private(set) var deviceFirmware: String?
+    @Published private(set) var detectedProfile: CameraModelProfile = CameraCatalog.unknownGeneric
+    @Published private(set) var supportedProperties: Set<UInt16> = []
+    @Published private(set) var maxDetectedSlots: Int = 4
     @Published private(set) var capabilitiesSummary: [String] = []
     @Published private(set) var supportsPtpCommands = false
     @Published private(set) var isSessionOpen = false
@@ -125,11 +129,21 @@ final class ImageCapturePtpSession: NSObject, ObservableObject {
         do {
             let infoRes = try await sendPtpCommand(to: camera, opCode: PtpWireCodec.opGetDeviceInfo)
             if infoRes.code == PtpWireCodec.respOK,
-               let parsedModel = PtpWireCodec.parseDeviceInfoModel(from: infoRes.data) {
-                deviceModel = parsedModel
-                log("GetDeviceInfo model: \(parsedModel)")
+               let info = PtpWireCodec.parseDeviceInfo(from: infoRes.data) {
+                deviceModel = info.model.isEmpty ? discoveredCameraName : info.model
+                deviceFirmware = info.deviceVersion.isEmpty ? nil : info.deviceVersion
+                supportedProperties = info.devicePropertiesSupported
+                detectedProfile = CameraCatalog.match(modelString: info.model, fallbackName: camera.name)
+
+                let bankProps = info.devicePropertiesSupported
+                    .filter { $0 >= 0xD18C && $0 <= 0xD1A5 }
+                    .sorted()
+                    .map { String(format: "0x%04X", $0) }
+                log("GetDeviceInfo model=\(info.model) fw=\(info.deviceVersion) profile=\(detectedProfile.displayName) [\(detectedProfile.generation.rawValue)]")
+                log("Advertised bank props (\(bankProps.count)): \(bankProps.joined(separator: ", "))")
             } else {
-                log(String(format: "GetDeviceInfo resp=0x%04X dataLen=%d", infoRes.code, infoRes.data.count))
+                detectedProfile = CameraCatalog.match(modelString: nil, fallbackName: camera.name)
+                log(String(format: "GetDeviceInfo resp=0x%04X dataLen=%d (fallback profile: %@)", infoRes.code, infoRes.data.count, detectedProfile.displayName))
             }
 
             if let mode = try await getPropU16(camera: camera, prop: PtpWireCodec.propUsbMode) {
@@ -149,19 +163,29 @@ final class ImageCapturePtpSession: NSObject, ObservableObject {
             log("Saved slot selector (0xD18C) = \(savedSelector.map(String.init) ?? "nil")")
 
             var readSlots: [CameraSlotState] = []
-            for slot in 1...4 {
-                if let state = try await readSlot(camera: camera, slot: slot) {
+            for slot in 1...7 {
+                let selResp = try await setPropU16(camera: camera, prop: PtpWireCodec.propSlotSelector, value: UInt16(slot))
+                if selResp == PtpWireCodec.respDevicePropNotSupported || selResp == PtpWireCodec.respInvalidDevicePropValue {
+                    log(String(format: "Dynamic slot probe stopped at C%d (PTP 0x%04X).", slot, selResp))
+                    break
+                }
+                guard selResp == PtpWireCodec.respOK else {
+                    log(String(format: "Slot C%d selector returned 0x%04X", slot, selResp))
+                    break
+                }
+                if let state = try await readSelectedSlot(camera: camera, slot: slot) {
                     readSlots.append(state)
                     slotBackups[slot] = state
                 }
             }
             slots = readSlots
+            maxDetectedSlots = max(readSlots.count, 1)
 
             if let savedSelector {
                 _ = try? await setPropU16(camera: camera, prop: PtpWireCodec.propSlotSelector, value: savedSelector)
             }
 
-            lastStatusMessage = "Read \(readSlots.count) custom slots (C1–C4) successfully."
+            lastStatusMessage = "Read \(readSlots.count) custom slots (C1–C\(maxDetectedSlots)) on \(detectedProfile.displayName)."
         } catch {
             lastStatusMessage = "Probe failed: \(error.localizedDescription)"
             log("Probe error: \(error.localizedDescription)")
@@ -196,9 +220,13 @@ final class ImageCapturePtpSession: NSObject, ObservableObject {
                 throw PtpSessionError.ptpFailure(code: selResp, context: "Select C\(slot)")
             }
 
-            var warnings: [String] = []
-            let ops = PtpWireCodec.buildWriteOperations(for: recipe)
-            for (prop, val, label) in ops {
+            let writePlan = PtpWireCodec.buildWriteOperations(
+                for: recipe,
+                profile: detectedProfile,
+                supportedProps: supportedProperties
+            )
+            var warnings: [String] = writePlan.skipped
+            for (prop, val, label) in writePlan.ops {
                 var resp = try await setPropU16(camera: camera, prop: prop, value: val)
                 if resp == PtpWireCodec.respInvalidDevicePropValue &&
                     (prop == PtpWireCodec.propMonoWarmCool || prop == PtpWireCodec.propMonoMagentaGreen) {
@@ -208,7 +236,9 @@ final class ImageCapturePtpSession: NSObject, ObservableObject {
                         if resp == PtpWireCodec.respOK { break }
                     }
                 }
-                if resp != PtpWireCodec.respOK {
+                if resp == PtpWireCodec.respDevicePropNotSupported {
+                    warnings.append("\(label) not supported on \(detectedProfile.modelKey)")
+                } else if resp != PtpWireCodec.respOK {
                     warnings.append(String(format: "%@ (0x%04X)", label, resp))
                 }
             }
@@ -262,13 +292,20 @@ final class ImageCapturePtpSession: NSObject, ObservableObject {
 
     func exportDiagnosticLog() -> String {
         let os = UIDevice.current
+        let bankProps = supportedProperties
+            .filter { $0 >= 0xD18C && $0 <= 0xD1A5 }
+            .sorted()
+            .map { String(format: "0x%04X", $0) }
+            .joined(separator: ", ")
         let header = [
             "FilmCraft Stage-1 PTP Diagnostic Log",
             "Device: \(os.model) (\(os.systemName) \(os.systemVersion))",
-            "Camera: \(discoveredCameraName ?? "None") | Model: \(deviceModel ?? "Unknown")",
+            "Camera: \(discoveredCameraName ?? "None") | Model: \(deviceModel ?? "Unknown") | FW: \(deviceFirmware ?? "Unknown")",
+            "Profile: \(detectedProfile.displayName) (\(detectedProfile.generation.rawValue)) | Slots: C1–C\(maxDetectedSlots)",
             "Capabilities: \(capabilitiesSummary.joined(separator: ", "))",
             "Supports PTP Commands: \(supportsPtpCommands)",
             "USB Mode (0xD16E): \(usbModeLabel)",
+            "Advertised Bank Props: \(bankProps.isEmpty ? "None" : bankProps)",
             "---"
         ]
         return (header + logs).joined(separator: "\n")
@@ -287,6 +324,10 @@ final class ImageCapturePtpSession: NSObject, ObservableObject {
             log(String(format: "Slot C%d selector returned 0x%04X", slot, selResp))
             return nil
         }
+        return try await readSelectedSlot(camera: camera, slot: slot)
+    }
+
+    private func readSelectedSlot(camera: ICCameraDevice, slot: Int) async throws -> CameraSlotState? {
 
         let nameData = try await getPropRaw(camera: camera, prop: PtpWireCodec.propSlotName)
         let name = PtpWireCodec.decodePtpString(nameData ?? Data())
@@ -465,6 +506,10 @@ extension ImageCapturePtpSession: ICDeviceBrowserDelegate, ICCameraDeviceDelegat
                 self.activeCamera = nil
                 self.discoveredCameraName = nil
                 self.deviceModel = nil
+                self.deviceFirmware = nil
+                self.detectedProfile = CameraCatalog.unknownGeneric
+                self.supportedProperties = []
+                self.maxDetectedSlots = 4
                 self.isSessionOpen = false
                 self.supportsPtpCommands = false
                 self.capabilitiesSummary = []

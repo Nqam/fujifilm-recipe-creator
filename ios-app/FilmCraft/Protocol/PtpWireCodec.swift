@@ -164,8 +164,16 @@ enum PtpWireCodec {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Parses Manufacturer + Model from PTP GetDeviceInfo (0x1001) payload.
-    static func parseDeviceInfoModel(from data: Data) -> String? {
+    struct PtpDeviceInfo: Equatable {
+        let manufacturer: String
+        let model: String
+        let deviceVersion: String
+        let operationsSupported: Set<UInt16>
+        let devicePropertiesSupported: Set<UInt16>
+    }
+
+    /// Parses full PTP GetDeviceInfo (0x1001) payload including supported operations & properties.
+    static func parseDeviceInfo(from data: Data) -> PtpDeviceInfo? {
         guard data.count > 20 else { return nil }
         var off = 8
 
@@ -176,14 +184,22 @@ enum PtpWireCodec {
             return off <= data.count
         }
 
-        func skipUInt16Array() -> Bool {
-            guard off + 4 <= data.count else { return false }
+        func readUInt16Array() -> Set<UInt16>? {
+            guard off + 4 <= data.count else { return nil }
             let count = Int(UInt32(data[off]) |
                             (UInt32(data[off + 1]) << 8) |
                             (UInt32(data[off + 2]) << 16) |
                             (UInt32(data[off + 3]) << 24))
-            off += 4 + count * 2
-            return off <= data.count
+            off += 4
+            guard off + count * 2 <= data.count else { return nil }
+            var set = Set<UInt16>()
+            for i in 0..<count {
+                if let val = decodeUInt16LE(data, offset: off + i * 2) {
+                    set.insert(val)
+                }
+            }
+            off += count * 2
+            return set
         }
 
         func readString() -> String? {
@@ -198,35 +214,82 @@ enum PtpWireCodec {
 
         guard skipString() else { return nil } // VendorExtensionDesc
         off += 2 // FunctionalMode
-        guard skipUInt16Array(), // OperationsSupported
-              skipUInt16Array(), // EventsSupported
-              skipUInt16Array(), // DevicePropertiesSupported
-              skipUInt16Array(), // CaptureFormats
-              skipUInt16Array()  // ImageFormats
+        guard let ops = readUInt16Array(),
+              readUInt16Array() != nil, // EventsSupported
+              let props = readUInt16Array(),
+              readUInt16Array() != nil, // CaptureFormats
+              readUInt16Array() != nil  // ImageFormats
         else { return nil }
 
-        _ = readString() // Manufacturer
-        let model = readString()
-        if let model, !model.isEmpty {
-            return model
-        }
-        return nil
+        let manufacturer = readString() ?? ""
+        let model = readString() ?? ""
+        let deviceVersion = readString() ?? ""
+        return PtpDeviceInfo(
+            manufacturer: manufacturer,
+            model: model,
+            deviceVersion: deviceVersion,
+            operationsSupported: ops,
+            devicePropertiesSupported: props
+        )
     }
 
-    // MARK: - X-M5 Dependency-Ordered Write Plan
+    /// Parses Model string from PTP GetDeviceInfo (0x1001) payload.
+    static func parseDeviceInfoModel(from data: Data) -> String? {
+        guard let info = parseDeviceInfo(from: data), !info.model.isEmpty else { return nil }
+        return info.model
+    }
 
-    static func buildWriteOperations(for recipe: FilmRecipe) -> [(prop: UInt32, value: UInt16, label: String)] {
+    // MARK: - Camera-Aware Dependency-Ordered Write Plan
+
+    static func buildWriteOperations(
+        for recipe: FilmRecipe,
+        profile: CameraModelProfile = CameraCatalog.unknownGeneric,
+        supportedProps: Set<UInt16> = []
+    ) -> (ops: [(prop: UInt32, value: UInt16, label: String)], skipped: [String]) {
         let s = recipe.settings
         let sim = recipe.simulation
+        var ops: [(UInt32, UInt16, String)] = []
+        var skipped: [String] = []
 
-        var ops: [(UInt32, UInt16, String)] = [
-            (propDRangePriority, s.dRangePriority.ptpWire, "D-Range Priority"),
-            (propFilmSimulation, sim.ptpCode, "Film Simulation"),
-            (propGrainEffect, s.grainEffect.ptpWrite, "Grain Effect"),
-            (propColorChrome, s.colorChromeEffect.ptpWire, "Color Chrome"),
-            (propColorChromeFxBlue, s.colorChromeFxBlue.ptpWire, "Color Chrome FX Blue"),
-            (propWhiteBalance, s.whiteBalance.ptpWire, "White Balance")
-        ]
+        let hasBankAdvertisement = supportedProps.contains(UInt16(propSlotSelector))
+        func isSupported(_ prop: UInt32, _ profileAllows: Bool, _ label: String) -> Bool {
+            if !profileAllows {
+                skipped.append("\(label) (not on \(profile.modelKey))")
+                return false
+            }
+            if hasBankAdvertisement && !supportedProps.contains(UInt16(prop)) {
+                skipped.append(String(format: "%@ (0x%04X not advertised)", label, UInt16(prop)))
+                return false
+            }
+            return true
+        }
+
+        if isSupported(propDRangePriority, profile.supportsDRangePriority, "D-Range Priority") {
+            ops.append((propDRangePriority, s.dRangePriority.ptpWire, "D-Range Priority"))
+        }
+
+        if !profile.supportedSimulations.contains(sim) {
+            skipped.append("Film Simulation '\(sim.displayName)' may not exist on \(profile.modelKey)")
+        }
+        ops.append((propFilmSimulation, sim.ptpCode, "Film Simulation"))
+
+        let grainWrite: UInt16
+        if !profile.supportsGrainSize && (s.grainEffect == .weakLarge || s.grainEffect == .strongLarge) {
+            grainWrite = (s.grainEffect == .weakLarge) ? GrainEffect.weakSmall.ptpWrite : GrainEffect.strongSmall.ptpWrite
+            skipped.append("Grain Size mapped to Small (\(profile.modelKey))")
+        } else {
+            grainWrite = s.grainEffect.ptpWrite
+        }
+        ops.append((propGrainEffect, grainWrite, "Grain Effect"))
+
+        if isSupported(propColorChrome, profile.supportsColorChrome, "Color Chrome") {
+            ops.append((propColorChrome, s.colorChromeEffect.ptpWire, "Color Chrome"))
+        }
+        if isSupported(propColorChromeFxBlue, profile.supportsColorChromeFxBlue, "Color Chrome FX Blue") {
+            ops.append((propColorChromeFxBlue, s.colorChromeFxBlue.ptpWire, "Color Chrome FX Blue"))
+        }
+
+        ops.append((propWhiteBalance, s.whiteBalance.ptpWire, "White Balance"))
 
         if s.whiteBalance == .colorTemp {
             let kelvin = UInt16(max(2500, min(10000, s.wbColorTemp)))
@@ -236,14 +299,16 @@ enum PtpWireCodec {
         ops.append((propWbShiftR, toUInt16BitPattern(s.wbShiftR), "WB Shift R"))
         ops.append((propWbShiftB, toUInt16BitPattern(s.wbShiftB), "WB Shift B"))
 
-        if s.dRangePriority == .off {
+        if s.dRangePriority == .off || !profile.supportsDRangePriority {
             ops.append((propDynamicRange, s.dynamicRange.ptpWire, "Dynamic Range"))
-            ops.append((propHighlightTone, encodeTimes10(s.highlight), "Highlight Tone"))
-            ops.append((propShadowTone, encodeTimes10(s.shadow), "Shadow Tone"))
+            let hi = profile.supportsHalfStepTone ? s.highlight : s.highlight.rounded()
+            let sh = profile.supportsHalfStepTone ? s.shadow : s.shadow.rounded()
+            ops.append((propHighlightTone, encodeTimes10(hi), "Highlight Tone"))
+            ops.append((propShadowTone, encodeTimes10(sh), "Shadow Tone"))
         }
 
         if sim.isMonochrome {
-            if sim.supportsMonoToning {
+            if sim.supportsMonoToning && isSupported(propMonoWarmCool, true, "Mono Warm/Cool") {
                 ops.append((propMonoWarmCool, toUInt16BitPattern(s.monoWC * 10), "Mono Warm/Cool"))
                 ops.append((propMonoMagentaGreen, toUInt16BitPattern(s.monoMG * 10), "Mono Magenta/Green"))
             }
@@ -253,9 +318,12 @@ enum PtpWireCodec {
 
         ops.append((propSharpness, toUInt16BitPattern(s.sharpness * 10), "Sharpness"))
         ops.append((propHighIsoNR, nrEncodeMap[s.highIsoNR] ?? 0x2000, "High ISO NR"))
-        ops.append((propClarity, toUInt16BitPattern(s.clarity * 10), "Clarity"))
 
-        return ops
+        if isSupported(propClarity, profile.supportsClarity, "Clarity") {
+            ops.append((propClarity, toUInt16BitPattern(s.clarity * 10), "Clarity"))
+        }
+
+        return (ops, skipped)
     }
 
     static func hexString(_ data: Data, maxBytes: Int = 32) -> String {

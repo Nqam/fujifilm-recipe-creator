@@ -1,38 +1,38 @@
 {
-    "id":  "fuji-warm-003",
-    "name":  "Honey Afternoon",
-    "description":  "Honey Afternoon (Astia): ББ color_temp (R:3, B:-4), света -1, тени -1, насыщенность 1, чёткость -1, DR200. Создан для съёмки еды, кофе и сервировки.",
-    "camera_models":  [
-                          "Fujifilm X-M5"
-                      ],
-    "category":  "food-drinks",
-    "tags":  [
-                 "warm",
-                 "astia"
-             ],
-    "author":  "Fujifilm Recipe Creator",
-    "version":  4,
-    "simulation":  "ASTIA",
-    "settings":  {
-                     "dynamic_range":  "DR200",
-                     "d_range_priority":  "OFF",
-                     "white_balance":  "COLOR_TEMP",
-                     "wb_color_temp":  6200,
-                     "wb_shift_r":  3,
-                     "wb_shift_b":  -4,
-                     "highlight":  -1,
-                     "shadow":  -1,
-                     "color":  1,
-                     "sharpness":  -1,
-                     "high_iso_nr":  -4,
-                     "clarity":  -1,
-                     "grain_effect":  "OFF",
-                     "color_chrome_effect":  "OFF",
-                     "color_chrome_fx_blue":  "OFF",
-                     "mono_wc":  0,
-                     "mono_mg":  0
-                 },
-    "preview":  "assets/recipe-previews/food-drinks-01.jpg",
-    "created_at":  "2026-11-28",
-    "updated_at":  "2026-11-28"
+    "id": "fuji-warm-003",
+    "name": "Honey Afternoon",
+    "description": "Honey Afternoon (Astia): ББ color_temp (R:3, B:-4), света -1, тени -1, насыщенность 1, чёткость -1, DR200. Создан для съёмки еды, кофе и сервировки.",
+    "camera_models": [
+        "Fujifilm X-M5"
+    ],
+    "category": "food-drinks",
+    "tags": [
+        "warm",
+        "astia"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "ASTIA",
+    "settings": {
+        "dynamic_range": "DR200",
+        "d_range_priority": "OFF",
+        "white_balance": "COLOR_TEMP",
+        "wb_color_temp": 6200,
+        "wb_shift_r": 3,
+        "wb_shift_b": -4,
+        "highlight": -1,
+        "shadow": -1,
+        "color": 1,
+        "sharpness": -1,
+        "high_iso_nr": -4,
+        "clarity": -1,
+        "grain_effect": "OFF",
+        "color_chrome_effect": "OFF",
+        "color_chrome_fx_blue": "OFF",
+        "mono_wc": 0,
+        "mono_mg": 0
+    },
+    "preview": "assets/recipe-previews/food-drinks-01.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
 }

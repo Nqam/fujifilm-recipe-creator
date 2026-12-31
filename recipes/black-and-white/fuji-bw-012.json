@@ -1,39 +1,38 @@
 {
-    "id":  "fuji-bw-012",
-    "name":  "Ilford HP5 Acros Push",
-    "description":  "Ilford HP5 Acros Push (Acros + Ye): ББ auto (R:0, B:0), света 1, тени 2.5, монохромный тональный рисунок, зерно strong large, DR200. Создан для чёрно-белой фотографии.",
-    "camera_models":  [
-                          "Fujifilm X-M5"
-                      ],
-    "category":  "black-and-white",
-    "tags":  [
-                 "black-and-white",
-                 "acros",
-                 "ilford-hp5"
-             ],
-    "author":  "FujiRecipe Studio",
-    "version":  5,
-    "simulation":  "ACROS_YE",
-    "settings":  {
-                     "dynamic_range":  "DR200",
-                     "d_range_priority":  "OFF",
-                     "white_balance":  "AUTO",
-                     "wb_color_temp":  5500,
-                     "wb_shift_r":  0,
-                     "wb_shift_b":  0,
-                     "highlight":  1,
-                     "shadow":  2.5,
-                     "color":  0,
-                     "sharpness":  1,
-                     "high_iso_nr":  -4,
-                     "clarity":  0,
-                     "grain_effect":  "STRONG_LARGE",
-                     "color_chrome_effect":  "OFF",
-                     "color_chrome_fx_blue":  "OFF",
-                     "mono_wc":  2,
-                     "mono_mg":  0
-                 },
-    "preview":  "assets/recipe-previews/black-and-white-01.jpg",
-    "created_at":  "2026-11-27",
-    "updated_at":  "2026-11-28"
+    "id": "fuji-bw-012",
+    "name": "Silver Push 400 Mono",
+    "description": "Silver Push 400 Mono (Acros + Ye): ББ auto (R:0, B:0), света 1, тени 2.5, монохромный тональный рисунок, зерно strong large, DR200. Создан для чёрно-белой фотографии.",
+    "camera_models": [
+        "Fujifilm X-M5"
+    ],
+    "category": "black-and-white",
+    "tags": [
+        "black-and-white",
+        "acros"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "ACROS_YE",
+    "settings": {
+        "dynamic_range": "DR200",
+        "d_range_priority": "OFF",
+        "white_balance": "AUTO",
+        "wb_color_temp": 5500,
+        "wb_shift_r": 0,
+        "wb_shift_b": 0,
+        "highlight": 1,
+        "shadow": 2.5,
+        "color": 0,
+        "sharpness": 1,
+        "high_iso_nr": -4,
+        "clarity": 0,
+        "grain_effect": "STRONG_LARGE",
+        "color_chrome_effect": "OFF",
+        "color_chrome_fx_blue": "OFF",
+        "mono_wc": 2,
+        "mono_mg": 0
+    },
+    "preview": "assets/recipe-previews/black-and-white-01.jpg",
+    "created_at": "2026-11-27",
+    "updated_at": "2026-12-31"
 }

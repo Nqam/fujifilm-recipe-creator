@@ -1,38 +1,38 @@
 {
-    "id":  "fuji-land-004",
-    "name":  "Kodachrome Horizon",
-    "description":  "Kodachrome Horizon (Classic Chrome): ББ daylight (R:3, B:-3), света -0.5, тени 1, насыщенность 2, зерно weak small, DR400. Создан для природы, гор и пейзажей.",
-    "camera_models":  [
-                          "Fujifilm X-M5"
-                      ],
-    "category":  "nature-landscape",
-    "tags":  [
-                 "landscape",
-                 "classic-chrome"
-             ],
-    "author":  "Fujifilm Recipe Creator",
-    "version":  4,
-    "simulation":  "CLASSIC_CHROME",
-    "settings":  {
-                     "dynamic_range":  "DR400",
-                     "d_range_priority":  "OFF",
-                     "white_balance":  "DAYLIGHT",
-                     "wb_color_temp":  5500,
-                     "wb_shift_r":  3,
-                     "wb_shift_b":  -3,
-                     "highlight":  -0.5,
-                     "shadow":  1,
-                     "color":  2,
-                     "sharpness":  0,
-                     "high_iso_nr":  -4,
-                     "clarity":  0,
-                     "grain_effect":  "WEAK_SMALL",
-                     "color_chrome_effect":  "STRONG",
-                     "color_chrome_fx_blue":  "WEAK",
-                     "mono_wc":  0,
-                     "mono_mg":  0
-                 },
-    "preview":  "assets/recipe-previews/nature-landscape-08.jpg",
-    "created_at":  "2026-11-28",
-    "updated_at":  "2026-11-28"
+    "id": "fuji-land-004",
+    "name": "Warm Slide Horizon",
+    "description": "Warm Slide Horizon (Classic Chrome): ББ daylight (R:3, B:-3), света -0.5, тени 1, насыщенность 2, зерно weak small, DR400. Создан для природы, гор и пейзажей.",
+    "camera_models": [
+        "Fujifilm X-M5"
+    ],
+    "category": "nature-landscape",
+    "tags": [
+        "landscape",
+        "classic-chrome"
+    ],
+    "author": "Studio Collection",
+    "version": 4,
+    "simulation": "CLASSIC_CHROME",
+    "settings": {
+        "dynamic_range": "DR400",
+        "d_range_priority": "OFF",
+        "white_balance": "DAYLIGHT",
+        "wb_color_temp": 5500,
+        "wb_shift_r": 3,
+        "wb_shift_b": -3,
+        "highlight": -0.5,
+        "shadow": 1,
+        "color": 2,
+        "sharpness": 0,
+        "high_iso_nr": -4,
+        "clarity": 0,
+        "grain_effect": "WEAK_SMALL",
+        "color_chrome_effect": "STRONG",
+        "color_chrome_fx_blue": "WEAK",
+        "mono_wc": 0,
+        "mono_mg": 0
+    },
+    "preview": "assets/recipe-previews/nature-landscape-08.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
 }

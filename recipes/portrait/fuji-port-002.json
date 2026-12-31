@@ -1,39 +1,38 @@
 {
-    "id":  "fuji-port-002",
-    "name":  "Astia Soft Studio",
-    "description":  "Astia Soft Studio (Astia): ББ auto_white_priority (R:1, B:-1), света -1, тени -1, насыщенность 0, DR200. Создан для портретов и естественного тона кожи.",
-    "camera_models":  [
-                          "Fujifilm X-M5"
-                      ],
-    "category":  "portrait",
-    "tags":  [
-                 "portrait",
-                 "astia",
-                 "people"
-             ],
-    "author":  "Fujifilm Recipe Creator",
-    "version":  5,
-    "simulation":  "ASTIA",
-    "settings":  {
-                     "dynamic_range":  "DR200",
-                     "d_range_priority":  "OFF",
-                     "white_balance":  "AUTO_WHITE_PRIORITY",
-                     "wb_color_temp":  5500,
-                     "wb_shift_r":  1,
-                     "wb_shift_b":  -1,
-                     "highlight":  -1,
-                     "shadow":  -1,
-                     "color":  0,
-                     "sharpness":  0,
-                     "high_iso_nr":  -3,
-                     "clarity":  0,
-                     "grain_effect":  "OFF",
-                     "color_chrome_effect":  "OFF",
-                     "color_chrome_fx_blue":  "OFF",
-                     "mono_wc":  0,
-                     "mono_mg":  0
-                 },
-    "preview":  "assets/recipe-previews/portrait-06.jpg",
-    "created_at":  "2026-11-28",
-    "updated_at":  "2026-11-28"
+    "id": "fuji-port-002",
+    "name": "Astia Soft Studio",
+    "description": "Astia Soft Studio (Astia): ББ auto_white_priority (R:1, B:-1), света -1, тени -1, насыщенность 0, DR200. Создан для портретов и естественного тона кожи.",
+    "camera_models": [
+        "Fujifilm X-M5"
+    ],
+    "category": "portrait",
+    "tags": [
+        "astia",
+        "people"
+    ],
+    "author": "Studio Collection",
+    "version": 5,
+    "simulation": "ASTIA",
+    "settings": {
+        "dynamic_range": "DR200",
+        "d_range_priority": "OFF",
+        "white_balance": "AUTO_WHITE_PRIORITY",
+        "wb_color_temp": 5500,
+        "wb_shift_r": 1,
+        "wb_shift_b": -1,
+        "highlight": -1,
+        "shadow": -1,
+        "color": 0,
+        "sharpness": 0,
+        "high_iso_nr": -3,
+        "clarity": 0,
+        "grain_effect": "OFF",
+        "color_chrome_effect": "OFF",
+        "color_chrome_fx_blue": "OFF",
+        "mono_wc": 0,
+        "mono_mg": 0
+    },
+    "preview": "assets/recipe-previews/portrait-06.jpg",
+    "created_at": "2026-11-28",
+    "updated_at": "2026-12-31"
 }
