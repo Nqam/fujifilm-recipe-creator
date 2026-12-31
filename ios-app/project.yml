@@ -1,4 +1,4 @@
-name: FilmCraft
+name: GrainDeck
 options:
   bundleIdPrefix: com.nqam
   deploymentTarget:
@@ -12,25 +12,25 @@ settings:
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: ""
 targets:
-  FilmCraft:
+  GrainDeck:
     type: application
     platform: iOS
     deploymentTarget: "16.0"
     sources:
-      - path: FilmCraft
+      - path: GrainDeck
     info:
-      path: FilmCraft/Info.plist
+      path: GrainDeck/Info.plist
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.nqam.filmcraft
-        INFOPLIST_FILE: FilmCraft/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.nqam.graindeck
+        INFOPLIST_FILE: GrainDeck/Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         GENERATE_INFOPLIST_FILE: NO
     dependencies:
       - sdk: ImageCaptureCore.framework
 schemes:
-  FilmCraft:
+  GrainDeck:
     build:
       targets:
-        FilmCraft: all
+        GrainDeck: all

@@ -1,9 +1,9 @@
-# Legal, Trademark & App Store Compliance Rules (`FilmCraft` for iOS/iPadOS)
+# Legal, Trademark & App Store Compliance Rules (`GrainDeck` for iOS/iPadOS)
 
 This document codifies the mandatory guardrails from `mjmirza/app-store-compliance` and Apple App Store Review Guidelines (2.1, 2.3, 2.5.2, 4.1, 4.2, 5.1, 5.2.1) for the iOS/iPadOS version of the project.
 
 ## 1. App Naming & Brand Identity (Guidelines 4.1, 2.3, 5.2.1)
-- **Working App Name:** `FilmCraft` (or `FilmCraft — Recipes for Fuji` on App Store).
+- **Working App Name:** `GrainDeck` (or `GrainDeck — Recipes for Fuji` on App Store).
 - **Never** start the app name with `Fujifilm` or `Fuji`.
 - **Never** imply official endorsement, sponsorship, or affiliation with FUJIFILM Corporation.
 - Use **Nominative Fair Use** phrasing only to describe hardware compatibility (e.g., *"for Fujifilm X-Series cameras"*).
@@ -15,7 +15,7 @@ Must appear in **three** places:
 3. First-launch / onboarding or setup info.
 
 Standard text:
-> *FilmCraft is an independent third-party utility and is not affiliated with, endorsed by, or sponsored by FUJIFILM Corporation. FUJIFILM, X-Series, X-M5, and film simulation names are registered trademarks of FUJIFILM Corporation.*
+> *GrainDeck is an independent third-party utility and is not affiliated with, endorsed by, or sponsored by FUJIFILM Corporation. FUJIFILM, X-Series, X-M5, and film simulation names are registered trademarks of FUJIFILM Corporation.*
 
 ## 3. Clean-Room Assets & Code
 - **Zero** official FUJIFILM logos, typography, camera product renders, or manual screenshots.

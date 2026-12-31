@@ -298,7 +298,7 @@ final class ImageCapturePtpSession: NSObject, ObservableObject {
             .map { String(format: "0x%04X", $0) }
             .joined(separator: ", ")
         let header = [
-            "FilmCraft Stage-1 PTP Diagnostic Log",
+            "GrainDeck Stage-1 PTP Diagnostic Log",
             "Device: \(os.model) (\(os.systemName) \(os.systemVersion))",
             "Camera: \(discoveredCameraName ?? "None") | Model: \(deviceModel ?? "Unknown") | FW: \(deviceFirmware ?? "Unknown")",
             "Profile: \(detectedProfile.displayName) (\(detectedProfile.generation.rawValue)) | Slots: C1–C\(maxDetectedSlots)",

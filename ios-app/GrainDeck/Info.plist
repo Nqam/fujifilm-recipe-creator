@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>FilmCraft</string>
+	<string>GrainDeck</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -25,9 +25,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>FilmCraft uses the camera to scan recipe QR codes for quick import.</string>
+	<string>GrainDeck uses the camera to scan recipe QR codes for quick import.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>FilmCraft accesses your photo library so you can preview custom color recipes on your own photos.</string>
+	<string>GrainDeck accesses your photo library so you can preview custom color recipes on your own photos.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

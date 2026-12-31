@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct FilmCraftApp: App {
+struct GrainDeckApp: App {
     @StateObject private var ptpSession = ImageCapturePtpSession()
 
     var body: some Scene {

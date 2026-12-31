@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "500000000000000000000100"
-               BuildableName = "FilmCraft.app"
-               BlueprintName = "FilmCraft"
-               ReferencedContainer = "container:FilmCraft.xcodeproj">
+               BuildableName = "GrainDeck.app"
+               BlueprintName = "GrainDeck"
+               ReferencedContainer = "container:GrainDeck.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -37,9 +37,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "500000000000000000000100"
-            BuildableName = "FilmCraft.app"
-            BlueprintName = "FilmCraft"
-            ReferencedContainer = "container:FilmCraft.xcodeproj">
+            BuildableName = "GrainDeck.app"
+            BlueprintName = "GrainDeck"
+            ReferencedContainer = "container:GrainDeck.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>

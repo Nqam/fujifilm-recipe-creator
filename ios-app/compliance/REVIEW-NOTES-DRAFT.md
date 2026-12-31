@@ -1,4 +1,4 @@
-# App Store Review Notes (Draft for `FilmCraft`)
+# App Store Review Notes (Draft for `GrainDeck`)
 
 Copy and finalize these 6 sections into App Store Connect **App Review Information** before submitting the release build (template source: `mjmirza/app-store-compliance`).
 
@@ -13,7 +13,7 @@ The recording shows:
 
 2. APP PURPOSE
 Problem it solves: Photographers using compatible digital cameras (such as Fujifilm X-M5) often manually dial 15+ custom film simulation settings into camera custom banks C1-C4.
-Value it provides: FilmCraft lets photographers browse, organize, and preview custom color recipes offline on iPhone/iPad, and optionally transfer those settings directly into their camera's C1-C4 custom slots over a standard USB-C cable using Apple's ImageCaptureCore framework.
+Value it provides: GrainDeck lets photographers browse, organize, and preview custom color recipes offline on iPhone/iPad, and optionally transfer those settings directly into their camera's C1-C4 custom slots over a standard USB-C cable using Apple's ImageCaptureCore framework.
 
 3. ACCESS INSTRUCTIONS AND TEST CREDENTIALS
 Steps to reach the core features:
@@ -25,7 +25,7 @@ Test account password: N/A
 
 4. EXTERNAL SERVICES
 Service / Purpose
-None. FilmCraft operates 100% offline with zero analytics, zero tracking, and no external backend servers.
+None. GrainDeck operates 100% offline with zero analytics, zero tracking, and no external backend servers.
 
 5. REGIONAL DIFFERENCES
 This app works the same in every region.
@@ -35,4 +35,4 @@ N/A
 ```
 
 ## Nominative Fair Use & Trademark Note for Reviewer
-FilmCraft is an independent third-party companion utility and is not affiliated with, endorsed by, or sponsored by FUJIFILM Corporation. All bundled sample recipes use original names and descriptions.
+GrainDeck is an independent third-party companion utility and is not affiliated with, endorsed by, or sponsored by FUJIFILM Corporation. All bundled sample recipes use original names and descriptions.

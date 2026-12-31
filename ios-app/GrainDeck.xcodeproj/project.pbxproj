@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		100000000000000000000101 /* FilmCraftApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000101 /* FilmCraftApp.swift */; };
+		100000000000000000000101 /* GrainDeckApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000101 /* GrainDeckApp.swift */; };
 		100000000000000000000102 /* RecipeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000102 /* RecipeModels.swift */; };
 		10000000000000000000010B /* CameraModelProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000010B /* CameraModelProfile.swift */; };
 		100000000000000000000103 /* PtpWireCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000103 /* PtpWireCodec.swift */; };
@@ -21,8 +21,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		200000000000000000000100 /* FilmCraft.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FilmCraft.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		200000000000000000000101 /* FilmCraftApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilmCraftApp.swift; sourceTree = "<group>"; };
+		200000000000000000000100 /* GrainDeck.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GrainDeck.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		200000000000000000000101 /* GrainDeckApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrainDeckApp.swift; sourceTree = "<group>"; };
 		200000000000000000000102 /* RecipeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeModels.swift; sourceTree = "<group>"; };
 		20000000000000000000010B /* CameraModelProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraModelProfile.swift; sourceTree = "<group>"; };
 		200000000000000000000103 /* PtpWireCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PtpWireCodec.swift; sourceTree = "<group>"; };
@@ -51,13 +51,13 @@
 		400000000000000000000100 = {
 			isa = PBXGroup;
 			children = (
-				400000000000000000000101 /* FilmCraft */,
+				400000000000000000000101 /* GrainDeck */,
 				400000000000000000000108 /* Frameworks */,
 				400000000000000000000109 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		400000000000000000000101 /* FilmCraft */ = {
+		400000000000000000000101 /* GrainDeck */ = {
 			isa = PBXGroup;
 			children = (
 				400000000000000000000102 /* App */,
@@ -69,13 +69,13 @@
 				200000000000000000000109 /* PrivacyInfo.xcprivacy */,
 				20000000000000000000010A /* Info.plist */,
 			);
-			path = FilmCraft;
+			path = GrainDeck;
 			sourceTree = "<group>";
 		};
 		400000000000000000000102 /* App */ = {
 			isa = PBXGroup;
 			children = (
-				200000000000000000000101 /* FilmCraftApp.swift */,
+				200000000000000000000101 /* GrainDeckApp.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -126,7 +126,7 @@
 		400000000000000000000109 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				200000000000000000000100 /* FilmCraft.app */,
+				200000000000000000000100 /* GrainDeck.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -134,9 +134,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		500000000000000000000100 /* FilmCraft */ = {
+		500000000000000000000100 /* GrainDeck */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 600000000000000000000102 /* Build configuration list for PBXNativeTarget "FilmCraft" */;
+			buildConfigurationList = 600000000000000000000102 /* Build configuration list for PBXNativeTarget "GrainDeck" */;
 			buildPhases = (
 				700000000000000000000101 /* Sources */,
 				300000000000000000000101 /* Frameworks */,
@@ -146,9 +146,9 @@
 			);
 			dependencies = (
 			);
-			name = FilmCraft;
-			productName = FilmCraft;
-			productReference = 200000000000000000000100 /* FilmCraft.app */;
+			name = GrainDeck;
+			productName = GrainDeck;
+			productReference = 200000000000000000000100 /* GrainDeck.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -166,7 +166,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 600000000000000000000101 /* Build configuration list for PBXProject "FilmCraft" */;
+			buildConfigurationList = 600000000000000000000101 /* Build configuration list for PBXProject "GrainDeck" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -179,7 +179,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				500000000000000000000100 /* FilmCraft */,
+				500000000000000000000100 /* GrainDeck */,
 			);
 		};
 /* End PBXProject section */
@@ -201,7 +201,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				100000000000000000000101 /* FilmCraftApp.swift in Sources */,
+				100000000000000000000101 /* GrainDeckApp.swift in Sources */,
 				100000000000000000000102 /* RecipeModels.swift in Sources */,
 				10000000000000000000010B /* CameraModelProfile.swift in Sources */,
 				100000000000000000000103 /* PtpWireCodec.swift in Sources */,
@@ -259,13 +259,13 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = FilmCraft/Info.plist;
+				INFOPLIST_FILE = GrainDeck/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.nqam.filmcraft;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nqam.graindeck;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -282,13 +282,13 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = FilmCraft/Info.plist;
+				INFOPLIST_FILE = GrainDeck/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.nqam.filmcraft;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nqam.graindeck;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -299,7 +299,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		600000000000000000000101 /* Build configuration list for PBXProject "FilmCraft" */ = {
+		600000000000000000000101 /* Build configuration list for PBXProject "GrainDeck" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				800000000000000000000101 /* Debug */,
@@ -308,7 +308,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		600000000000000000000102 /* Build configuration list for PBXNativeTarget "FilmCraft" */ = {
+		600000000000000000000102 /* Build configuration list for PBXNativeTarget "GrainDeck" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				800000000000000000000103 /* Debug */,

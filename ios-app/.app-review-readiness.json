@@ -12,7 +12,7 @@
     "iap_reachable_by_reviewer": "n/a"
   },
   "notes": {
-    "demo_account": "N/A. No user accounts or login in FilmCraft.",
+    "demo_account": "N/A. No user accounts or login in GrainDeck.",
     "live_backend": "N/A. App works 100% offline locally and communicates only via local USB-C PTP.",
     "account_deletion_device_test": "N/A. No user accounts are created or stored.",
     "iap_reachable_by_reviewer": "N/A. Free utility without In-App Purchases in Stage 1 PoC.",

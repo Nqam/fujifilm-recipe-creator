@@ -1,4 +1,4 @@
-name: iOS CI (FilmCraft)
+name: iOS CI (GrainDeck)
 
 on:
   push:
@@ -20,14 +20,14 @@ jobs:
 
       - name: Validate PrivacyInfo.xcprivacy & Info.plist
         run: |
-          plutil -lint ios-app/FilmCraft/PrivacyInfo.xcprivacy
-          plutil -lint ios-app/FilmCraft/Info.plist
+          plutil -lint ios-app/GrainDeck/PrivacyInfo.xcprivacy
+          plutil -lint ios-app/GrainDeck/Info.plist
 
-      - name: Build FilmCraft (unsigned generic iOS)
+      - name: Build GrainDeck (unsigned generic iOS)
         run: |
           xcodebuild \
-            -project ios-app/FilmCraft.xcodeproj \
-            -scheme FilmCraft \
+            -project ios-app/GrainDeck.xcodeproj \
+            -scheme GrainDeck \
             -configuration Debug \
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO \
